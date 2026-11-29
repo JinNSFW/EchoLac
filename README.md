@@ -178,13 +178,22 @@ Việc của chủ dự án (chưa làm; không ghi giá trị khoá vào repo, 
   `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` được Supabase cấp sẵn cho function.
 - [ ] Deploy: `supabase functions deploy converse` (giữ xác minh JWT mặc định), rồi thử một vòng Talk khi đã đăng nhập.
 
-### Chấm phát âm trên máy (5b)
+### Chấm phát âm bằng Groq Whisper (5b, đổi ngày 28/11/2026)
 
-- **Cách chấm:** `lib/pron-worker.js` chạy `onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX` (revision ghim `c69750f`, trọng số int8) bằng transformers.js 3.7.6 như Whisper, ghi âm ≤6 s, 16 kHz mono. Worker chỉ trả id âm vị và xác suất; `lib/pron/` giải mã CTC, chuẩn hoá theo `content/pronunciation/tokens.json`, căn chỉnh Levenshtein có trọng số, phân loại lỗi (expectedErrors trước, rồi thứ tự PRD §6) và cho điểm 0–100. Mọi ngưỡng ở `lib/pron/constants.js`. Nhóm tin cậy thấp chỉ là điểm tham khảo; clip không nghe rõ thì yêu cầu nói lại, không bao giờ bịa điểm.
-- **Dung lượng:** khoảng **318 MB** tải một lần sau khi người dùng bấm đồng ý, lưu trong Cache API của trình duyệt. Máy không chạy được hiện "Thiết bị chưa hỗ trợ chấm tự động" và giữ tự kiểm tra. Đường HF Space từ xa vẫn **Chưa mở** (chưa có luồng đồng ý).
-- **Quyền riêng tư:** âm thanh chỉ nằm trong bộ nhớ, bị xoá sau khi chấm, không lưu, không tải lên; micro được nhả khi xong, ẩn tab hoặc rời trang.
-- **Độ chính xác:** chưa được kiểm chứng với điểm giáo viên (PRD §7.4); trọng số và ngưỡng là giả định thí điểm.
-- **Chưa thử trên máy thật:** tải mô hình, độ trễ và bộ nhớ trên Android, iPhone, máy tính; chỉ có test thuần (`tests/pron.test.cjs`).
+Bộ chấm wav2vec2 trên máy (~318 MB) không còn nằm trên đường mặc định vì tester báo "không nhận âm thanh". Giờ app gửi bản ghi tới Edge Function `supabase/functions/pronounce`, hàm này nhận dạng bằng **Groq Whisper** (`whisper-large-v3-turbo`, `language=en`, `verbose_json`, mốc thời gian `word` và `segment`, `temperature=0`) với secret `GROQ_API_KEY` sẵn có. Câu mẫu **không** gửi cho Whisper để khỏi lái bản chép.
+
+- **Luồng:** ghi âm ≤6 s → `lib/pron/cloud.js` mã hoá WAV 16 kHz mono 16-bit → POST kèm token phiên → function xác thực JWT qua `/auth/v1/user`, chỉ nhận tài khoản `echolac_verified_adult`, kiểm tra header WAV chặt (≤15 s), **trừ lượt trước** (`pron_quota_take`: 30 lượt/tài khoản/ngày, 150/ngày toàn dự án, migration 0010), rồi mới gọi Groq.
+- **Chấm ở mức từ (không có điểm âm vị):** chữ thường, bỏ dấu câu, số thành chữ (0–999), mở rộng dạng rút gọn (`it's` → `it is`, `n't` → `not`…), rồi căn chỉnh Levenshtein theo từ. Mỗi từ: `ok`, `mispronounced` (nghe thành từ khác), `missing`, `extra`. **Công thức:** `completeness = 100 × ok / số từ câu mẫu`; `score = 100 × ok / (số từ câu mẫu + số từ thừa)`, làm tròn. Không nghe thấy tiếng (bản chép rỗng hoặc mọi đoạn `no_speech_prob` > 0,6) → "Chưa nghe rõ"; trung bình `avg_logprob` < −1 hoặc `completeness` < 50 → không cho điểm, yêu cầu nói lại. Lỗi từ hiện nguyên văn ("Thiếu từ …", "“think” nghe như “tink”"); không gán nhóm âm PRD §6 vì Whisper không cho thông tin âm.
+- **Giới hạn:** Whisper hay tự sửa phát âm lệch thành từ đúng, nên điểm đo mức nghe hiểu được, không đo độ chuẩn từng âm.
+- **Đồng ý:** lần đầu hỏi "Gửi bản ghi tới Groq để nhận dạng, không lưu lại"; lưu vào `S.user.voiceConsentAt` qua `setVoiceConsent`, tắt được trong Hồ sơ. Bản ghi không bị lưu, không ghi log (cả âm thanh, câu mẫu, bản chép lẫn khoá).
+- **Mã lỗi:** `auth` 401, `privacy` 403, `request`/`audio` 400, `quota` 429, `empty` 422 (không nghe tiếng), `audio` 422 (Groq từ chối file), `unavailable` 503 (thiếu hoặc sai khoá), `busy` 502/503 (gồm 429 của Groq), `timeout` 504 (Groq quá 10 s).
+- **Hạn mức Groq** (trang rate-limits, ghi là mức cơ bản; xem Settings → Limits của tài khoản): Whisper 20 yêu cầu/phút, 2.000/ngày, 7.200 giây âm thanh/giờ, 28.800 giây/ngày; mỗi yêu cầu tính tối thiểu 10 s. 150 lượt/ngày ≤ 2.250 s, dưới các mức này. Quá 20 yêu cầu/phút → "bận".
+- **Mã cũ:** `lib/pron/engine.js`, `lib/pron-worker.js` vẫn còn nhưng giao diện không gọi nữa.
+- **Test:** `tests/pronounce.test.cjs` (fetch giả, không gọi Groq). **Chưa kiểm chứng:** chưa gọi Groq thật từ function; độ chính xác chưa đối chiếu với điểm giáo viên (PRD §7.4).
+
+Việc của chủ dự án (không ghi giá trị khoá vào repo, chat hay log):
+- [ ] Áp `supabase/migrations/0010_pron_quota.sql`.
+- [ ] Deploy: `supabase functions deploy pronounce` (giữ xác minh JWT mặc định); hàm cần `pronounce/index.ts` và `_shared/pronounce.ts`. Không cần secret mới (`GROQ_API_KEY` đã có).
 
 ## Triển khai
 

@@ -29,7 +29,7 @@ Mục này thay bản 22/11. Nguồn: các phiên trò chuyện 22–27/11 và b
 
 **AI và giọng nói**
 - AI hội thoại: **Groq `llama-3.1-8b-instant`** trước, **Cloudflare Workers AI** dự phòng, rồi về kịch bản. Không OpenRouter. 40 lượt/người/ngày, 100 lượt/dự án/ngày. Văn bản chứa liên hệ/thông tin cá nhân bị từ chối.
-- Nghe: `whisper-tiny.en` trên máy. Chấm phát âm: wav2vec2 trên máy (~318 MB, tải khi người dùng đồng ý), không bịa điểm. Âm mẫu: **Kokoro tạo sẵn** (giáo án + câu cố định), thiếu thì dùng giọng trình duyệt. **Không lưu audio.**
+- Nghe: `whisper-tiny.en` trên máy. **Chấm phát âm (đổi 28/11): Groq Whisper `whisper-large-v3-turbo`** qua Edge Function `pronounce`, dùng `GROQ_API_KEY` có sẵn (chủ dự án không dùng Azure vì không có thẻ). Lý do đổi: tester báo model wav2vec2 318 MB trên máy không nhận âm thanh. Chấm ở mức từ (so bản ghi với câu mẫu: đúng, sai, thiếu, thừa), không chấm từng âm vị. Âm thanh rời máy chỉ khi người dùng đồng ý, không lưu. Quota 30 lượt/người/ngày, 150/dự án/ngày (migration 0010). Không bịa điểm. Âm mẫu: **Kokoro tạo sẵn** (giáo án + câu cố định), thiếu thì dùng giọng trình duyệt. **Không lưu audio.**
 
 **Giao diện**
 - Học viên: Học | Nhập vai | Kết nối | Hồ sơ. Nút Nhập vai mở menu trượt lên (Luyện tập, Luyện nói, Nhập vai văn hoá). Bản đồ lỗi bỏ khỏi thanh dưới, mở từ Trang chủ, có nút quay lại. Nhiệm vụ hôm nay nằm trong chuông. Ngày sinh dd/mm/yyyy. Hồ sơ: khung thống kê kiểu C, không màu/emoji kiểu AI.
@@ -193,3 +193,7 @@ Sau đó: bỏ `'unsafe-inline'` khỏi CSP; deploy connect-request/connect-resp
 - converse chỉ trả lời tài khoản có `app_metadata.echolac_verified_adult = true` (do server đặt). Chủ dự án xác nhận người dùng thật đều từ 18 tuổi; ô phụ huynh đồng ý vẫn giữ để test, không có cờ dưới 18 nào trên server; migration 0007_adults_only (đã áp) có trigger trên auth.users đặt cờ cho mọi tài khoản mới và đã đánh dấu 4 tài khoản cũ. PRD §9 đã ghi.
 - Netlify: đã có TURNSTILE_SITE_KEY. Chủ dự án còn phải đổi secret Turnstile rồi bật captcha trong Supabase Auth; chỉ bật sau khi bản có lib/cloud/captcha.js lên main.
 - Connect: công tắc `ECHOLAC_CONNECT_PILOT_OPEN` (mặc định đóng → 403 pilot-closed; vẫn cho từ chối/huỷ). Test 140/140.
+
+### 28/11/2026 — chấm phát âm bằng Groq Whisper
+- Tester báo bộ chấm wav2vec2 trên máy không nhận âm thanh; chủ dự án chọn Groq Whisper (`whisper-large-v3-turbo`, `GROQ_API_KEY` có sẵn) qua Edge Function `pronounce`, không dùng Azure. Chấm mức từ (căn chỉnh bản chép với câu mẫu), không có điểm âm vị. Client: `lib/pron/cloud.js` (WAV 16 kHz, gọi function, đổi kết quả), `lib/pron/ui.js` (hỏi đồng ý một lần qua `setVoiceConsent`, bỏ bước tải 318 MB). Engine cũ còn file nhưng không được gọi.
+- Migration `0010_pron_quota.sql` (`pron_quota_take`, 30/tài khoản, 150/dự án mỗi ngày UTC) **chưa áp**; function **chưa deploy**; chưa gọi Groq thật từ function. Test `tests/pronounce.test.cjs`; sw.js = echolac-v16.
