@@ -6,7 +6,7 @@ export type Env = { GROQ_API_KEY?: string; CLOUDFLARE_ACCOUNT_ID?: string; CLOUD
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export type Answer = { provider: string; text: string };
 
-type Provider = { name: string; model: string; stream: boolean; url: (e: Env) => string | null; key: (e: Env) => string | undefined };
+type Provider = { name: string; model: string; stream: boolean; url: (e: Env) => string | null; key: (e: Env) => string | undefined; maxTokens?: number };
 
 export const PROVIDERS: Provider[] = [
   // https://console.groq.com/docs/models (production model)
@@ -18,7 +18,9 @@ export const PROVIDERS: Provider[] = [
   { name: 'cloudflare', model: '@cf/google/gemma-4-26b-a4b-it', stream: false,
     url: e => e.CLOUDFLARE_ACCOUNT_ID && /^[a-f0-9]{32}$/.test(e.CLOUDFLARE_ACCOUNT_ID)
       ? `https://api.cloudflare.com/client/v4/accounts/${e.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions` : null,
-    key: e => e.CLOUDFLARE_AI_TOKEN },
+    // Gemma 4 reasons before answering: at 180 tokens the reply came back empty (finish 'length', 29/11/2026 probe);
+    // 1024 gave a complete 1-2 sentence answer using ~380 tokens. The visible reply is still capped by LIMITS.turnChars.
+    key: e => e.CLOUDFLARE_AI_TOKEN, maxTokens: 1024 },
 ];
 
 // Yields the content deltas of an OpenAI-style SSE stream until [DONE].
@@ -80,7 +82,7 @@ export async function openChat(messages: Message[], env: Env, fetchFn: Fetch, ma
       const res = await fetchFn(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: p.model, messages, stream: p.stream, max_tokens: maxTokens, temperature: 0.7 }),
+        body: JSON.stringify({ model: p.model, messages, stream: p.stream, max_tokens: p.maxTokens ?? maxTokens, temperature: 0.7 }),
         signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) { await res.body?.cancel(); continue; }
