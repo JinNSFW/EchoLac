@@ -28,7 +28,7 @@ Mục này thay bản 22/11. Nguồn: các phiên trò chuyện 22–27/11 và b
 - Turnstile: site key đã đặt trên Netlify; **chưa bật captcha trong Supabase** (cần đổi secret; trang admin không tải Turnstile nên bật captcha sẽ khoá đăng nhập admin, phải xử lý trước).
 
 **AI và giọng nói**
-- AI hội thoại: **Groq `llama-3.1-8b-instant`** trước, **Cloudflare Workers AI** dự phòng, rồi về kịch bản. Không OpenRouter. 40 lượt/người/ngày, 100 lượt/dự án/ngày. Văn bản chứa liên hệ/thông tin cá nhân bị từ chối.
+- AI hội thoại: **Groq `openai/gpt-oss-20b`** (reasoning_effort low, max_tokens 1024; `llama-3.1-8b-instant` bị Groq gỡ 30/11/2026) trước, **Cloudflare Workers AI** dự phòng, rồi về kịch bản. Không OpenRouter. 40 lượt/người/ngày, 100 lượt/dự án/ngày. Văn bản chứa liên hệ/thông tin cá nhân bị từ chối.
 - Nghe: `whisper-tiny.en` trên máy. **Chấm phát âm (đổi 28/11): Groq Whisper `whisper-large-v3-turbo`** qua Edge Function `pronounce`, dùng `GROQ_API_KEY` có sẵn (chủ dự án không dùng Azure vì không có thẻ). Lý do đổi: tester báo model wav2vec2 318 MB trên máy không nhận âm thanh. Chấm ở mức từ (so bản ghi với câu mẫu: đúng, sai, thiếu, thừa), không chấm từng âm vị. Âm thanh rời máy chỉ khi người dùng đồng ý, không lưu. Quota 30 lượt/người/ngày, 150/dự án/ngày (migration 0010). Không bịa điểm. Âm mẫu: **Kokoro tạo sẵn** (giáo án + câu cố định), thiếu thì dùng giọng trình duyệt. **Không lưu audio.**
 
 **Giao diện**

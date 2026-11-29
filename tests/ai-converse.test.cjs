@@ -54,15 +54,15 @@ test('SSE parser joins split chunks, skips bad events and stops at [DONE]', asyn
 test('Groq streams first; keys go only in the Authorization header', async () => {
   const [, { openChat }] = await load();
   const calls = [];
-  const f = async (url, init) => { calls.push([url, init]); return new Response(sseBody('data: {"choices":[{"delta":{"content":"Hi!"}}]}\n\ndata: [DONE]\n\n')); };
+  const f = async (url, init) => { calls.push([url, init]); return new Response(sseBody('data: {"choices":[{"delta":{"reasoning":"The user greets."}}]}\n\ndata: {"choices":[{"delta":{"content":"Hi!"}}]}\n\ndata: [DONE]\n\n')); };
   const r = await open(openChat, [{ role: 'user', content: 'hi' }], ENV, f);
   assert.equal(r.provider, 'groq'); assert.equal(r.text, 'Hi!');
   assert.equal(calls.length, 1);
   assert.match(calls[0][0], /api\.groq\.com/);
   assert.equal(calls[0][1].headers.Authorization, 'Bearer gk');
   const body = JSON.parse(calls[0][1].body);
-  assert.deepEqual(Object.keys(body).sort(), ['max_tokens', 'messages', 'model', 'stream', 'temperature']);
-  assert.equal(body.stream, true);
+  assert.deepEqual(Object.keys(body).sort(), ['max_tokens', 'messages', 'model', 'reasoning_effort', 'stream', 'temperature']);
+  assert.deepEqual([body.model, body.reasoning_effort, body.max_tokens, body.stream], ['openai/gpt-oss-20b', 'low', 1024, true]);
 });
 
 for (const status of [429, 500, 503]) {
@@ -89,6 +89,12 @@ test('network error, missing keys and double failure', async () => {
   assert.equal(n, 0);
   const cfOnly = { ...ENV, GROQ_API_KEY: '' };
   assert.equal(await open(openChat, [], cfOnly, async () => answer('  ')), null);
+  let gemmaBudget;
+  assert.equal(await open(openChat, [], cfOnly, async (_url, init) => {
+    gemmaBudget = JSON.parse(init.body).max_tokens;
+    return json(200, { choices: [{ finish_reason: 'length', message: { content: 'An incomplete answer' } }] });
+  }), null);
+  assert.equal(gemmaBudget, 1024);
 });
 
 const roleplay = (turns = []) => ({ mode: 'roleplay', scenario: 'dragon', locale: 'en', turns });

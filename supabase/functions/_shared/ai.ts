@@ -6,11 +6,13 @@ export type Env = { GROQ_API_KEY?: string; CLOUDFLARE_ACCOUNT_ID?: string; CLOUD
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export type Answer = { provider: string; text: string };
 
-type Provider = { name: string; model: string; stream: boolean; url: (e: Env) => string | null; key: (e: Env) => string | undefined; maxTokens?: number };
+type Provider = { name: string; model: string; stream: boolean; url: (e: Env) => string | null; key: (e: Env) => string | undefined; maxTokens?: number; extra?: Record<string, unknown> };
 
 export const PROVIDERS: Provider[] = [
-  // https://console.groq.com/docs/models (production model)
-  { name: 'groq', model: 'llama-3.1-8b-instant', stream: true,
+  // https://console.groq.com/docs/models — llama-3.1-8b-instant was retired (404, 30/11/2026 probe).
+  // gpt-oss reasons first and reasoning counts toward max_tokens: 'low' + 1024 gave a 2-sentence reply in ~56 tokens.
+  // Only delta.content is read, so reasoning text never reaches the learner.
+  { name: 'groq', model: 'openai/gpt-oss-20b', stream: true, maxTokens: 1024, extra: { reasoning_effort: 'low' },
     url: () => 'https://api.groq.com/openai/v1/chat/completions', key: e => e.GROQ_API_KEY },
   // Free-plan model per https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/
   // OpenAI-compatible endpoint: https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/
@@ -72,25 +74,31 @@ async function readAnswer(res: Response, stream: boolean): Promise<unknown> {
   return choice?.message?.content ?? json?.result?.response;
 }
 
+// Reason codes only (never keys, prompts or replies), so function logs show why a provider was skipped.
+const skip = (name: string, reason: string) => console.warn(`provider ${name} skipped: ${reason}`);
+
 // Tries providers in order. Only complete, validated answers reach the caller.
 export async function openChat(messages: Message[], env: Env, fetchFn: Fetch, maxTokens: number,
   validate: (text: string) => boolean): Promise<Answer | null> {
   for (const p of PROVIDERS) {
     const url = p.url(env), key = p.key(env);
-    if (!url || !key) continue;
+    if (!url || !key) { skip(p.name, 'not configured'); continue; }
     try {
       const res = await fetchFn(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: p.model, messages, stream: p.stream, max_tokens: p.maxTokens ?? maxTokens, temperature: 0.7 }),
+        body: JSON.stringify({ model: p.model, messages, stream: p.stream, max_tokens: p.maxTokens ?? maxTokens, temperature: 0.7, ...p.extra }),
         signal: AbortSignal.timeout(15000),
       });
-      if (!res.ok) { await res.body?.cancel(); continue; }
+      if (!res.ok) { skip(p.name, 'http ' + res.status); await res.body?.cancel(); continue; }
       const content = await readAnswer(res, p.stream);
-      if (typeof content !== 'string' || content.length > LIMITS.turnChars) continue;
+      if (typeof content !== 'string' || content.length > LIMITS.turnChars) {
+        skip(p.name, typeof content === 'string' ? 'length ' + content.length : 'incomplete'); continue;
+      }
       const text = content.trim();
       if (text && validate(text)) return { provider: p.name, text };
-    } catch { /* network error or timeout: try the next provider */ }
+      skip(p.name, text ? 'rejected' : 'empty');
+    } catch (err) { skip(p.name, (err as Error)?.name || 'error'); } // network error or timeout: try the next provider
   }
   return null;
 }
