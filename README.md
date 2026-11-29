@@ -197,6 +197,26 @@ Việc của chủ dự án (không ghi giá trị khoá vào repo, chat hay log
 
 ## Triển khai
 
+### Hoạt động nói và nhắc học
+
+- Cổng tuổi giữ quyết định của chủ dự án: mọi tài khoản mang cờ `echolac_verified_adult` (trigger 0007). Bản nháp `0011_reviewed_adult.sql` của Codex (thu hồi cờ, cần duyệt tay) **không** được áp và không commit. Triển khai `voice-practice` và các Edge Functions có thay đổi liên quan. Bài kể và bài hướng dẫn có đồng hồ, nghe lại và tự kiểm trên máy. Phản hồi đám mây cần cờ người lớn, sự đồng ý gửi riêng từng bản ghi và cấu hình `GROQ_API_KEY`. Lịch ôn 5 phút hiện được lưu theo tài khoản trong trình duyệt.
+- Web Push cần migration `0012_learning_reminders.sql` và Edge Function `reminders`. Đặt `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` ở Supabase. Chỉ khóa công khai được gửi tới trình duyệt. Sau đó bật `pg_cron` và `pg_net`, lưu URL dự án và khóa service role hiện có vào Vault với tên `echolac_project_url` và `echolac_reminder_service_role`. [Hướng dẫn Supabase](https://supabase.com/docs/guides/functions/schedule-functions)
+
+```sql
+select cron.schedule('echolac-learning-reminders', '*/5 * * * *', $job$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'echolac_project_url') || '/functions/v1/reminders/dispatch',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'echolac_reminder_service_role')
+    ),
+    body := '{}'::jsonb
+  );
+$job$);
+```
+
+Lịch này gọi hàm tối đa 8.928 lần trong tháng 31 ngày, dùng chung hạn mức Edge Functions của dự án. Hồ sơ hiện “Chưa mở” cho tới khi máy chủ xác nhận cron vừa chạy. Trên iOS/iPadOS, thử thông báo qua bản PWA đã thêm vào Màn hình chính. [Hạn mức Supabase](https://supabase.com/docs/guides/platform/manage-your-usage/edge-function-invocations) · [Hỗ trợ WebKit](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/)
+
 Netlify chạy `node scripts/build-site.cjs`, chép đúng các tệp công khai của ứng dụng
 (trang, script, CSS, ngân hàng câu hỏi Đà Nẵng, giáo án `content/pronunciation/`, `assets/`, `model/`) vào `dist/`, ghi `config.js` từ biến môi trường và tệp `_headers`.
 Trên Netlify đặt hai biến `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY`; không đặt cả hai

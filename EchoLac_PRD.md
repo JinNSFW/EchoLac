@@ -147,7 +147,7 @@ Priorities use the MoSCoW method: Must (required for the competition prototype),
 | Module 2 – Tutor | Gia sư phát âm | Where detected errors are corrected through focused repetition. |
 | Module 3 – Error Radar | Bản đồ lỗi / Biểu đồ mạng nhện | Where progress is diagnosed and the next practice is recommended. |
 
-Student navigation has four tabs (Home, Roleplay, Connect and Profile). Tutor and Error Radar open from Home. Tourists use Discover, Connections and Profile. See Appendix C.6 for the tab and menu behaviour.
+The public release observed in Section 8.3 has four student tabs. The pending update moves the closed Connect pilot to Profile, leaving Home, Roleplay and Profile in student navigation. Tutor and Error Radar open from Home. Tourists use Discover, Connections and Profile.
 
 ## **4.2 Closed-Loop Learning Flow**
 
@@ -241,7 +241,7 @@ The AI Tutor is a single persistent assistant that appears across the interface,
 
 ## **5.4 Cross-Cutting Features**
 
-**Account release checks (X-01).** Verify a fresh account starts with empty progress, a second account on the same browser cannot see the first account's progress, and email linking preserves account identity. Check both successful OTP delivery and the failure state, then confirm on a second device exactly which profile and review fields restore. Section 8.3 records the current delivery evidence.
+**Account release checks (X-01).** Verify a fresh account starts with empty progress and cannot inherit a leftover session. A previously saved account can recover its own browser session and load the matching account's progress. A second account on the same browser cannot see that progress. Two tabs for the same account preserve independent practice updates, and an explicit reset works even from an older tab. Verify email linking preserves account identity. Check successful OTP delivery and the failure state, then confirm on a second device exactly which profile and review fields restore. Section 8.3 records the current delivery evidence.
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
@@ -295,6 +295,14 @@ The camera flow visibly distinguishes explanation/permission, model loading, rea
 ## **5.6 Conversation and Feedback Behaviour (R-03, R-04, R-08, R-10, X-04)**
 
 **Testing-build acceptance (R-03, R-08, X-04).** Check scripted practice independently of live AI. In live mode, the mic transcribes locally and lets the learner review or edit the text before sending. If the learner denies mic access or the model cannot load, typing remains available. Test a successful in-character reply and the fallback to scripted practice when live service fails or reaches quota. In Tutor, a failed AI explanation leaves the existing practice tip available. Verify structured feedback and error capture separately before claiming the full loop. See Sections 8.2 and 9 for data flow and eligibility.
+
+**Pending directions exercise (R-08, R-10, E-05).** In Directions Roleplay, a written subject–verb agreement exercise uses a fictional bridge. The fixed exercise checks `have` and `has`. A recognised mistake saves the exercise sentence and correction in the local Tutor queue. The Radar grammar row links to the item, and retrying updates the review status. This exercise gives no grammar percentage or CEFR estimate. Full spoken-turn assessment and validated scores remain MVP targets.
+
+**Speaking activities on existing screens.** Hometown Story opens from the Roleplay menu and Home place card. The learner can practise for up to 60 seconds, record and replay on device, or use the timer alone. When there is enough speech, online feedback can offer up to three suggestions and checks that quoted edits appear in the transcript. Trainee Guide opens from a confirmed or recognised camera result, offers a spoken sample and allows up to 30 seconds of practice. For approved adult accounts, the audio-upload setting and explicit consent for that recording are required before requesting cloud feedback. Cloud outages and unavailable recording permissions leave self-practice available. Treat any guide word-match result as a reading check. Withhold a CEFR estimate until the assessment has a validated rubric and sufficient evidence.
+
+**Daily review (T-06).** Home's study area and the notification sheet offer a short review of saved pronunciation words that are due. Self-rating each word schedules the next review using SM-2. The device schedule belongs to the active account. Test the due, complete and empty states and a switch between accounts on one browser.
+
+**Learning reminders.** Profile settings let the learner opt in, choose a time in the device's time zone and turn notifications off. Ask browser permission only after the learner opts in. Use a generic notification that opens Home. Unsupported devices or an unavailable scheduler display a reason. Confirm receipt on an actual subscribed device before marking production delivery verified.
 
 - Each character uses its persona, the learner's estimated CEFR level, the scenario's verified fact sheet and target vocabulary.
 - Reply length and complexity follow the learner's CEFR band (Section 2.3): 1–3 short sentences at A1–B1 and longer connected replies at B2–C1. Replies end with a question so the learner has something to answer. Session length follows R-03.
@@ -503,7 +511,7 @@ The camera target uses **MobileNetV3Large image classification with TensorFlow.j
 
 ## **8.3 Current Prototype Status**
 
-**Release evidence, 29 November 2026.** The [public site](https://echolac.netlify.app/) served `echolac-v16`. The 13 frontend files sampled during the audit matched commit `06bbd87` after normalising line endings. The audit exercised public screens in a guest session. Backend status below comes from the [deployment handoff](docs/handoff-codex.md), and [the test checklist](docs/test-checklist.md) records expected behaviour to verify.
+**Release evidence, 29 November 2026.** The [public site](https://echolac.netlify.app/) served `echolac-v16`. The 13 frontend files sampled during the audit matched commit `06bbd87` after normalising line endings. The audit exercised public screens in a guest session. Backend status below comes from the [deployment handoff](docs/handoff-codex.md).
 
 | Area | Current status | What this does not establish |
 | --- | --- | --- |
@@ -519,6 +527,10 @@ The camera target uses **MobileNetV3Large image classification with TensorFlow.j
 | Verification | In the 29 November audit, the local working tree passed 167 automated tests and four of five browser smoke tests. The local admin smoke test could not find the sign-in fields because the page reported missing Supabase configuration or a library load failure. | Full hosted integration, device permissions, measured latency and pilot validation. |
 
 The ignored Next.js sandbox is separate from the configured static deployment. See README.md for current run commands. Historical proposal/pitch dates below are planning records; this status update does not certify what was demonstrated at those events.
+
+**Pending release changes.** The repository adds the directions review loop, removes camera simulation paths from the public bundle, and withholds the CEFR estimate pending validated multi-skill evidence. The repository contains 29 scenarios, 19 with source entries and zero marked teacher-verified. Camera v4 still has five classes and no trained other class. The 0.85 threshold was selected on the 41-image evaluation set, which included 36 labels assigned with AI assistance and still awaiting confirmation. Phone acceptance and independent evaluation with out-of-class images remain open. [Camera v4 evaluation](docs/camera-v4-diagnosis.md)
+
+**Evidence still needed for the competition.** Record a successful public onboarding and a live turn with a separately approved adult tester. Use the directions exercise to demonstrate the review path. A pilot approval, independent teacher ratings and traceable notes on each student's own contributions are still needed before reporting those results or attributing the research work.
 
 ### Camera Experiment Reported by the Owner
 
@@ -622,6 +634,10 @@ Adding a recognition class requires labelled data, classifier retraining/fine-tu
 Most primary users are under 18, and the product records their voices, so privacy and safety must be designed in from the start.
 
 > **Public launch policy (26 November 2026): adults only.** The signup form uses self-reported birth dates and displays a guardian-agreement checkbox for under-18 test accounts. Migration `0007` automatically sets `app_metadata.echolac_verified_adult` on accounts without checking that date. Both live AI and cloud pronunciation check the flag. The current flag therefore provides no evidence of the learner's age, and the deployed gate cannot establish that only adults reach those services. Before admitting real minors, verify age and guardian approval through a server-enforced flow. R-17 continues to govern supervised Local Guide Connect sessions.
+
+**Eligibility fix (proposed, not applied).** A draft migration would retire the automatic flag and require a server-managed approval after an authorised reviewer confirms the account holder is at least 18. The owner decision of 27 November 2026 keeps the automatic flag for now, because all real users are adults; the draft stays unapplied until the owner approves a review process.
+
+**Vietnam pilot review.** Personal Data Protection Law 91/2025/QH15 and Decree 356/2025/NĐ-CP took effect on 1 January 2026. Before using real learner data, have the school and project owner confirm controller and processor responsibilities, age and representative approval, withdrawal and retention procedures, and the applicability of processing and cross-border transfer impact assessments. Review Articles 20, 21 and 24 of the Law and Articles 18 and 19 of the Decree for the intended data flow. Record the pilot approval and the teacher assessment protocol before collecting recordings. [Law 91/2025/QH15](https://vanban.chinhphu.vn/?docid=214590&pageid=27160) · [Decree 356/2025/NĐ-CP](https://vanban.chinhphu.vn/?classid=1&docid=216387&pageid=27160)
 
 * **Consent:** obtain approval from the school and consent from parents or guardians before students take part in the pilot, in line with Vietnam’s personal data protection regulations.
 
@@ -908,7 +924,7 @@ Theme acceptance:
 
 | Reference pattern | EchoLạc screen |
 | :-- | :-- |
-| Full-width bottom bar (Figma "Home", 390×844): icon + label per tab, a short navy bar marks the current tab, white 94% with blur | Tab bar by role (§5.9, R-14). **Student:** 4 tabs **Học/Home `#home`, Nhập vai/Roleplay, Kết nối/Connect `#connect`, Hồ sơ/Profile `#profile`**; Tutor and Radar open from Home shortcuts. **Tourist:** 3 tabs **Khám phá/Discover `#discover`, Kết nối/Connections `#connections`, Hồ sơ/Profile**. Earlier 5-tab layout (Home, Roleplay, Tutor, Radar, Profile) is replaced. Existing detail follows. **Nhập vai/Roleplay** (and the Home "Nhập vai" shortcut) opens a small popup menu instead of navigating: **Luyện tập/Practice** (Da Nang question bank, `#practice/danang`), **Luyện tập nói/Speaking practice** (Da Nang directions slice, `#practice/directions`, §5.8), **Nhập vai văn hoá/Cultural roleplay** (landmark journey, `#roleplay`). The menu has a close button and closes on outside tap or Escape |
+| Full-width bottom bar (Figma "Home", 390×844): icon + label per tab, a short navy bar marks the current tab, white 94% with blur | **Student pending update:** Home, Roleplay and Profile. The closed Connect pilot is accessible from Profile. Tutor and Radar open from Home. **Tourist:** Discover, Connections and Profile. The Roleplay menu opens the Da Nang quiz, the directions speaking slice, Directions Roleplay and the cultural landmark journey. The close button, outside tap and Escape dismiss the menu. See Section 8.3 for the deployed version. |
 | Auth form: label above the field, icon at the start, inline green check, terms checkbox, gradient CTA enabled once the form is valid | Onboarding step 1 (C.4) starts without email. Returning learners can continue the local account or enter an email linked in Profile to request a sign-in code (X-01). See Section 8.3 for delivery status. |
 | "Welcome!" success screen with a check badge and 3 feature rows | Not used. Onboarding goes straight from step 2 to Home |
 | Home (Figma file 4gfregjNxYiakVtWeSTKiD, "Screens & Motion"): floating cards over the place scene: initials avatar + bell; "Chuỗi học" card (streak days · XP); location pill naming the scene on screen; 4 round shortcuts (Roleplay, AI Tutor, Camera, Error map) | Home has no full-width "Luyện tập: Đà Nẵng" or "Luyện nói: Chỉ đường ở Đà Nẵng" buttons and no "Tiếp tục bài học" or "Nhiệm vụ hôm nay" cards. "Nhiệm vụ hôm nay / Today's mission" (today's "Practise this" recommendation from the learner's weakest skill) appears in the Notifications panel opened from the bell. The streak row, calendar and 2×2 ring cards follow below. Cards: radius 28, white 92% + blur 10, soft navy shadow |

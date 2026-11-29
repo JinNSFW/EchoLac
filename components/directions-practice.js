@@ -31,6 +31,12 @@ function directionsMapHtml(map) {
     </figure>`;
 }
 
+// The sentence a recorded take is scored against: the map's own answer, ASCII so pronRefText keeps every word.
+const directionsModel = ({ answer: a }) => {
+  const en = id => (id === 'bridge' ? directionsLabels[id].en : directionsLabels[id].en.toLowerCase());
+  return `Turn ${a.turn} at the ${en(a.landmark)}. The ${en(a.destination)} is on your ${a.turn}.`;
+};
+
 const directionsAction = (action, label, style = '') =>
   `<button class="btn ${style}" type="button" data-dir-action="${action}">${label}</button>`;
 
@@ -49,6 +55,7 @@ function directionsLearnerHtml(map, phase) {
     <p class="small muted">${V('Bạn có thể nói trực tiếp hoặc bật micro để nghe lại. Bản ghi chỉ tồn tại tạm thời trên thiết bị này.', 'Speak live or enable the microphone to listen back. The clip is temporary and stays on this device.')}</p>
     ${directionsAction('record', V('Ghi âm', 'Record'), 'soft')}
     ${directionsAudioHtml()}
+    <div class="mt-8" data-dir-score aria-live="polite" hidden></div>
     ${directionsAction('listener', V('Đưa cho người nghe chấm', 'Hand over to the listener'))}
     ${directionsAction('skip', V('Tiếp tục tự luyện', 'Continue solo'), 'white')}`;
 }

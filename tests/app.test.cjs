@@ -11,7 +11,8 @@ test('all screens render in Vietnamese and English in script loading order', () 
   }
   assert.match(output['vi/home'], /Chuỗi học/);
   assert.doesNotMatch(output['en/home'], /Continue lesson|Today’s mission/);
-  assert.match(output['en/roleplay'], /class="resume-pin/);
+  assert.match(output['en/home'], /Continue · /);
+  assert.doesNotMatch(output['en/roleplay'], /resume-pin/);
   assert.match(output['en/tutor'], /Tutor/);
   assert.notEqual(output['vi/profile'], output['en/profile']);
 });
@@ -71,6 +72,46 @@ test('legacy progress keeps earned XP and actual errors while dropping demo defa
   assert.equal(app.run('S.done.length'), 0);
   assert.equal(app.run('S.errors.map(e => e.word).join()'), 'cap');
   assert.equal(app.run('avgScore()'), null);
+});
+
+test('saving preferences in an older tab preserves progress earned in another tab', () => {
+  const first = runtime();
+  const second = runtime(undefined, {}, first.storage);
+  first.run('S.xp = 30; recordStudy(1); save()');
+  second.run("S.lang = 'en'; save()");
+  const reopened = runtime(undefined, {}, first.storage);
+  assert.equal(reopened.run('S.xp'), 30);
+  assert.equal(reopened.run('streakNow()'), 1);
+  assert.equal(reopened.run('S.lang'), 'en');
+});
+
+test('older tabs rebase XP, practice minutes and error attempts on latest progress', () => {
+  const first = runtime(undefined, { errors: [{ id: 'real-item', word: 'cap', cat: 'cluster', best: 50, attempts: [50], days: [], status: 'open' }] });
+  const second = runtime(undefined, {}, first.storage);
+  first.run('S.xp += 30; recordPronunciation(70, S.errors[0])');
+  second.run('S.xp += 5; recordPronunciation(60, S.errors[0])');
+  const reopened = runtime(undefined, {}, first.storage);
+  assert.equal(reopened.run('S.xp'), 35);
+  assert.equal(reopened.run('S.today.min'), 2);
+  assert.equal(reopened.run('S.errors[0].attempts.join()'), '50,70,60');
+  assert.equal(reopened.run('S.errors[0].attemptCount'), 3);
+  assert.equal(reopened.run('S.errors[0].best'), 70);
+});
+
+test('explicit camera reset works in a tab that opened with empty progress', () => {
+  const first = runtime();
+  const second = runtime(undefined, {}, first.storage);
+  first.run("progW('dragon-bridge').d = 1; save()");
+  second.run('route = () => {}; clearCam()');
+  assert.equal(runtime(undefined, {}, first.storage).run('Object.keys(S.cam).length'), 0);
+});
+
+test('Tutor accepts an older review item without attempt and mastery arrays', () => {
+  const learner = runtime(undefined, { errors: [{ id: 'real-item', word: 'cap', cat: 'cluster', best: 55, status: 'open' }] });
+  learner.run('recordPronunciation(85, S.errors[0])');
+  assert.equal(learner.run('S.errors[0].attempts.join()'), '85');
+  assert.equal(learner.run('S.errors[0].days.length'), 1);
+  assert.equal(learner.run('S.errors[0].best'), 85);
 });
 
 test('practice recommendations preserve the learning loop', () => {

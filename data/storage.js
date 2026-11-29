@@ -3,12 +3,12 @@
 
 const rawStore = {
   get(k, d) { try { const v = localStorage.getItem('lt:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('lt:' + k, JSON.stringify(v)); } catch { /* private mode: state lives in memory only */ } },
+  set(k, v) { try { localStorage.setItem('lt:' + k, JSON.stringify(v)); return true; } catch { return false; } },
   remove(k) { try { localStorage.removeItem('lt:' + k); } catch { /* storage unavailable */ } },
 };
 
-const learningKeys = ['errors', 'scores', 'xp', 'sessions', 'minutes', 'done', 'today', 'cam', 'study-days',
-  'directions-practice', 'practice:da-nang', 'sync-queue'];
+const progressStateKeys = ['errors', 'scores', 'xp', 'sessions', 'minutes', 'done', 'today', 'cam', 'study-days'];
+const learningKeys = [...progressStateKeys, 'directions-practice', 'practice:da-nang', 'pron-review', 'learning-reminder', 'sync-queue'];
 const learningKey = (owner, key) => 'learning:' + owner + ':' + key;
 let learningId = null, learningOwner = null;
 
@@ -23,8 +23,8 @@ const store = {
     return learningSessionCurrent() ? rawStore.get(learningKey(learningOwner, key), fallback) : fallback;
   },
   set(key, value) {
-    if (!learningKeys.includes(key)) rawStore.set(key, value);
-    else if (learningSessionCurrent()) rawStore.set(learningKey(learningOwner, key), value);
+    if (!learningKeys.includes(key)) return rawStore.set(key, value);
+    return learningSessionCurrent() && rawStore.set(learningKey(learningOwner, key), value);
   },
 };
 
@@ -50,6 +50,6 @@ function bindLearningOwner(owner) {
 function clearLearningProgress(includeQueue = false) {
   if (!learningSessionCurrent()) return;
   for (const key of learningKeys) {
-    if (includeQueue || key !== 'sync-queue') rawStore.remove(learningKey(learningOwner, key));
+    if (includeQueue || !['sync-queue', 'learning-reminder'].includes(key)) rawStore.remove(learningKey(learningOwner, key));
   }
 }

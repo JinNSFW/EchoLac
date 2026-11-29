@@ -41,14 +41,15 @@ function setVoiceConsent(on) {
   if (typeof recordVoiceConsent === 'function') recordVoiceConsent(value);
   else S.user.voiceConsentAt = value;
   store.set('user', S.user);
-  syncProfileChange();
+  const synced = syncProfileChange();
   paintAccountStatus();
+  return synced;
 }
 
 function forgetAccount() {
   learningId = learningOwner = null;
   S.user = null;
-  $('#app').innerHTML = '';
+  $('#app').innerHTML = `<p class="center muted mt-32" role="status">${V('Đang đăng xuất…', 'Signing out…')}</p>`;
   location.replace('#signup');
   location.reload();
 }
@@ -81,6 +82,14 @@ async function signOut() {
     ? V('Đăng nhập lại bằng email này để mở tiến độ của bạn. Tiến độ trên trình duyệt này được giữ riêng cho tài khoản. Tiếp tục?', 'Sign in again with this email to reopen your progress. This browser keeps your progress for this account. Continue?')
     : V('Đăng xuất sẽ xoá tiến độ trên máy này và mất liên kết với tài khoản ẩn danh. Không thể khôi phục. Tiếp tục?',
       'Signing out deletes your progress on this device and the link to your anonymous account. This cannot be undone. Continue?'))) return;
+  const btn = $('#signout-btn'), label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = V('Đang đăng xuất…', 'Signing out…'); }
+  if (reminderPreference()) {
+    let deadline;
+    await Promise.race([stopPracticeReminder(), new Promise(resolve => { deadline = setTimeout(resolve, 2000); })]).catch(() => {});
+    clearTimeout(deadline);
+  }
+  if (!learningSessionCurrent()) { if (btn) { btn.disabled = false; btn.textContent = label; } return; }
   if (!S.user.email) clearLearningProgress(true);
   else if (learningSessionCurrent()) store.set('sync-queue', queued().filter(item => item.table !== 'profiles'));
   const closing = typeof cloudSignOut === 'function' ? cloudSignOut() : null;
@@ -95,7 +104,7 @@ async function signOut() {
   } catch { /* storage blocked */ }
   if (closing) {
     let timeout;
-    await Promise.race([closing, new Promise(resolve => { timeout = setTimeout(resolve, 3000); })]).catch(() => {});
+    await Promise.race([closing, new Promise(resolve => { timeout = setTimeout(resolve, 1500); })]).catch(() => {});
     clearTimeout(timeout);
   }
   forgetAccount();

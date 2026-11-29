@@ -1,6 +1,18 @@
 'use strict';
 // Landmark journey markup (T-07).
 
+// Continue card for Home: next open lesson on the journey with today's minutes (PRD C.6).
+function resumeHtml() {
+  const next = JOURNEY.indexOf(nextScen().id), goal = clamp(Math.round((S.today.min / 15) * 100), 0, 100);
+  if (next < 0 || stopState(next) === 'locked') return '';
+  return `<a class="card reveal mt-24 row between" href="#scenario/${JOURNEY[next]}">
+    <span class="grow"><b>${V('Tiếp tục', 'Continue')} · ${L(scen(JOURNEY[next]).name)}</b>
+      <span class="small muted" style="display:block">${S.today.min}/15′ ${V('phút hôm nay', 'min today')}</span>
+      <span class="track light mt-8" style="display:block" role="img" aria-label="${S.today.min}/15"><i data-w="${goal}%" style="background:var(--primary)"></i></span></span>
+    <span class="play-btn">${icon('play')}</span>
+  </a>`;
+}
+
 function journeyHtml() {
   const XS = [50, 26, 72, 30, 68, 50, 24, 70, 32, 62], GAP = 150, TOP = 30;
   const pts = JOURNEY.map((_, i) => [XS[i], TOP + i * GAP + 35]);
@@ -10,14 +22,6 @@ function journeyHtml() {
   const doneN = Math.min(S.done.length, JOURNEY.length - 1);
   const donePath = 'M ' + pts[0].join(' ') + ' ' + pts.slice(1, doneN + 1).map((p, i) => seg(pts[i], p)).join(' ');
   const remaining = JOURNEY.length - S.done.length;
-  const next = JOURNEY.indexOf(nextScen().id), goal = clamp(Math.round((S.today.min / 15) * 100), 0, 100);
-  // Continue card sits beside the next lesson node, on whichever side has room (PRD C.6).
-  const resume = next < 0 || stopState(next) === 'locked' ? '' : `
-      <a class="resume-pin reveal" style="top:${TOP + next * GAP + 14}px;${XS[next] <= 50 ? `left:min(calc(${XS[next]}% + 46px), calc(100% - 164px))` : `right:calc(${100 - XS[next]}% + 46px)`}" href="#scenario/${JOURNEY[next]}">
-        <span class="grow"><span class="lbl">${V('Tiếp tục', 'Continue')} · ${S.today.min}/15′</span>
-          <span class="track" role="img" aria-label="${S.today.min}/15 ${V('phút hôm nay', 'min today')}"><i data-w="${goal}%"></i></span></span>
-        <span class="play-btn">${icon('play')}</span>
-      </a>`;
   return `
     <div class="journey reveal" style="height:${H}px">
       <svg class="path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${full}" vector-effect="non-scaling-stroke"/><path class="done" d="${donePath}" vector-effect="non-scaling-stroke"/></svg>
@@ -27,7 +31,7 @@ function journeyHtml() {
           <div class="node">${img(s.icon)}<span class="num">${st === 'done' ? '✓' : i + 1}</span></div>
           <div class="label">${L(s.name)}${st === 'locked' ? img('lock', 'lock') : `<small>${st === 'done' ? V('Đã xong', 'Done') + ' ✓' : s.xp + ' XP'}</small>`}</div>
         </a>`;
-      }).join('')}${resume}
+      }).join('')}
     </div>
     <section class="card reveal center mt-16">
       <b style="font-size:17px">${V('Tiến độ của bạn', 'Your Progress')}</b>

@@ -136,3 +136,16 @@ test('device glue: unsupported devices fail soft; worker and model load only on 
   assert.match(ui, /visibilitychange/);
   assert.match(read('lib/roleplay.js'), /speechCancel\(\)/);
 });
+
+test('asrMono16k mixes to mono and low-passes while resampling to 16 kHz', () => {
+  const mono = vm.runInContext(read('lib/asr-device.js') + '\nasrMono16k;', vm.createContext({ Float32Array, Math }));
+  // 48 kHz stereo: L = +0.5, R = -0.5 -> silence; 3 source samples per output sample.
+  const silent = mono([new Float32Array(48).fill(0.5), new Float32Array(48).fill(-0.5)], 48000, 16);
+  assert.ok(silent.every(x => Math.abs(x) < 1e-6));
+  // A 24 kHz (Nyquist) tone at 48 kHz must not alias into the speech band; nearest-sample picking kept it at full level.
+  const hiss = Float32Array.from({ length: 4800 }, (_, i) => (i % 2 ? -1 : 1));
+  const out = mono([hiss], 48000, 1600);
+  assert.ok(Math.max(...out.map(Math.abs)) <= 1 / 3 + 1e-6);
+  // A 16 kHz clip passes through unchanged, and a short source pads with zeros instead of NaN.
+  assert.deepEqual([...mono([Float32Array.of(0.25, -0.25)], 16000, 3)], [0.25, -0.25, 0]);
+});

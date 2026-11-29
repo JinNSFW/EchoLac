@@ -40,6 +40,7 @@ test('a wrong or expired code maps to a plain message and changes nothing', asyn
   assert.equal(a.run('S.user.email'), undefined);
   assert.equal(a.run("otpProblem({ status: 429 })"), 'rate');
   assert.equal(a.run("otpProblem({ code: 'over_email_send_rate_limit' })"), 'send');
+  assert.equal(a.run("otpProblem({ name: 'AuthRetryableFetchError', status: 0 })"), 'send'); // online: not "you are offline"
 });
 
 test('sign-in on another device never creates an account', async () => {
@@ -73,6 +74,8 @@ test('linking preserves earned progress, and verified re-entry opens only that a
   await a.run("verifyEmailCode('signin', 'a@b.co', '12345678')");
   await a.run('finishEmailSignIn()');
   assert.deepEqual(J(a, "[S.xp, streakNow(), S.errors.map(e => e.word), store.get('practice:da-nang').active]"), [30, 1, ['cap'], 'A1-01']);
+  a.run(`savePronCardResult({ score: 85, errors: [] }, { id: 'U01-w01', text: 'cap' });`);
+  assert.deepEqual(J(a, "S.errors.map(e => [e.best, e.attemptCount, e.days.length])"), [[85, 2, 1]]);
 });
 
 test('resend waits for the cooldown', () => {

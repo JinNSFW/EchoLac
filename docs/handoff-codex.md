@@ -1,5 +1,35 @@
 # Bàn giao cho Codex — tích hợp giáo án phát âm vào app EchoLạc
 
+## TRẠNG THÁI 30/11/2026 (Claude điều phối) — bản `echolac-v19`
+
+- **AI hội thoại chạy thật:** Groq gỡ `llama-3.1-8b-instant` (404). `converse` dùng `openai/gpt-oss-20b` (reasoning low, 1024 token), đã deploy v5; yêu cầu thật từ trình duyệt trên echolac.netlify.app trả 200 (provider groq). Function ghi lý do bỏ provider (không ghi key/nội dung).
+- **Đã đảo lại 1 thay đổi của Codex:** Codex chuyển cổng tuổi sang `echolac_adult_reviewed` (không ai có) + migration `0011` thu hồi cờ cũ → sẽ tắt AI và chấm phát âm của mọi người, trái quyết định §1. Đã trả về `echolac_verified_adult`; `0011` không áp, không commit (vẫn nằm trong working tree).
+- **Production:** đã áp `0012_learning_reminders`; deploy `converse` v5, `pronounce` v3, `voice-practice` v1, `reminders` v1 (verify_jwt true, đều boot). Advisors: chỉ còn 3 ngoại lệ đã duyệt + INFO "RLS no policy" cho bảng chỉ service_role. `env-check` đã thay bằng stub 404 → **chủ dự án xoá trong dashboard**.
+- **4 tính năng:** Kể chuyện (menu Nhập vai + thẻ quê hương Trang chủ), Ôn tập 5 phút (Trang chủ + chuông; chỉ lưu trên máy, **chưa đồng bộ `srs_cards`**), Hướng dẫn viên tập sự (camera/chọn thủ công; bài mẫu dựng từ thông tin của chính địa danh, `guide-scripts.json` có test khớp), Nhắc học (Hồ sơ → Cài đặt; "Chưa mở" tới khi có VAPID + Cron). Kể chuyện chưa ước lượng CEFR (chưa có rubric kiểm định).
+- **Lỗi tester đã sửa:** #15 radar, #9 micro/phụ đề AI Talk, #7 bản ghi chỉ đường + chấm Groq, #11 resample 16 kHz, #14 camera xin quyền trong cú chạm, #13 ô tra từ điển (Gia sư), #3 thẻ Tiếp tục lên Trang chủ, #24 chọn vai ở đăng ký, #25 nút Cài ứng dụng, #21 đăng xuất mượt, menu Nhập vai bị đóng nếu chạm ngay sau splash.
+- **Việc của chủ dự án:** (1) Supabase secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; bật `pg_cron`, `pg_net`, lưu Vault `echolac_project_url` + `echolac_reminder_service_role` (phải là **legacy service_role JWT** đúng với `SUPABASE_SERVICE_ROLE_KEY`, không phải `sb_secret_`), chạy lệnh `cron.schedule` trong README. (2) Gmail SMTP cho OTP (#19). (3) Xoá function `env-check`. (4) Thử trên điện thoại thật: micro, camera, Web Push.
+- Chưa kiểm chứng: thông báo đẩy thật (`npm:web-push` trên Deno chưa gửi thử), micro/camera trên máy thật, độ chính xác chấm.
+
+## Bàn giao Codex → Claude, 29/11/2026
+
+- **Lấy mốc từ workspace `D:\Project`.** Nhánh `main` bắt đầu lượt này ở `308c43b`. Mã bốn tính năng và các sửa lỗi đang nằm trong working tree, gồm cả tệp mới hiện Git chưa theo dõi. Dùng `git status --short` và `git diff` trước khi tiếp tục. Các tệp ngoài phạm vi có sẵn từ trước. Bản Netlify quan sát gần nhất vẫn là `echolac-v16`. Service worker của mã local là `echolac-v18`.
+- **Bảy lỗi “CODEX ƯU TIÊN” bên dưới đã xử lý cục bộ.** `data/state.js`, `data/storage.js`, `lib/cloud/client.js` và `lib/tutor.js` xử lý phiên cũ, quyền sở hữu tiến độ, dữ liệu mới hơn từ tab khác và mục Gia sư cũ thiếu mảng. Xóa tiến độ camera từ tab cũ được kiểm thử. Tài khoản mới không nhận token sót lại. Browser smoke gồm hai tab cùng tài khoản và đổi sang tài khoản khác trong cùng trình duyệt.
+
+| Tính năng | Đã có trong mã local | Việc Claude kiểm tra tiếp |
+| --- | --- | --- |
+| Kể chuyện quê hương 1 phút | Hai điểm vào cùng một hộp thoại từ thẻ quê hương Trang chủ và menu Nhập vai. Có đồng hồ tối đa 60 giây, ghi âm và nghe lại trong bộ nhớ, hoặc bấm giờ tự luyện. Sau khi xác minh tài khoản người lớn và kiểm tra đồng ý, `voice-practice` có thể dùng Groq Whisper và LLM. | Thử micro thật, gửi bản ghi với tài khoản người lớn thử đã duyệt, quota và fallback. Giữ trạng thái chưa đủ dữ liệu để ước lượng CEFR tới khi có rubric được kiểm định. |
+| Ôn tập 5 phút mỗi ngày | `data/pron-review.js`, `components/pron-review.js`. Điểm vào ở Trang chủ cạnh lịch học và trong chuông nhiệm vụ khi có từ đến hạn. Tối đa 5 từ từ hàng đợi thật, nghe mẫu, tự đánh giá, lịch SM‑2 lưu riêng từng tài khoản trong trình duyệt. Có Web Locks. | Thử nghe mẫu trên thiết bị thật. Trình duyệt thiếu Web Locks có thể ghi đè nếu lưu đồng thời ở hai tab. Chưa dùng đồng bộ `srs_cards`. |
+| Hướng dẫn viên tập sự | Hộp thoại tối đa 30 giây từ kết quả camera trực tiếp, ảnh khớp hoặc nơi do người học xác nhận. Có nút nghe lời mẫu, tự luyện và nhận góp ý khi đủ điều kiện. Đọc mẫu được trả độ khớp từ khi dịch vụ chấm hoạt động. | Thử quét và chọn nơi thủ công trên điện thoại, kiểm tra nghe mẫu và điều kiện chấm. Camera vẫn 5 lớp. Nội dung văn hóa chưa duyệt cần giữ nhãn, không đánh dấu đã xác minh. |
+| Nhắc học Web Push | Hồ sơ → Cài đặt có giờ theo múi giờ thiết bị và bật/tắt. Đã thêm `reminders`, service worker và migration `0012_learning_reminders.sql`. Có kiểm tra cron hoạt động và trạng thái “Chưa mở” nếu thiếu cấu hình. | Cấu hình VAPID và Cron theo README. Thử cảnh báo đến thật trên PWA Android/desktop hoặc iPhone đã thêm vào Màn hình chính. Thử đổi giờ, tắt, đăng xuất và đăng ký hết hạn. |
+
+**Điều kiện phát hành.** Áp `0011_reviewed_adult.sql` trước khi bật gửi âm thanh. Migration thu hồi cờ tuổi tự động của 0007. Cờ `echolac_adult_reviewed` chỉ được cấp ở máy chủ sau khi kiểm tra người thật đủ tuổi. Luồng mới và `pronounce` kiểm tra consent đã đồng bộ với hồ sơ trước khi gọi nhà cung cấp. Kể chuyện và bài hướng dẫn còn yêu cầu đồng ý riêng cho mỗi bản ghi. Cần triển khai lại `converse`, `pronounce` và triển khai `voice-practice` cùng các tệp `_shared`. `GROQ_API_KEY` là cấu hình còn cần xác minh. Với Push, triển khai `reminders` sau `0012`, đặt `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` và cấu hình Vault/Cron như README. Thiếu provider hoặc scheduler thì giữ luồng tự luyện hoặc “Chưa mở”. Giữ thí điểm Kết nối đóng. OTP vẫn cần kiểm tra SMTP và nhận mã thật.
+
+**Bằng chứng cục bộ mới nhất.** `npm.cmd run check` sạch và `npm.cmd test` đạt 187/187. Playwright 360 px đã mở bài kể từ Trang chủ và menu Nhập vai, xác nhận không có gửi âm thanh khi chưa đủ điều kiện, mở bài hướng dẫn viên từ xác nhận địa danh thủ công và tải được audio mẫu. Hai ca tách tiến độ theo tài khoản và hai tab đã đạt. Agent SRS đã thử hai điểm vào trên Edge 390×844. Kiểm thử dùng service giả lập xác nhận cài giờ, đổi giờ, tắt và thao tác thông báo mở Trang chủ. PostgreSQL cục bộ kiểm tra quyền sở hữu và scheduler, múi giờ, nhận việc một lần, đổi giờ và giữ lượt kế tiếp khi bỏ qua lượt đã quá hạn.
+
+**Sửa ở lượt kiểm tra cuối.** Bài kể hỗ trợ một gợi ý chính và tối đa hai câu sửa thêm có nguyên văn lấy từ bản chép; từ chối câu trích không có trong bản chép hoặc đề xuất trùng. Sửa lỗi nút kể ban đầu không mở hộp thoại; nhánh chọn địa danh thủ công giờ tới được bài hướng dẫn viên, nút nghe mẫu hiện ngay. Mục Web Push xóa trạng thái sẵn sàng cũ khi kiểm tra lại máy chủ thất bại. Chưa xác nhận thông báo đẩy thật, gửi bản ghi thật, OTP hoặc luồng đầu cuối trên production.
+
+**Cách tiếp quản.** Đọc mục này và kiểm tra các tệp mới trong Git, chạy lại `npm.cmd run check`, `npm.cmd test` và Playwright. Tách commit theo phần để tránh cuốn theo tệp làm dở ngoài phạm vi. Chủ dự án giữ quyền duyệt và thực hiện thao tác production. Các phần ghi “chưa sửa” trong nội dung cũ bên dưới là lịch sử trước mốc bàn giao này.
+
 Cập nhật: 27/11/2026. Nhánh làm việc: `main` (đã push tới f7b76a6, đã deploy). Người bàn giao: Claude (Opus 5.5, agent điều phối). Mục 1 là quyết định mới nhất; việc còn lại xem mục 8 "Bàn giao cho Codex 27/11/2026".
 
 **Bản ghi gốc của Claude:** các mốc “xong”, 40/40 và thao tác trên project thật ở mục 1–6
@@ -9,6 +39,18 @@ mục đó thay danh sách việc còn lại của Đợt 0 bên dưới.
 Đọc trước: `AGENTS.md` (đặc biệt §2, §3 bảng chọn model 22/11/2026, §5–§8), `EchoLac_PRD.md` §6, §8.2 (bảng "Testing-stage build path"), §9, X-01, `docs/giao-an-phat-am.md`, `docs/handoff-p0-contract.md` (hợp đồng module Đợt 0).
 
 Ánh xạ model cho Codex (AGENTS §3): lập kế hoạch → GPT-6.2 Astra high; xây theo kế hoạch → GPT-6.2 Sol medium; UI → GPT-6.2 Sol medium/xhigh; auth/RLS → GPT-6.2 Sol xhigh; tìm mã → GPT-6 Luna low; test → GPT-6.2 Sol low; kiểm toán bảo mật → GPT-6.2 Astra xhigh; review → GPT-6.2 Sol xhigh (khác model đã viết).
+
+> **CODEX ƯU TIÊN — /code-review high 29/11 trên thay đổi CHƯA COMMIT của Codex (tách tiến độ theo tài khoản):**
+> 1. [Important] lib/cloud/client.js:90 — tài khoản cũ đã có learningId nhưng chưa có cloud-owner mất đồng bộ vĩnh viễn (data/state.js:39 chỉ đặt legacyCloudId khi chưa có learningId). Sửa: cũng đặt legacyCloudId khi chưa có owner và hồ sơ có terms.
+> 2. [Important] data/state.js:82 — saveProgressField so với snapshot của tab, nên đặt lại về giá trị lúc tải (vd clearCam → {}) không được ghi; xoá ở tab cũ thất bại. Sửa: so với giá trị trong storage.
+> 3. [Important] data/state.js:89 — sau recoverCloudSession, bindLearningOwner giữ key của owner nhưng S vẫn giữ giá trị local → màn hình sai, save() bỏ qua. Sửa: gọi rememberProgress()/nạp lại S sau khi gộp.
+> 4. [Có từ trước] tab cũ ghi đè tiến độ của tab khác khi nó thay đổi một field (xp, errors). Sửa: đọc lại và gộp, hoặc nạp lại S khi có sự kiện storage.
+> 5. [Có từ trước] client.js:90 — token Supabase cũ không có owner làm tài khoản mới không bao giờ dùng được cloud. Sửa: khi từ chối phiên giữ lại thì signOut local/xoá lt:sb-auth rồi signInAnonymously.
+> 6. [Có từ trước] lib/tutor.js:28 — recordPronunciation giả định error.attempts/days luôn có. Sửa: `error.attempts ||= []; error.days ||= [];`.
+> 7. [Nit] client.js:108 — xoá legacyCloudId ghi cả S.user của tab này, có thể đè đổi tên ở tab khác. Sửa: đọc lại user từ storage, xoá field, ghi lại.
+
+> **Chẩn đoán 29/11 (Claude, log thật):** (1) Email OTP hỏng vì Resend sandbox từ chối người nhận khác chủ tài khoản (550) → cần nhà gửi khác hoặc tên miền. (2) `pronounce` 503 và `converse` hỏng vì secret `GROQ_API_KEY` KHÔNG có trên Supabase (đã kiểm bằng hàm tạm env-check, giờ trả 404, xoá trong dashboard). (3) Cloudflare Gemma 4 là model suy nghĩ: 180 token cho ra nội dung rỗng; đã sửa `_shared/ai.ts` (maxTokens 1024 cho Cloudflare, commit 231c1ca) nhưng CHƯA deploy lại `converse` (cần gửi đủ 6 file: converse/index.ts, _shared/converse.ts, converse-handler.ts, converse-safety.ts, ai.ts, scenarios.json).
+> **Trạng thái 29/11:** main = 06bbd87, web thật echolac-v16. Production đã áp tới 0010; Edge Functions đang chạy: converse, pronounce (Groq Whisper). Chưa commit: thay đổi dở của Codex trong content/progress.js, data/state.js, data/storage.js, lib/cloud/{client,sync}.js, lib/navigation-actions.js, lib/tutor.js và 3 file test. Lưu ý: tests/pronunciation-content.test.cjs hỏng trên bản checkout sạch (content/pronunciation/index.json lưu CRLF), đạt trên thư mục làm việc; không ảnh hưởng web.
 
 ## 1. Quyết định đã chốt với chủ dự án (không bàn lại) — cập nhật 27/11/2026
 

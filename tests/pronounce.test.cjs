@@ -98,6 +98,7 @@ function handler(options = {}) {
       const u = new URL(url);
       calls.push({ host: u.host, path: u.pathname, headers: init.headers || {}, form: init.body instanceof FormData ? init.body : null });
       if (u.pathname === '/auth/v1/user') return json(200, options.user || { id: 'u1', app_metadata: { echolac_verified_adult: true } });
+      if (u.pathname === '/rest/v1/profiles') return json(200, [{ voice_upload_consent_at: options.revoked ? null : '2026-11-29T12:00:00Z' }]);
       if (u.pathname === '/rest/v1/rpc/pron_quota_take') return options.quota ? options.quota() : json(200, 1);
       return options.provider ? options.provider() : json(200, GROQ_OK);
     },
@@ -116,8 +117,8 @@ const goodBody = () => ({ referenceText: 'cat think bridge good', audio: client(
 test('quota is reserved before Groq; bad input never reaches quota or Groq', async () => {
   const ok = await run(goodBody());
   assert.equal(ok.status, 200);
-  assert.deepEqual(ok.calls.map(c => c.host + c.path), ['db.example.test/auth/v1/user', 'db.example.test/rest/v1/rpc/pron_quota_take', 'api.groq.com/openai/v1/audio/transcriptions']);
-  const groq = ok.calls[2], form = groq.form;
+  assert.deepEqual(ok.calls.map(c => c.host + c.path), ['db.example.test/auth/v1/user', 'db.example.test/rest/v1/profiles', 'db.example.test/rest/v1/rpc/pron_quota_take', 'api.groq.com/openai/v1/audio/transcriptions']);
+  const groq = ok.calls[3], form = groq.form;
   assert.equal(groq.headers.Authorization, 'Bearer groq-test-key');
   assert.deepEqual([form.get('model'), form.get('language'), form.get('response_format'), form.get('temperature')], ['whisper-large-v3-turbo', 'en', 'verbose_json', '0']);
   assert.deepEqual(form.getAll('timestamp_granularities[]'), ['word', 'segment']);
@@ -127,9 +128,9 @@ test('quota is reserved before Groq; bad input never reaches quota or Groq', asy
   assert.ok(new Uint8Array(await file.arrayBuffer()).some(Boolean), 'the Blob holds its own copy before the request buffer is zeroed');
 
   const refused = await run(goodBody(), { quota: () => json(200, null) });
-  assert.deepEqual([refused.status, refused.body.error, refused.calls.length], [429, 'quota', 2]);
+  assert.deepEqual([refused.status, refused.body.error, refused.calls.length], [429, 'quota', 3]);
   const broken = await run(goodBody(), { quota: () => json(500, {}) });
-  assert.deepEqual([broken.status, broken.body.error, broken.calls.length], [503, 'busy', 2]);
+  assert.deepEqual([broken.status, broken.body.error, broken.calls.length], [503, 'busy', 3]);
 
   const badWav = await run({ ...goodBody(), audio: btoa('RIFF not a wav file at all, just text padding....') });
   assert.deepEqual([badWav.status, badWav.body.error, badWav.calls.length], [400, 'audio', 1]);
@@ -139,6 +140,8 @@ test('quota is reserved before Groq; bad input never reaches quota or Groq', asy
   assert.deepEqual([minor.status, minor.body.error, minor.calls.length], [403, 'privacy', 1]);
   const noKey = await run(goodBody(), { deps: { groqKey: '' } });
   assert.deepEqual([noKey.status, noKey.body.error, noKey.calls.length], [503, 'unavailable', 1]);
+  const revoked = await run(goodBody(), { revoked: true });
+  assert.deepEqual([revoked.status, revoked.body.error, revoked.calls.length], [403, 'privacy', 2]);
 });
 
 test('Groq failures map to short error codes', async () => {
@@ -163,8 +166,8 @@ test('no audio, text or keys reach the console (server and client)', async () =>
     await run(goodBody(), { provider: () => json(500, {}) });
     const c = client({
       console: { log: (...a) => logged.push(a), error: (...a) => logged.push(a), warn: (...a) => logged.push(a), info: (...a) => logged.push(a) },
-      CLOUD: { url: 'https://db.example.test', key: 'anon' }, cloudUserId: () => 'u1', cloudSignal: () => undefined,
-      cloudClient: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'u1' } } } }) } }),
+      S: { user: { voiceConsentAt: '2026-11-29T00:00:00Z' } }, CLOUD: { url: 'https://db.example.test', key: 'anon' }, cloudUserId: () => 'u1', cloudSignal: () => undefined,
+      cloudClient: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'u1', app_metadata: { echolac_verified_adult: true } } } } }) } }),
       fetch: async () => json(200, { words: [], score: 0, completeness: 0, clear: true }),
     });
     await c.pronCloudRun(tone(16000), 'cat');
@@ -175,8 +178,8 @@ test('no audio, text or keys reach the console (server and client)', async () =>
 test('client: silence is never uploaded; the clip is bounded and uploaded once with the session token', async () => {
   const sent = [];
   const c = client({
-    CLOUD: { url: 'https://db.example.test', key: 'anon' }, cloudUserId: () => 'u1', cloudSignal: () => undefined,
-    cloudClient: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'u1' } } } }) } }),
+    S: { user: { voiceConsentAt: '2026-11-29T00:00:00Z' } }, CLOUD: { url: 'https://db.example.test', key: 'anon' }, cloudUserId: () => 'u1', cloudSignal: () => undefined,
+    cloudClient: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'u1', app_metadata: { echolac_verified_adult: true } } } } }) } }),
     fetch: async (url, init) => { sent.push({ url, body: JSON.parse(init.body), auth: init.headers.Authorization }); return json(429, { error: 'quota' }); },
   });
   await assert.rejects(c.pronCloudRun(new Float32Array(16000), 'cat'), { reason: 'empty' });

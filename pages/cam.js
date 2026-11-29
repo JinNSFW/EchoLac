@@ -13,7 +13,6 @@ VIEWS.cam = {
           <div class="gps-chip" role="status" data-s="${gpsTone(G.gps)}">${icon('pin', 'sm')}<span>${gpsShort(G.gps)}</span></div>
           <button class="cam-btn" id="torch" hidden aria-pressed="false" onclick="toggleTorch(this)" aria-label="${V('Đèn flash', 'Flash')}">${icon('bolt')}</button>
         </div>
-        ${isDemo() ? `<span class="cam-demo">${V('Demo', 'Demo')} · ${L(SCENARIOS[CL.scen])}</span>` : ''}
         <div class="cam-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <p class="cam-hint" id="cam-hint">${V('Hướng camera vào một địa danh được hỗ trợ để bắt đầu học.', 'Point your camera at a supported landmark to start learning.')}</p>
         <div class="cam-bottom">

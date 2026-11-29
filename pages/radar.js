@@ -2,19 +2,22 @@
 // Current skill scores and recorded practice totals.
 VIEWS.radar = {
   render() {
-    const score = avgScore(), estimate = score === null ? null : cefr(score);
+    const any = CRIT.some(c => hasSkillScore(c.k));
+    const grammarReview = S.errors.find(e => e.id === 'grammar-directions-has');
     return `
       <div class="topbar reveal">
         <a class="icon-btn" href="#home" aria-label="${V('Quay lại', 'Back')}">${icon('left')}</a>
         <div class="grow"><h1>${V('Bản đồ lỗi', 'Error Radar')}</h1></div>
-        ${estimate ? `<span class="pill navy">${estimate[1]} · ${V('ước tính', 'estimate')}</span>` : ''}
       </div>
-      ${estimate ? `<section class="card reveal"><div class="radar-wrap">${radarSvg()}</div></section>` : ''}
+      ${any ? `<section class="card reveal"><div class="radar-wrap">${radarSvg()}</div></section>` : ''}
       <section class="card reveal">${CRIT.map(c => `
         <div class="crit">
           <span class="ic">${img(c.icon)}</span>
           <div class="grow">
-            <div class="row between"><span class="nm">${L(c.name)}</span><b>${skillScoreText(c.k)}</b></div>
+            <div class="row between"><span class="nm">${c.k === 'pron' ? V('Độ khớp từ khi đọc', 'Read-aloud word match') : L(c.name)}</span><b>${skillScoreText(c.k)}</b></div>
+            ${c.k === 'grammar' && grammarReview ? `<p class="small muted">${grammarReview.reviewed
+              ? V('Đã sửa đúng 1 câu trong bài chỉ đường.', '1 sentence corrected in the directions exercise.')
+              : V('Có 1 câu cần luyện theo quy tắc.', '1 sentence to review from rule-based feedback.')}</p>` : ''}
             ${hasSkillScore(c.k) ? `<div class="track light"><i data-w="${S.scores[c.k]}%" style="background:${scoreColor(S.scores[c.k])}"></i></div>` : ''}
             <button class="btn sm lantern mt-8" onclick="practiseThis('${c.k}')">${V('Luyện ngay', 'Practise this')} ${icon('right', 'sm')}</button>
           </div>

@@ -10,6 +10,9 @@
 .sheet.on { transform: translate(-50%, 0); }
 .sheet .grip { width: 44px; height: 5px; border-radius: 5px; background: var(--tint-2); margin: 0 auto 18px; }
 .sheet h2 { font-size: 20px; font-weight: 700; }
+.voice-checklist { min-width: 0; padding: 0; border: 0; }
+#voice-practice audio { max-width: 100%; }
+#voice-practice input[type="checkbox"] { accent-color: var(--navy); margin-inline-end: 8px; }
 .compare { border-radius: 16px; padding: 14px 16px; font-size: 15px; }
 .compare.bad { background: #FDECEC; color: #8E2B2E; text-decoration: line-through; text-decoration-color: rgba(229,72,77,.5); }
 .compare.good { background: var(--success-tint); color: #0E6B42; font-weight: 600; }

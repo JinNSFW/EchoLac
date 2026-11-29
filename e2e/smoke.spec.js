@@ -28,18 +28,99 @@ test('new learner: signup form validates and continues to choosing a place', asy
   expect(errors).toEqual([]);
 });
 
-test('learner: four tabs, roleplay menu slides up, no sideways scroll at 360 px', async ({ page }) => {
+test('learner: three study tabs, roleplay menu slides up, no sideways scroll at 360 px', async ({ page }) => {
   const errors = await open(page, LEARNER);
   await page.goto(SITE + '#home');
   const tabs = page.locator('#nav a');
-  await expect(tabs).toHaveCount(4);
-  await expect(page.locator('#nav')).toContainText('Kết nối');
+  await expect(tabs).toHaveCount(3);
+  await expect(page.locator('#nav')).not.toContainText('Kết nối');
   expect(await noSideScroll(page)).toBe(true);
   await page.locator('#nav a[href="#roleplay"]').click();
   await expect(page.locator('body')).toHaveClass(/play-open/);
   await page.evaluate(() => { location.hash = '#profile'; });
   await expect(page.locator('#settings')).toBeVisible();
+  await expect(page.locator('#app a[href="#connect"]')).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('directions grammar goes from Roleplay to Tutor, Radar and a corrected retry', async ({ page }) => {
+  const errors = await open(page, LEARNER);
+  await page.goto(SITE + '#home');
+  await page.locator('#nav a[href="#roleplay"]').click();
+  await page.getByRole('link', { name: 'Nhập vai chỉ đường' }).click();
+  const input = page.locator('#directions-grammar-answer');
+  const check = page.locator('#directions-grammar button');
+  await input.fill('A different answer');
+  await check.click();
+  await expect(page.locator('#directions-grammar-result')).toContainText('Điền');
+  await input.fill('It have two lanes.');
+  await check.click();
+  await expect(page.locator('#directions-grammar-result')).toContainText('Hãy dùng');
+  await page.getByRole('link', { name: 'Mở Gia sư' }).click();
+  await page.locator('a[href="#practice/grammar-directions-has"]').click();
+  await expect(page.locator('#app')).toContainText('It have two lanes.');
+  await page.getByRole('link', { name: 'Mở Bản đồ lỗi' }).click();
+  await expect(page.locator('#app')).toContainText('Có 1 câu cần luyện theo quy tắc.');
+  await expect(page.locator('#app')).not.toContainText('ước tính');
+  await page.locator('button[onclick="practiseThis(\'grammar\')"]').click();
+  await page.locator('a[href="#practice/grammar-directions-has"]').click();
+  await page.getByRole('link', { name: 'Luyện lại trong Nhập vai' }).click();
+  await input.fill('It has two lanes.');
+  await check.click();
+  await expect(page.locator('#directions-grammar-result')).toContainText('Đúng');
+  await page.evaluate(() => { location.hash = '#radar'; });
+  await expect(page.locator('#app')).toContainText('Đã sửa đúng 1 câu');
+  expect(errors).toEqual([]);
+});
+
+test('same account keeps progress when two browser tabs save practice', async ({ page, context }) => {
+  await open(page, LEARNER);
+  await page.goto(SITE + '#home');
+  const second = await context.newPage();
+  await second.route(SITE + 'config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.ECHOLAC_CONFIG={};' }));
+  await second.goto(SITE + '#home');
+  await page.evaluate(() => { S.xp += 30; recordStudy(1); save(); });
+  await expect.poll(() => second.evaluate(() => S.xp)).toBe(30);
+  await second.evaluate(() => { S.xp += 5; recordStudy(1); save(); });
+  await expect.poll(() => page.evaluate(() => [S.xp, S.today.min])).toEqual([35, 2]);
+  await second.close();
+});
+
+test('Home and Roleplay open the same local story practice and Profile reports unavailable push', async ({ page }) => {
+  const errors = await open(page, LEARNER);
+  await page.goto(SITE + '#home');
+  await expect(page.locator('#pron-review-home')).toBeVisible();
+  await page.locator('.home-place').click();
+  await expect(page.locator('#voice-title')).toBeVisible();
+  await expect(page.locator('[data-voice-time]')).toHaveText('1:00');
+  await expect(page.locator('[data-voice-cloud]')).toBeHidden();
+  await page.locator('[data-voice-close]').click();
+  await page.locator('#nav a[href="#roleplay"]').click();
+  await page.locator('.play-menu button.play-opt').click();
+  await expect(page.locator('#voice-title')).toBeVisible();
+  await expect(page).toHaveURL(/#home$/);
+  await page.locator('[data-voice-close]').click();
+  await page.locator('#nav a[href="#profile"]').click();
+  await expect(page.locator('#reminder-status')).toContainText('Chưa mở');
+  await expect(page.locator('#reminder-enable')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('manual camera choice opens trainee guide with the landmark script', async ({ page }) => {
+  const errors = await open(page, LEARNER);
+  await page.goto(SITE + '#explore');
+  await page.getByRole('button', { name: 'Mở camera' }).click();
+  await page.getByRole('button', { name: 'Chọn địa điểm thủ công' }).click();
+  await page.locator('#sheet-root').getByRole('button', { name: /Dragon Bridge/ }).click();
+  await expect(page).toHaveURL(/#learn\/dragon-bridge$/);
+  await page.locator('button[onclick*="openVoicePractice"]').click();
+  await expect(page.locator('#voice-title')).toHaveText('Hướng dẫn viên tập sự');
+  await expect(page.locator('[data-voice-time]')).toHaveText('0:30');
+  // The script is built from this landmark's own facts (no generic sample)
+  await expect(page.locator('#voice-practice')).toContainText('Welcome to Dragon Bridge.');
+  await expect(page.locator('[data-voice-listen]')).toBeVisible();
+  await expect(page.locator('[data-voice-cloud]')).toBeHidden();
   expect(errors).toEqual([]);
 });
 

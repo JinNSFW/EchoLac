@@ -3,6 +3,8 @@
 // Plain TypeScript (no enums/namespaces) so Node 24 can import it with type stripping for tests.
 // Audio, reference text, transcript and keys are never logged or stored; the clip lives only in this request.
 
+import { hasVoiceUploadConsent } from './voice-consent.ts';
+
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 export type PronRequest = { referenceText: string; audio: string };
 export type Deps = {
@@ -42,8 +44,8 @@ export function decodeBase64(s: string): Uint8Array | null {
 }
 
 // Accept only the canonical 44-byte RIFF/WAVE header: PCM, mono, 16 kHz, 16-bit, one data chunk to the end.
-export function wavOk(b: Uint8Array | null): boolean {
-  if (!b || b.length < LIMITS.minWavBytes || b.length > LIMITS.maxWavBytes) return false;
+export function wavOk(b: Uint8Array | null, maxBytes = LIMITS.maxWavBytes): boolean {
+  if (!b || b.length < LIMITS.minWavBytes || b.length > maxBytes) return false;
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const tag = (o: number) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
   return tag(0) === 'RIFF' && v.getUint32(4, true) === b.length - 8 && tag(8) === 'WAVE'
@@ -188,12 +190,18 @@ export async function pronounce(req: Request, d: Deps): Promise<Response> {
   if (!body) return fail(400, 'request');
   const wav = decodeBase64(body.audio);
   if (!wavOk(wav)) return fail(400, 'audio');
-  if (!d.groqKey) return fail(503, 'unavailable');
+  if (!d.groqKey) { wav!.fill(0); return fail(503, 'unavailable'); }
+  if (!await hasVoiceUploadConsent(d.url, d.key, user.id, d.fetch)) {
+    wav!.fill(0);
+    return fail(403, 'privacy');
+  }
 
   // Reserve the daily quota before any provider request (PRD §8.4).
   const count = await takeQuota(user.id, d).catch(() => undefined);
-  if (count === null) return fail(429, 'quota');
-  if (!quotaGranted(count)) return fail(503, 'busy');
+  if (!quotaGranted(count)) {
+    wav!.fill(0);
+    return count === null ? fail(429, 'quota') : fail(503, 'busy');
+  }
 
   let res: Response;
   try {

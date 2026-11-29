@@ -7,6 +7,16 @@ VIEWS.practice = {
       const list = sortedErrors(), e = S.errors.find(x => x.id === id) || list[0];
       if (!e) { location.hash = '#tutor'; return ''; }
       const idx = list.indexOf(e), next = list[(idx + 1) % list.length], s = e.scen && scen(e.scen), sentence = e.word.includes(' ');
+      if (e.id === 'grammar-directions-has') return `
+        <div class="topbar reveal"><a class="icon-btn" href="#tutor" aria-label="${V('Quay lại', 'Back')}">${icon('left')}</a><h1>${V('Luyện ngữ pháp', 'Grammar practice')}</h1></div>
+        <section class="card reveal">
+          <p class="small muted">${V('Phản hồi theo quy tắc · Bài chỉ đường', 'Rule-based feedback · Directions')}</p>
+          <div class="compare bad mt-16"><small>${V('Câu đã nhập', 'Your answer')}</small>${esc(e.wrong)}</div>
+          <p class="big mt-16">${esc(e.word)}</p>
+          <p class="mt-8">${esc(L(e.tip))}</p>
+          <a class="btn mt-24" href="#talk/directions-review">${V('Luyện lại trong Nhập vai', 'Try again in Roleplay')}</a>
+          <a class="link mt-16" href="#radar">${V('Mở Bản đồ lỗi', 'Open Error Radar')}</a>
+        </section>`;
       return `
       <div class="topbar centered reveal">
         <a class="icon-btn" href="#tutor" aria-label="${V('Quay lại', 'Back')}">${icon('left')}</a>

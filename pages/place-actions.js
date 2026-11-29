@@ -14,6 +14,14 @@ function radioKeys(e) {
   next.focus(); next.click();
 }
 function pickGender(k) { F.gender = k; setRadio($('.choice-row'), k); window.signupCheck?.(); }
+function pickRole(k) { F.role = k; setRadio($('#role-row'), k); }
+// Tourist chosen at signup: show tourist tabs now (display hint only), then ask the server, which owns the role.
+function applyTouristRole() {
+  connectHint = 'tourist'; store.set('connect-role', 'tourist');
+  Promise.resolve(syncProfileChange()).then(() => loadConnect(true)).then(() => chooseRole('tourist')).then(r => {
+    if (!r?.ok) toast(V('Chưa lưu được vai trò Du khách. Chọn lại trong Hồ sơ khi có mạng.', 'Could not save the Tourist role yet. Choose it again in Profile when online.'));
+  });
+}
 function pickType(t) { F.placeType = t; setRadio($('.seg[role="radiogroup"]'), t); $('#place-sub').textContent = placeSub(t); }
 const markCards = id => document.querySelectorAll('.place').forEach(b => { const on = b.dataset.place === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 const burstFrom = ev => { const r = ev?.currentTarget?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };

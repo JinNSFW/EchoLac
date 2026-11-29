@@ -4,12 +4,16 @@ const vm = require('node:vm');
 const { read } = require('../scripts/project.cjs');
 
 function worker() {
-  const handlers = {}, buckets = new Map(), deleted = [], writes = [];
+  const handlers = {}, buckets = new Map(), deleted = [], writes = [], notifications = [], opened = [];
   const response = body => ({ ok: true, type: 'basic', body, redirected: state.redirected, clone: () => response(body) });
   const state = { fetches: 0, offline: false, quota: false, redirected: false, shell: ['index.html', 'app.js', 'styles.css'] };
   const sandbox = {
     URL, location: { origin: 'https://app.test' }, Response: { error: () => 'network-error' },
-    self: { addEventListener: (k, f) => { handlers[k] = f; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
+    self: {
+      addEventListener: (k, f) => { handlers[k] = f; }, skipWaiting: async () => {},
+      registration: { showNotification: async (title, options) => notifications.push({ title, ...options }) },
+      clients: { claim: async () => {}, matchAll: async () => [], openWindow: async url => opened.push(url) },
+    },
     fetch: async url => {
       state.fetches++; if (state.offline) throw new Error('offline');
       return String(url).endsWith('/pwa-shell.json') ? { ok: true, json: async () => state.shell } : response(state.fetches);
@@ -34,8 +38,24 @@ function worker() {
     handlers.fetch({ request, respondWith: p => { result = p; } });
     return result;
   };
-  return { handlers, buckets, deleted, writes, state, fetch };
+  return { handlers, buckets, deleted, writes, state, fetch, notifications, opened };
 }
+
+test('reminder push displays fixed copy and opens only EchoLạc Home', async () => {
+  const w = worker();
+  let pending, closed = false;
+  const waitUntil = value => { pending = value; };
+  w.handlers.push({ data: { json: () => ({ kind: 'other' }) }, waitUntil });
+  assert.equal(pending, undefined);
+  w.handlers.push({ data: { json: () => ({ kind: 'practice-reminder', locale: 'en', url: 'https://other.test', body: 'private' }) }, waitUntil });
+  await pending;
+  assert.equal(w.notifications[0].tag, 'practice-reminder');
+  assert.equal(w.notifications[0].body, 'Ready for a few minutes of English practice?');
+  w.handlers.notificationclick({ notification: { tag: 'practice-reminder', close: () => { closed = true; } }, waitUntil });
+  await pending;
+  assert.equal(closed, true);
+  assert.deepEqual(w.opened, ['https://app.test/#home']);
+});
 
 test('PWA never intercepts config with query strings, APIs, cross-origin or non-GET/range requests', () => {
   const w = worker();

@@ -15,10 +15,15 @@ VIEWS.home = {
         <b>${streakNow()} ${V('ngày', 'days')} · ${fmt(S.xp)} XP</b>
         <span class="lv">Lv. ${level()}</span>
       </a>
-      <div class="home-place reveal ${theme(S.place).scenes?.length || theme(S.place).hero ? '' : 'no-scene'}">${icon('pin', 'sm')}<b id="home-place">${esc(sceneName())}</b></div>
+      <button class="home-place reveal ${theme(S.place).scenes?.length || theme(S.place).hero ? '' : 'no-scene'}" aria-haspopup="dialog"
+        aria-label="${V('Kể chuyện quê hương 1 phút', 'Tell a one-minute hometown story')}" onclick="openVoicePractice('story')">
+        ${icon('pin', 'sm')}<b id="home-place">${esc(sceneName())}</b>
+        <span class="small" style="white-space:nowrap">${V('Kể chuyện', 'Tell a story')}</span>
+      </button>
       <nav class="float-card quick reveal" aria-label="${V('Lối tắt', 'Shortcuts')}">
         ${quick.map(([h, ic, t]) => `<a href="${h}"${h === '#roleplay' ? ' aria-haspopup="dialog" onclick="return openPlayMenu()"' : ''}><span class="q-ic">${icon(ic)}</span>${t}</a>`).join('')}
       </nav>
+      ${resumeHtml()}
       <section class="card reveal mt-24">
         <div class="row between">
           <div class="row" style="gap:10px">${img('fire', '', '').replace('class=""', 'style="width:26px;height:26px"')}<h2 style="font-size:17px;font-weight:600">${V('Chuỗi ngày học', 'Daily Streak')}</h2></div>
@@ -27,6 +32,7 @@ VIEWS.home = {
         <div class="week mt-24">${weekDays(0).map(d => `<div><div class="lbl">${d.lbl}</div><div class="flame ${d.on ? 'on' : ''} ${d.today && !d.on ? 'today' : ''}">${d.on ? img('fire') : '<i></i>'}</div></div>`).join('')}</div>
       </section>
       <section class="card reveal" id="cal">${calendarHtml()}</section>
+      ${pronReviewHomeHtml()}
       <div class="section-title reveal"><span>${V('Kỹ năng của bạn', 'Your skills at a glance')}</span><a href="#radar">${V('Xem tất cả', 'View all')}</a></div>
       <div class="grid2">
         ${CRIT.map((c, i) => `

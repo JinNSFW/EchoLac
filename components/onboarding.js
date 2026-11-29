@@ -2,7 +2,7 @@
 // Shared onboarding state and place-picker markup (X-01, X-06).
 
 /* ================= Place themes ================= */
-const F = { ready: false, gender: '', placeType: 'hometown', placeId: '' }; // onboarding choices that are not plain inputs
+const F = { ready: false, role: 'student', gender: '', placeType: 'hometown', placeId: '' }; // onboarding choices that are not plain inputs
 const ageOf = d => (d ? (Date.now() - new Date(d)) / 31557600000 : -1);
 const placeSub = t => (t === 'destination'
   ? V('Nơi bạn sắp đến: luyện trước những câu sẽ dùng ở đó.', 'Where you are heading: practise the phrases you will need there.')

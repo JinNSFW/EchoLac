@@ -9,7 +9,7 @@ async function toggleSlot(btn) { btn.disabled = true; const r = await toggleAvai
 
 VIEWS.connect = {
   render() {
-    const me = S.connect.me, head = `<header class="c-head"><h1>${V('Kết nối với du khách', 'Connect with tourists')}</h1>
+    const me = S.connect.me, head = `<header class="c-head"><a class="link" href="#profile">${V('Về Hồ sơ', 'Back to Profile')}</a><h1>${V('Kết nối với du khách', 'Connect with tourists')}</h1>
       <p class="muted">${V('Hướng dẫn du khách tại địa điểm công khai và luyện tiếng Anh thật.', 'Guide tourists at public places and practise real English.')}</p></header>`;
     if (!me) return head + connectGate() + safetyNote();
     const status = accountEligibility(serverAccount(me)).status;

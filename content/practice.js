@@ -32,6 +32,11 @@ const SEED_ERRORS = [
 
 // Scripted demo conversation for the polished scenario; others use genericTalk
 const TALK = {
+  directions: [
+    { ai: 'On this practice map, the bridge has two lanes. How would you describe the bridge to a visitor?' },
+    { me: 'It has two lanes.' },
+    { ai: 'Thanks! I can find it on the map now.' },
+  ],
   hoian: [
     { ai: "Hello! I'm Emma from London. Is this Hoi An Ancient Town? It looks so beautiful!" },
     { me: 'Yes, this is Hoi An Ancient Town. It is very old and nice.', pron: [['nice', 54]] },

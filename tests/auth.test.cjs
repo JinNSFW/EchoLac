@@ -30,12 +30,12 @@ function signup(a) {
   };
 }
 
-test('signup needs no email/password/Google/class-code and says progress stays here until an email is added', () => {
+test('signup requires no email and explains which progress stays in the browser', () => {
   for (const lang of ['vi', 'en']) {
     const a = app({ user: null });
     const html = a.run(`S.lang='${lang}'; VIEWS.signup.render()`);
     assert.doesNotMatch(html, /id="email"|id="otp-email"|id="pw"|googleSignIn|class-?code/i);
-    assert.match(html, lang === 'vi' ? /cho đến khi bạn gắn email trong Hồ sơ/ : /until you add an email in Profile/);
+    assert.match(html, lang === 'vi' ? /XP, chuỗi học và tiến độ bài chỉ lưu trong trình duyệt này/ : /XP, streaks and lesson progress stay in this browser/);
     assert.match(html, /href="#signin"/);
   }
 });

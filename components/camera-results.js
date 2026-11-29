@@ -16,7 +16,7 @@ function imageHtml(im) {
     <dl class="kv">
       <div><dt>${V('Trạng thái', 'Status')}</dt><dd><span class="st ${im.status === 'matched' ? 'ok' : im.status === 'uncertain' ? 'warn' : 'bad'}">${V(...IMG_ST[im.status])}</span></dd></div>
       <div><dt>${V('Ứng viên tốt nhất', 'Best visual candidate')}</dt><dd>${best ? esc(best.name.en) : '—'}</dd></div>
-      <div><dt>${im.simulated ? V('Độ tương đồng', 'Similarity') : V('Xác suất từ model', 'Model probability')}</dt><dd>${im.service ? `${im.score.toFixed(2)}${im.simulated ? ` <span class="tag amber">${V('mô phỏng', 'simulated')}</span>` : ''}` : '—'}</dd></div>
+      <div><dt>${V('Điểm từ mô hình', 'Model score')}</dt><dd>${im.service ? im.score.toFixed(2) : '—'}</dd></div>
     </dl>
     ${im.service ? '' : `<p class="tiny muted mt-8">${V('Không tải được model nhận diện ảnh (kiểm tra kết nối mạng), nên không có điểm số và ảnh không xác nhận nơi nào.', 'The image model couldn’t load (check your connection), so there is no score and the photo confirms nothing.')}</p>`}
   </section>`;
@@ -33,13 +33,14 @@ function crossHtml(v) {
       <tr><th scope="row">${V('Đồng thuận', 'Agreement')}</th><td>${V(...AGREE[v.agreement])}</td></tr>
       <tr><th scope="row">${V('Kết quả cuối', 'Final result')}</th><td><b>${v.finalId ? names([v.finalId]) : '—'}</b></td></tr>
     </tbody></table>
-    <div class="verdict ${toneOf(v)}">${icon(toneOf(v) === 'ok' ? 'check' : toneOf(v) === 'bad' ? 'x' : 'bulb')}<div><b>${V(...XV_ST[v.status])}${isDemo() ? ` · ${demoLabel()}` : ''}</b><p>${esc(L(v.reason))}</p></div></div>
+    <div class="verdict ${toneOf(v)}">${icon(toneOf(v) === 'ok' ? 'check' : toneOf(v) === 'bad' ? 'x' : 'bulb')}<div><b>${V(...XV_ST[v.status])}</b><p>${esc(L(v.reason))}</p></div></div>
   </section>`;
 }
 const retakeBtn = () => `<button class="btn white sm grow" onclick="route()">${icon('refresh', 'sm')} ${V('Chụp lại', 'Retake')}</button>`;
 function actionsHtml(v) {
   const dist = id => G.gps.candidates.find(c => c.id === id)?.d;
   if (v.status === 'confirmed') return `<button class="btn mt-16" onclick="openLesson('${v.finalId}','auto')">${V('Bắt đầu học', 'Start learning')}: ${names([v.finalId])} ${icon('right')}</button>
+    ${voiceGuideButton(v.finalId)}
     <div class="row mt-16" style="gap:10px">${retakeBtn()}<button class="btn white sm grow" onclick="choosePlace('manual')">${V('Không phải nơi này', 'Not this place')}</button></div>`;
   if (v.status === 'rejected') return `<a class="btn mt-16" href="#roleplay">${icon('chat')} ${V('Luyện tiếng Anh chung', 'Practise general English')}</a>
     <div class="row mt-16" style="gap:10px">${retakeBtn()}<a class="btn white sm grow" href="#explore">${V('Địa danh được hỗ trợ', 'Supported places')}</a></div>`;
@@ -55,18 +56,18 @@ function choosePlace(how) {
 // how: 'auto' = both matchers agreed, 'manual' = learner confirmed, 'library' = opened from the list, no check
 function openLesson(id, how) {
   S.learnTab = 'discover';
-  CL.verify = { id, how, demo: isDemo() && how !== 'library' };
+  CL.verify = { id, how };
   CL.photoFor = how !== 'library' && CL.photo ? id : '';
   location.hash = '#learn/' + id;
 }
 function verifyTag(id) {
-  const v = CL.verify?.id === id ? CL.verify : { how: 'library' }, demo = v.demo ? ` · ${V('Demo', 'Demo')}` : '';
-  return v.how === 'auto' ? `<span class="tag green">${icon('check', 'sm')} ${V('Đã xác minh kép: GPS + ảnh', 'Double-verified: GPS + image')}${demo}</span>`
-    : v.how === 'manual' ? `<span class="tag amber">${V('Bạn tự xác nhận', 'Confirmed by you')}${demo}</span>`
+  const v = CL.verify?.id === id ? CL.verify : { how: 'library' };
+  return v.how === 'auto' ? `<span class="tag green">${icon('check', 'sm')} ${V('GPS và ảnh cùng khớp', 'GPS and image agree')}</span>`
+    : v.how === 'manual' ? `<span class="tag amber">${V('Bạn tự xác nhận', 'Confirmed by you')}</span>`
     : `<span class="tag">${V('Học từ thư viện · không xác minh vị trí', 'Library study · location not checked')}</span>`;
 }
 function clearCamSheet() {
   openSheet(`<h2>${V('Xoá lịch sử học?', 'Delete learning history?')}</h2><p class="muted mt-8">${V('Tiến độ học của mọi địa danh và ảnh đang mở sẽ bị xoá. Không thể hoàn tác.', 'Lesson progress for every place and any open photo will be deleted. This can’t be undone.')}</p>
     <button class="btn mt-24" onclick="clearCam()">${icon('trash')} ${V('Xoá', 'Delete')}</button><button class="btn white mt-16" onclick="closeSheet()">${V('Huỷ', 'Cancel')}</button>`);
 }
-function clearCam() { S.cam = {}; setPhoto(''); CL.verify = null; save(); route(); toast(V('Đã xoá lịch sử học', 'Learning history deleted')); }
+function clearCam() { S.cam = {}; setPhoto(''); CL.verify = null; saveProgressField('cam', true); route(); toast(V('Đã xoá lịch sử học', 'Learning history deleted')); }

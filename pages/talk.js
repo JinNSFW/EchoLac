@@ -2,7 +2,7 @@
 // talk screen. Shared pieces live in components/.
 VIEWS.talk = {
     render(id) {
-      const s = scen(id);
+      const s = scen(id === 'directions-review' ? 'directions' : id);
       return `
       <div class="talk">
         <div class="talk-top">
@@ -25,10 +25,19 @@ VIEWS.talk = {
             <input class="grow" id="ai-text" maxlength="400" autocomplete="off" aria-label="${V('Câu trả lời của bạn', 'Your reply')}" placeholder="${V('Gõ bằng tiếng Anh…', 'Type in English…')}">
             <button class="btn sm" id="ai-send" disabled>${V('Gửi', 'Send')}</button>
           </form>
+          ${s.id === 'directions' ? `<form id="directions-grammar" class="mt-8" onsubmit="return checkDirectionsAgreement(event)" hidden>
+            <label for="directions-grammar-answer">${V('Kiểm tra ngữ pháp theo quy tắc · Gõ cả câu', 'Rule-based grammar check · Type the full sentence')}</label>
+            <div class="row" style="gap:8px"><input class="grow" id="directions-grammar-answer" maxlength="40" autocomplete="off" placeholder="It ___ two lanes.">
+              <button class="btn sm">${V('Kiểm tra', 'Check')}</button></div>
+            <p id="directions-grammar-result" role="status"></p>
+            <a class="link small" href="#tutor">${V('Mở Gia sư', 'Open Tutor')}</a>
+          </form>` : ''}
           <div class="hint" id="mic-hint">${V('Đợi nhân vật nói xong…', 'Wait for your partner…')}</div>
-          <div class="disclaimer">${V('Thông tin địa danh lấy từ fact sheet có nguồn, đang chờ giáo viên xác minh.', 'Landmark facts come from a sourced fact sheet awaiting teacher verification.')}</div>
+          <div class="disclaimer">${id === 'directions-review'
+            ? V('Bài chỉ đường dùng tình huống giả định.', 'This directions exercise uses a fictional setting.')
+            : V('Nội dung của tình huống đang chờ giáo viên xác minh.', 'Scenario content is awaiting teacher review.')}</div>
         </div>
       </div>`;
     },
-    mount: id => startTalk(id),
+    mount: id => startTalk(id === 'directions-review' ? 'directions' : id, id === 'directions-review'),
   };

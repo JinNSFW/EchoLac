@@ -30,6 +30,7 @@ VIEWS.profile = {
       <div class="section-title reveal"><span>${V('Thành tích', 'Achievements')}</span></div>
       ${ach.map(([ic, t, d, on], i) => `<div class="ach reveal ${on ? 'on' : ''}" style="--d:${i * 50}ms"><span class="ic">${img(ic)}</span><div class="grow"><div class="t">${t}${on ? `<span class="ach-done">${icon('check', 'sm')}<span class="sr-only">${V('Đã đạt', 'Earned')}</span></span>` : ''}</div><div class="d">${d}</div></div></div>`).join('')}`}
       ${connectProfileCards()}
+      ${tourist ? '' : `<a class="card set-row reveal" href="#connect"><span class="grow">${V('Kết nối với du khách', 'Connect with tourists')}</span><span class="tag">${V('Xem trạng thái', 'View status')}</span></a>`}
       <div class="section-title reveal" id="settings"><span>${V('Cài đặt', 'Settings')}</span></div>
       <section class="card reveal">
         <div class="set-row" style="display:block"><div class="row"><span class="ic">${placeArt(S.place)}</span><span>${V('Địa điểm & giao diện', 'Place & theme')}</span></div>
@@ -38,10 +39,12 @@ VIEWS.profile = {
         ${tourist ? '' : `<div class="set-row" style="display:block"><div class="row"><span class="ic">${icon('volume')}</span><span>${V('Giọng AI', 'AI accent')}</span></div><div class="seg four mt-16">${ACCENTS.map(([k, vi, en]) => `<button class="${S.settings.accent === k ? 'on' : ''}" onclick="setSetting('accent','${k}')">${V(vi, en)}</button>`).join('')}</div></div>
         <div class="set-row" style="display:block"><div class="row"><span class="ic">${icon('gauge')}</span><span>${V('Tốc độ nói của AI', 'AI speech rate')}</span></div><div class="seg three mt-16">${[['slow', 'Chậm', 'Slow'], ['medium', 'Vừa', 'Medium'], ['fast', 'Nhanh', 'Fast']].map(([k, vi, en]) => `<button class="${S.settings.rate === k ? 'on' : ''}" onclick="setSetting('rate','${k}')">${V(vi, en)}</button>`).join('')}</div></div>
         <div class="set-row"><span class="ic">${icon('cc')}</span><span class="grow">${V('Phụ đề', 'Subtitles')}</span><button class="toggle ${S.settings.subs ? 'on' : ''}" onclick="setSetting('subs',${!S.settings.subs})" aria-label="${V('Phụ đề', 'Subtitles')}" aria-pressed="${S.settings.subs}"></button></div>`}
+        ${tourist ? '' : reminderSettingsHtml()}
+        ${installRowHtml()}
         <div class="set-row"><span class="ic">${icon('refresh')}</span><span class="grow">${V('Đặt lại tiến độ trên máy này', 'Reset progress on this device')}</span><button class="btn white sm" onclick="resetDemo()">${V('Đặt lại', 'Reset')}</button></div>
       </section>
       <div class="section-title reveal"><span>${V('Tài khoản', 'Account')}</span></div>
       ${accountCard()}`;
     },
-    mount: () => { refreshAccount(); connectMount(); },
+    mount: () => { refreshAccount(); connectMount(); mountPracticeReminder(); },
   };

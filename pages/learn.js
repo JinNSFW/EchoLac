@@ -18,6 +18,7 @@ VIEWS.learn = {
       <h2 class="learn-title reveal">${esc(l.name.en)}</h2>
       <p class="muted reveal">${esc(l.name.vi)}</p>
       <div class="row mt-8 reveal" style="gap:8px;flex-wrap:wrap">${verifyTag(l.id)}${l.demo ? `<span class="tag amber">${V('Dữ liệu mẫu', 'Demo data')}</span>` : ''}${l.verified ? `<span class="tag green">${V('Giáo viên đã kiểm duyệt', 'Teacher-verified')}</span>` : `<span class="tag">${V('Thông tin chờ kiểm duyệt', 'Facts pending review')}</span>`}</div>
+      ${CL.verify?.id === l.id && ['auto', 'manual'].includes(CL.verify.how) ? voiceGuideButton(l.id) : ''}
       <div class="lprog reveal" id="lprog">${progHtml(l)}</div>
       <div class="seg three reveal" role="tablist" aria-label="${V('Phần bài học', 'Lesson part')}">${tabs.map(([k, vi, en]) => `<button role="tab" id="tab-${k}" aria-selected="${S.learnTab === k}" class="${S.learnTab === k ? 'on' : ''}" onclick="setLearnTab('${k}')">${V(vi, en)}</button>`).join('')}</div>
       <div class="lt-body" id="lt" role="tabpanel" aria-labelledby="tab-${S.learnTab}" data-id="${l.id}">${tabHtml(l)}</div>`;

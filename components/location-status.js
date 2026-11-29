@@ -14,7 +14,7 @@ function locateHtml() {
   const g = G.gps, none = g.gpsStatus === 'available' && g.status === 'none';
   return `
     <section class="card reveal">
-      <div class="row" style="gap:12px"><span class="gps-dot" data-s="${gpsTone(g)}">${icon('pin')}</span><div class="grow"><b>${gpsShort(g)}</b>${isDemo() ? `<div class="tiny muted">${V('Vị trí mẫu, mô phỏng', 'Sample location, simulated')}</div>` : ''}</div></div>
+      <div class="row" style="gap:12px"><span class="gps-dot" data-s="${gpsTone(g)}">${icon('pin')}</span><div class="grow"><b>${gpsShort(g)}</b></div></div>
       <dl class="kv mt-16">
         <div><dt>${V('Trạng thái GPS', 'GPS status')}</dt><dd>${V(...GPS_ST[g.gpsStatus])}</dd></div>
         <div><dt>${V('Vị trí gần đúng', 'Approximate location')}</dt><dd>${g.approx ? `${g.approx.lat}, ${g.approx.lng} (±${km(g.approx.acc)})` : '—'}</dd></div>

@@ -183,14 +183,43 @@ test('a restored session for a different account cannot upload the retained queu
 
 test('a saved legacy account can recover its existing anonymous session', async () => {
   const a = app(ON, {
-    user: { name: 'Lan', consent: { terms: true } },
-    'sync-queue': [{ table: 'error_items', row: { id: 'old-item' }, op: 'upsert' }],
+    user: { name: 'Lan', learningId: 'local-legacy', consent: { terms: true } },
+    'sb-auth': { user: { id: 'existing-user' } },
+    'learning:local-legacy:sync-queue': [{ table: 'error_items', row: { id: 'old-item' }, op: 'upsert' }],
+    'learning:local-legacy:xp': 15, 'learning:existing-user:xp': 30,
   });
   a.run("window.__session = { user: { id: 'existing-user', is_anonymous: true } }");
   assert.equal(await a.run('flushSync()'), 1);
   assert.equal(a.run('window.__signIns'), 0);
   assert.equal(a.run("store.get('cloud-owner')"), 'existing-user');
+  assert.equal(a.run('S.xp'), 30, 'show the cloud owner’s existing progress after binding');
   assert.deepEqual(J(a, 'window.__log'), [['error_items', 'old-item', 'existing-user', 'user_id,id']]);
+});
+
+test('a newer local account never adopts a retained session without a matching owner', async () => {
+  const a = app(ON, {
+    user: { name: 'Lan', consent: { terms: true }, learningId: 'local-new', legacyCloudId: null },
+    'sb-auth': { user: { id: 'existing-user' } },
+  });
+  a.run("window.__session = { user: { id: 'existing-user' } }; queueUpsert('profiles', profileRow());");
+  assert.equal(await a.run('flushSync()'), 1);
+  assert.equal(a.run('cloudOwner()'), 'u1');
+  assert.equal(a.run('window.__signIns'), 1);
+  assert.deepEqual(J(a, "window.__rows.map(row => row.id)"), ['u1']);
+});
+
+test('binding a legacy session preserves a profile name saved by another tab', async () => {
+  const a = app(ON, {
+    user: { name: 'Before', learningId: 'local-legacy', consent: { terms: true } },
+    'sb-auth': { user: { id: 'existing-user' } },
+  });
+  a.run(`window.__session = { user: { id: 'existing-user' } };
+    const newerProfile = store.get('user');
+    newerProfile.name = 'After';
+    store.set('user', newerProfile);`);
+  assert.equal((await a.run('ensureSession()')).id, 'existing-user');
+  assert.equal(a.run("store.get('user').name"), 'After');
+  assert.equal(a.run("Object.hasOwn(store.get('user'), 'legacyCloudId')"), false);
 });
 
 test('sign-out invalidates an anonymous sign-in that has not completed', async () => {

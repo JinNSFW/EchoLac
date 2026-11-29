@@ -1,6 +1,6 @@
 'use strict';
 // Offline shell. Bump VERSION when shipping so old caches are dropped.
-const VERSION = 'echolac-v16';
+const VERSION = 'echolac-v19';
 const CACHE_PREFIX = 'echolac-';
 // Only public app files may enter this cache. Runtime config and API routes never do.
 const STATIC = /^\/(?:app\.js|styles\.css|manifest\.webmanifest|da-nang-question-bank\.json|(?:assets|model|content|pages|components|lib|data|styles)\/.+\.(?:js|css|json|svg|png|webp|bin|txt|mp3|m4a))$/;
@@ -42,4 +42,30 @@ self.addEventListener('fetch', e => {
   // Query strings affect routing, not the static shell; keep one offline shell for both entry URLs.
   e.respondWith(page ? networkFirst(req, new URL('/index.html', location.origin).href)
     : url.pathname.startsWith('/assets/audio/') ? cacheFirst(req) : networkFirst(req));
+});
+
+self.addEventListener('push', event => {
+  let data;
+  try { data = event.data?.json(); } catch { return; }
+  if (data?.kind !== 'practice-reminder') return;
+  event.waitUntil(self.registration.showNotification('EchoLạc', {
+    body: data.locale === 'en' ? 'Ready for a few minutes of English practice?' : 'Bạn có muốn dành vài phút ôn tiếng Anh?',
+    tag: 'practice-reminder', icon: '/assets/icons/pwa-192.png',
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  if (event.notification.tag !== 'practice-reminder') return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const target = new URL('/#home', location.origin).href;
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = clients.find(client => new URL(client.url).origin === location.origin);
+    if (existing) {
+      // navigate() rejects for a window this worker does not control yet
+      const page = await existing.navigate(target).catch(() => null);
+      if (page) return page.focus();
+    }
+    return self.clients.openWindow(target);
+  })());
 });
