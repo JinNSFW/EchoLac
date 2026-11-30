@@ -44,6 +44,7 @@ if (initialUser) {
   openLearningSession(initialUser, owner);
   if (legacyProfile) migrateLearningProgress(learningOwner);
 }
+const legacyProfileSnapshot = initialUser?.legacyCloudId ? rawStore.get('user', null) : null;
 
 function loadLearningProgress() {
   const today = store.get('today', { date: studyDate(), min: 0 });

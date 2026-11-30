@@ -106,6 +106,23 @@ test('explicit camera reset works in a tab that opened with empty progress', () 
   assert.equal(runtime(undefined, {}, first.storage).run('Object.keys(S.cam).length'), 0);
 });
 
+test('Tutor scores the current review item after another tab updates it during recording', () => {
+  const first = runtime(undefined, { errors: [{ id: 'real-item', word: 'cap', cat: 'cluster', best: 50, attempts: [50], days: [], status: 'open' }] });
+  const second = runtime(undefined, {}, first.storage);
+  second.run(`
+    pronRetryItem = async () => ({ text: 'cap' });
+    pronStart = (_, options) => { window.finishRetry = options.onScore; };
+    $('#sr .fg').getAttribute = () => '100';
+    countUp = () => {};
+  `);
+  return second.run("practiceRec('real-item')").then(() => {
+    first.run('recordPronunciation(70, S.errors[0])');
+    second.run('reloadLearningProgress(); window.finishRetry({ score: 60 })');
+    const reopened = runtime(undefined, {}, first.storage);
+    assert.equal(reopened.run('S.errors[0].attempts.join()'), '50,70,60');
+  });
+});
+
 test('Tutor accepts an older review item without attempt and mastery arrays', () => {
   const learner = runtime(undefined, { errors: [{ id: 'real-item', word: 'cap', cat: 'cluster', best: 55, status: 'open' }] });
   learner.run('recordPronunciation(85, S.errors[0])');

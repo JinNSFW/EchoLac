@@ -220,6 +220,8 @@ test('binding a legacy session preserves a profile name saved by another tab', a
   assert.equal((await a.run('ensureSession()')).id, 'existing-user');
   assert.equal(a.run("store.get('user').name"), 'After');
   assert.equal(a.run("Object.hasOwn(store.get('user'), 'legacyCloudId')"), false);
+  a.run('save()');
+  assert.equal(a.run("store.get('user').name"), 'After');
 });
 
 test('sign-out invalidates an anonymous sign-in that has not completed', async () => {
