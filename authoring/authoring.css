@@ -1,0 +1,35 @@
+/* Local authoring tool, desktop only. Self-contained: the app theme files are not served here. */
+:root { --ink: #2B2620; --muted: #6B6356; --line: #DDD5C7; --bg: #F7F3EC; --card: #FFFFFF; --navy: #4A4237; --accent: #B5832A; --bad: #B03A2E; --ok: #2E7D4F; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+.a-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 24px; background: var(--navy); color: #fff; }
+.a-head h1 { margin: 0; font-size: 20px; }
+.a-head small { font-weight: 400; opacity: .85; }
+.a-status { margin: 0; font-weight: 600; }
+.a-desk { display: grid; grid-template-columns: 320px minmax(0, 1fr) 400px; gap: 16px; padding: 16px 24px; align-items: start; }
+.a-col { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; max-height: calc(100vh - 100px); overflow: auto; }
+.a-col h2 { font-size: 16px; margin: 0 0 10px; }
+.a-col h3 { font-size: 14px; margin: 14px 0 6px; }
+label { display: block; margin: 8px 0; font-size: 13px; font-weight: 600; }
+input:not([type=checkbox]), select, textarea { display: block; width: 100%; margin-top: 4px; padding: 7px 9px; font: inherit; font-weight: 400; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.a-check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+button { font: inherit; font-weight: 600; padding: 7px 12px; margin: 4px 6px 4px 0; border-radius: 8px; border: 1px solid var(--navy); background: var(--navy); color: #fff; cursor: pointer; }
+button.a-small, .a-pick { background: #fff; color: var(--navy); }
+.a-pick.on { outline: 3px solid var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.a-hint { font-size: 12px; color: var(--muted); }
+.a-err { color: var(--bad); white-space: pre-line; font-size: 13px; margin: 6px 0; }
+.a-err:empty { display: none; }
+.a-ok { color: var(--ok); font-size: 13px; }
+.a-list { list-style: none; padding: 0; margin: 0; }
+.a-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.a-src { margin-bottom: 16px; }
+.a-seg { display: grid; grid-template-columns: auto 90px minmax(0, 1fr); gap: 8px; align-items: start; font-weight: 400; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.a-loc { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+.a-text { white-space: pre-wrap; word-break: break-word; }
+.a-issues ul { padding-left: 18px; font-size: 13px; }
+.a-review { border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; padding: 8px 12px; }
+.a-review legend { font-size: 13px; font-weight: 700; }
+.a-row { display: flex; flex-wrap: wrap; }
+code { font-size: 12px; }

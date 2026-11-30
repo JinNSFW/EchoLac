@@ -6,9 +6,9 @@ function setLearnTab(t) {
   const box = $('#lt'), l = loc(box.dataset.id);
   clearPractice(); stopAudio();
   S.learnTab = t; box.innerHTML = tabHtml(l); box.setAttribute('aria-labelledby', 'tab-' + t);
-  document.querySelectorAll('[role="tab"]').forEach(b => { const on = b.id === 'tab-' + t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('#lt-tabs [role="tab"]').forEach(b => { const on = b.id === 'tab-' + t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   observe(box);
-  $('[role="tablist"]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#lt-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (t === 'practice') startPractice(l);
 }
 

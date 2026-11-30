@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EchoLạc · Soạn bài địa danh (local)</title>
+  <link rel="stylesheet" href="authoring.css">
+  <script defer src="authoring.js"></script>
+</head>
+<body>
+  <header class="a-head">
+    <h1>Soạn bài địa danh <small>· chỉ chạy trên máy này (127.0.0.1)</small></h1>
+    <p id="a-status" class="a-status" role="status" aria-live="polite"></p>
+  </header>
+  <main class="a-desk">
+    <section class="a-col" aria-labelledby="h-left">
+      <h2 id="h-left">1 · Địa danh, chủ đề, tài liệu</h2>
+      <label>Địa danh<select id="a-landmark" disabled><option>Đang tải địa danh…</option></select></label>
+      <p id="a-landmark-err" class="a-err" role="alert"></p>
+      <button id="a-landmark-retry" type="button" hidden>Tải lại địa danh</button>
+      <label>Chủ đề (ID ngắn)<input id="a-topic" value="ma-nhai" autocomplete="off"></label>
+      <label>Cấp CEFR<select id="a-level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select></label>
+      <label>Mạch nội dung<select id="a-strand">
+        <option value="culture-heritage">culture-heritage</option><option value="landmarks">landmarks</option><option value="food">food</option>
+        <option value="weather-climate">weather-climate</option><option value="history-place-names">history-place-names</option><option value="location-people-life">location-people-life</option>
+      </select></label>
+      <label>Nhóm người học<input id="a-group" value="Học sinh THCS Đà Nẵng" autocomplete="off"></label>
+      <label class="a-file">Chọn tài liệu từ máy (.txt, .md · UTF-8 · ≤ 2 MiB/tệp · ≤ 5 tệp)<input id="a-files" type="file" multiple accept=".txt,.md"></label>
+      <label class="a-check"><input id="a-pdf" type="checkbox"> Văn bản trích từ PDF, có mốc <code>[[page N]]</code></label>
+      <p class="a-hint">PDF: trích lớp chữ ra .txt bên ngoài công cụ, thêm dòng <code>[[page 1]]</code>, <code>[[page 2]]</code>… trước mỗi trang, rồi chọn tệp .txt đó và đánh dấu ô trên. PDF scan cần OCR trước.</p>
+      <p id="a-file-err" class="a-err" role="alert"></p>
+      <h3>Nguồn đã nhập</h3>
+      <ul id="a-sources" class="a-list"></ul>
+    </section>
+    <section class="a-col a-centre" aria-labelledby="h-centre">
+      <h2 id="h-centre">2 · Đoạn trích và mốc</h2>
+      <p class="a-hint">Bỏ chọn đoạn không dùng. Nội dung tệp chỉ hiển thị dạng chữ.</p>
+      <div id="a-segments"></div>
+    </section>
+    <section class="a-col" aria-labelledby="h-right">
+      <h2 id="h-right">3 · Prompt, bản nháp, duyệt</h2>
+      <button id="a-prompt-btn" type="button" disabled>Chuẩn bị prompt</button>
+      <label>Prompt (dán vào model bên ngoài)<textarea id="a-prompt" rows="6" readonly></textarea></label>
+      <button id="a-copy" type="button">Copy prompt</button>
+      <label>JSON bản nháp trả về<textarea id="a-json" rows="6" spellcheck="false"></textarea></label>
+      <button id="a-import" type="button">Kiểm tra và lưu nháp</button>
+      <div id="a-issues" class="a-issues" aria-live="polite"></div>
+      <h3>Bài và trạng thái duyệt</h3>
+      <ul id="a-lessons" class="a-list"></ul>
+      <fieldset class="a-review"><legend>Duyệt bài đã chọn: <span id="a-sel">(chưa chọn)</span></legend>
+        <div id="a-preview" aria-live="polite"></div>
+        <label>Người duyệt (tên hoặc mã)<input id="a-reviewer" autocomplete="off"></label>
+        <label>Thời điểm duyệt<input id="a-date" type="datetime-local"></label>
+        <label class="a-check"><input id="a-confirm" type="checkbox"> Tôi xác nhận đã có người thật duyệt nội dung và nguồn của đúng bản này.</label>
+        <div class="a-row">
+          <button type="button" data-t="submit">Gửi duyệt</button><button type="button" data-t="return">Trả về nháp</button>
+          <button type="button" data-t="approve">Duyệt</button><button type="button" data-t="publish">Phát hành</button><button type="button" data-t="withdraw">Rút bài</button>
+        </div>
+        <p id="a-review-err" class="a-err" role="alert"></p>
+      </fieldset>
+      <fieldset class="a-review"><legend>Xuất danh mục công khai</legend>
+        <label class="a-check"><input id="a-export-ok" type="checkbox"> Ghi đè assets/data/landmark-learning.v1.json bằng các bài đã phát hành.</label>
+        <button id="a-export" type="button">Xuất</button>
+        <p id="a-export-err" class="a-err" role="alert"></p>
+      </fieldset>
+    </section>
+  </main>
+</body>
+</html>

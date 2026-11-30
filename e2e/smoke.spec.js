@@ -118,8 +118,8 @@ test('manual camera choice opens trainee guide with the landmark script', async 
   await page.getByRole('button', { name: 'Mở camera' }).click();
   await page.getByRole('button', { name: 'Chọn địa điểm thủ công' }).click();
   await page.locator('#sheet-root').getByRole('button', { name: /Dragon Bridge/ }).click();
-  await expect(page).toHaveURL(/#learn\/dragon-bridge$/);
-  await page.locator('button[data-click="openVoicePractice"]').click();
+  await expect(page.locator('#pr-h')).toHaveText('Cầu Rồng'); // camera result: information, then the ways to learn
+  await page.locator('#sheet-root button[data-click="openVoicePractice"]').click();
   await expect(page.locator('#voice-title')).toHaveText('Hướng dẫn viên tập sự');
   await expect(page.locator('[data-voice-time]')).toHaveText('0:30');
   // The script is built from this landmark's own facts (no generic sample)

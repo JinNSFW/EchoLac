@@ -1,0 +1,573 @@
+{
+  "fixture": true,
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "landmarks": [
+    {
+      "id": "marble-mountains",
+      "name": {
+        "vi": "Ngũ Hành Sơn",
+        "en": "Marble Mountains"
+      },
+      "cityId": "da-nang",
+      "lessonIds": [
+        "marble-mountains-ma-nhai-a2",
+        "marble-mountains-ma-nhai-b1"
+      ],
+      "pin": {
+        "lat": 16.004,
+        "lng": 108.263,
+        "sourceRef": "assets/data/locations.js (sample coordinates, unverified)",
+        "checkedOn": "2026-11-30"
+      }
+    },
+    {
+      "id": "dragon-bridge",
+      "name": {
+        "vi": "Cầu Rồng",
+        "en": "Dragon Bridge"
+      },
+      "cityId": "da-nang",
+      "lessonIds": [],
+      "pin": {
+        "lat": 16.0612,
+        "lng": 108.2272,
+        "sourceRef": "assets/data/locations.js (sample coordinates, unverified)",
+        "checkedOn": "2026-11-30"
+      }
+    },
+    {
+      "id": "han-market",
+      "name": {
+        "vi": "Chợ Hàn",
+        "en": "Han Market"
+      },
+      "cityId": "da-nang",
+      "lessonIds": [],
+      "pin": {
+        "lat": 16.0683,
+        "lng": 108.224,
+        "sourceRef": "assets/data/locations.js (sample coordinates, unverified)",
+        "checkedOn": "2026-11-30"
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "marble-mountains-ma-nhai-a2",
+      "landmarkId": "marble-mountains",
+      "strand": "culture-heritage",
+      "revision": 1,
+      "level": "A2",
+      "title": {
+        "vi": "Ma Nhai · văn khắc trên đá",
+        "en": "Ma Nhai · writing on the rock"
+      },
+      "canDo": {
+        "vi": "Nói 2–3 câu để giới thiệu Ma Nhai và nơi nhìn thấy văn khắc.",
+        "en": "I can tell a visitor in 2-3 short sentences what Ma Nhai is and where to see it."
+      },
+      "reading": {
+        "vi": "Ma Nhai là nhóm văn bản xưa khắc trên vách đá và trong hang động ở Ngũ Hành Sơn.",
+        "en": "Ma Nhai is a group of old texts carved on cliffs and in caves at the Marble Mountains.",
+        "factIds": [
+          "f1"
+        ]
+      },
+      "sample": {
+        "textEn": "Ma Nhai is a group of old texts at the Marble Mountains. You can see writing cut into the rock in caves and on cliffs.",
+        "factIds": [
+          "f1"
+        ]
+      },
+      "vocabulary": [
+        {
+          "id": "rock",
+          "termEn": "rock",
+          "ipa": "/ɹɑk/",
+          "meaningVi": "đá",
+          "exampleEn": "Look at the rock.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "rock"
+          }
+        },
+        {
+          "id": "cave",
+          "termEn": "cave",
+          "ipa": "/keɪv/",
+          "meaningVi": "hang động",
+          "exampleEn": "Look for writing in the cave.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "cave"
+          }
+        },
+        {
+          "id": "cliff",
+          "termEn": "cliff",
+          "ipa": "/klɪf/",
+          "meaningVi": "vách đá",
+          "exampleEn": "There is writing on the cliffs.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "cliff"
+          }
+        },
+        {
+          "id": "text",
+          "termEn": "text",
+          "ipa": "/tɛkst/",
+          "meaningVi": "văn bản",
+          "exampleEn": "This text is carved on a rock surface.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "text"
+          }
+        },
+        {
+          "id": "old",
+          "termEn": "old",
+          "ipa": "/oʊld/",
+          "meaningVi": "cũ, xưa",
+          "exampleEn": "These are old texts.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "old"
+          }
+        },
+        {
+          "id": "writing",
+          "termEn": "writing",
+          "ipa": "/ˈɹaɪtɪŋ/",
+          "meaningVi": "chữ viết",
+          "exampleEn": "Can you see the writing?",
+          "audio": {
+            "kind": "tts",
+            "textEn": "writing"
+          }
+        },
+        {
+          "id": "look-for",
+          "termEn": "look for",
+          "ipa": "/lʊk fɔɹ/",
+          "meaningVi": "tìm, để ý tìm",
+          "exampleEn": "Look for marks on the rock.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "look for"
+          }
+        },
+        {
+          "id": "carve",
+          "termEn": "carve",
+          "ipa": "/kɑɹv/",
+          "meaningVi": "khắc",
+          "exampleEn": "People can carve words into rock.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "carve"
+          }
+        }
+      ],
+      "roleplay": {
+        "id": "ma-nhai-a2",
+        "persona": "visitor",
+        "openingEn": "Hello! I am visiting the Marble Mountains today.",
+        "factIds": [
+          "f1"
+        ],
+        "turns": [
+          {
+            "promptEn": "What is Ma Nhai?",
+            "learnerGoalEn": "Say it is a group of texts carved on rock.",
+            "modelAnswerEn": "Ma Nhai is a group of texts carved into rock.",
+            "hintEn": "Use: a group of texts",
+            "factIds": [
+              "f1"
+            ]
+          },
+          {
+            "promptEn": "Where can I see it?",
+            "learnerGoalEn": "Name the caves and cliffs.",
+            "modelAnswerEn": "Look in the caves and on the cliffs.",
+            "hintEn": "Use: caves, cliffs",
+            "factIds": [
+              "f1"
+            ]
+          },
+          {
+            "promptEn": "What should I look for?",
+            "learnerGoalEn": "Tell the visitor to look for writing on the rock.",
+            "modelAnswerEn": "I would look for the writing on the rock.",
+            "factIds": [
+              "f1"
+            ]
+          }
+        ]
+      },
+      "pronunciation": {
+        "categoryId": "final_consonant",
+        "targetTextEn": "rock",
+        "tip": {
+          "vi": "Giữ phụ âm cuối /k/ của \"rock\".",
+          "en": "Keep the final /k/ in \"rock\"."
+        }
+      },
+      "quiz": [
+        {
+          "id": "q1",
+          "promptEn": "Where are the texts carved?",
+          "choices": [
+            {
+              "id": "a",
+              "textEn": "On cliffs and in caves."
+            },
+            {
+              "id": "b",
+              "textEn": "On paper in a museum."
+            }
+          ],
+          "correctChoiceId": "a",
+          "explanation": {
+            "vi": "Tư liệu xác định vị trí ngay trên đá.",
+            "en": "The source places the texts on the rock itself."
+          },
+          "factIds": [
+            "f1"
+          ]
+        },
+        {
+          "id": "q2",
+          "promptEn": "Is Ma Nhai writing carved into rock or printed on paper?",
+          "choices": [
+            {
+              "id": "a",
+              "textEn": "Carved into rock."
+            },
+            {
+              "id": "b",
+              "textEn": "Printed on paper."
+            }
+          ],
+          "correctChoiceId": "a",
+          "explanation": {
+            "vi": "Vị trí và cách tạo văn khắc đều có trong nguồn.",
+            "en": "Both the place and the method are in the source."
+          },
+          "factIds": [
+            "f1"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "text": {
+            "vi": "Ma Nhai là hệ thống văn bản khắc trên vách đá và trong hang động ở danh thắng Ngũ Hành Sơn.",
+            "en": "Ma Nhai is a system of texts carved on cliffs and in caves at the Marble Mountains scenic area."
+          },
+          "kind": "stable",
+          "sources": [
+            {
+              "title": "Cục Di sản văn hóa Việt Nam",
+              "url": "https://dsvh.gov.vn/le-don-nhan-bang-ghi-danh-ma-nhai-tai-danh-thang-ngu-hanh-son-la-di-san-tu-lieu-thuoc-chuong-trinh-ky-uc-the-gioi-khu-vuc-chau-a-thai-binh-duong-22096",
+              "location": "đoạn \"Ma nhai tại danh thắng Ngũ Hành Sơn là một hệ thống\""
+            }
+          ]
+        },
+        {
+          "id": "f2",
+          "text": {
+            "vi": "Hồ sơ ghi danh nêu 78 văn bản bằng chữ Hán và chữ Nôm.",
+            "en": "The nomination file lists 78 texts in Hán and Nôm scripts."
+          },
+          "kind": "stable",
+          "sources": [
+            {
+              "title": "Cục Di sản văn hóa Việt Nam",
+              "url": "https://dsvh.gov.vn/le-don-nhan-bang-ghi-danh-ma-nhai-tai-danh-thang-ngu-hanh-son-la-di-san-tu-lieu-thuoc-chuong-trinh-ky-uc-the-gioi-khu-vuc-chau-a-thai-binh-duong-22096",
+              "location": "đoạn \"Ma nhai tại danh thắng Ngũ Hành Sơn là một hệ thống\""
+            }
+          ]
+        },
+        {
+          "id": "f3",
+          "text": {
+            "vi": "Bộ văn bản có nhiều thể loại văn học.",
+            "en": "The collection contains several literary forms."
+          },
+          "kind": "stable",
+          "sources": [
+            {
+              "title": "Cục Di sản văn hóa Việt Nam",
+              "url": "https://dsvh.gov.vn/le-don-nhan-bang-ghi-danh-ma-nhai-tai-danh-thang-ngu-hanh-son-la-di-san-tu-lieu-thuoc-chuong-trinh-ky-uc-the-gioi-khu-vuc-chau-a-thai-binh-duong-22096",
+              "location": "đoạn \"Ma nhai tại danh thắng Ngũ Hành Sơn là một hệ thống\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marble-mountains-ma-nhai-b1",
+      "landmarkId": "marble-mountains",
+      "strand": "culture-heritage",
+      "revision": 1,
+      "level": "B1",
+      "title": {
+        "vi": "Ma Nhai · giá trị của tư liệu",
+        "en": "Ma Nhai · why the texts matter"
+      },
+      "canDo": {
+        "vi": "Giải thích các văn khắc ghi lại điều gì và nêu một lý do nên quan sát chúng.",
+        "en": "I can explain what the inscriptions record and give one reason to look at them."
+      },
+      "reading": {
+        "vi": "Hồ sơ ghi danh nêu 78 văn bản chữ Hán và chữ Nôm với nhiều thể loại văn học.",
+        "en": "The nomination lists 78 texts in Hán and Nôm scripts, with several literary forms.",
+        "factIds": [
+          "f1",
+          "f2",
+          "f3"
+        ]
+      },
+      "sample": {
+        "textEn": "The Ma Nhai inscriptions record writing in Hán and Nôm scripts. They include different kinds of texts, so I would look at the writing as well as the cave itself.",
+        "factIds": [
+          "f1",
+          "f2",
+          "f3"
+        ]
+      },
+      "vocabulary": [
+        {
+          "id": "cave",
+          "termEn": "cave",
+          "ipa": "/keɪv/",
+          "meaningVi": "hang động",
+          "exampleEn": "Look for writing in the cave.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "cave"
+          }
+        },
+        {
+          "id": "text",
+          "termEn": "text",
+          "ipa": "/tɛkst/",
+          "meaningVi": "văn bản",
+          "exampleEn": "This text is carved on a rock surface.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "text"
+          }
+        },
+        {
+          "id": "carve",
+          "termEn": "carve",
+          "ipa": "/kɑɹv/",
+          "meaningVi": "khắc",
+          "exampleEn": "People can carve words into rock.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "carve"
+          }
+        },
+        {
+          "id": "inscription",
+          "termEn": "inscription",
+          "ipa": "/ɪnˈskɹɪpʃən/",
+          "meaningVi": "văn khắc",
+          "exampleEn": "An inscription is writing carved into a surface.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "inscription"
+          }
+        },
+        {
+          "id": "script",
+          "termEn": "script",
+          "ipa": "/skɹɪpt/",
+          "meaningVi": "hệ chữ viết",
+          "exampleEn": "Hán and Nôm are the scripts named in the source.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "script"
+          }
+        },
+        {
+          "id": "surface",
+          "termEn": "surface",
+          "ipa": "/ˈsɝfəs/",
+          "meaningVi": "bề mặt",
+          "exampleEn": "Look at the surface of the rock.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "surface"
+          }
+        },
+        {
+          "id": "literary",
+          "termEn": "literary",
+          "ipa": "/ˈlɪtəˌɹɛɹi/",
+          "meaningVi": "thuộc về văn học",
+          "exampleEn": "The collection contains different literary forms.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "literary"
+          }
+        },
+        {
+          "id": "preserve",
+          "termEn": "preserve",
+          "ipa": "/pɹɪˈzɝv/",
+          "meaningVi": "gìn giữ",
+          "exampleEn": "A museum can help preserve old texts.",
+          "audio": {
+            "kind": "tts",
+            "textEn": "preserve"
+          }
+        }
+      ],
+      "roleplay": {
+        "id": "ma-nhai-b1",
+        "persona": "visitor",
+        "openingEn": "Hello! I read about the Ma Nhai texts and I am curious.",
+        "factIds": [
+          "f1",
+          "f2",
+          "f3"
+        ],
+        "turns": [
+          {
+            "promptEn": "What do the inscriptions record?",
+            "learnerGoalEn": "Mention Hán and Nôm and several kinds of texts.",
+            "modelAnswerEn": "The collection includes writing in Hán and Nôm and contains different kinds of texts.",
+            "hintEn": "Use: script, kinds of texts",
+            "factIds": [
+              "f2",
+              "f3"
+            ]
+          },
+          {
+            "promptEn": "Why should I pay attention to them?",
+            "learnerGoalEn": "Give one reason based on the scripts or the variety.",
+            "modelAnswerEn": "I would look at the writing because the collection includes several literary forms.",
+            "factIds": [
+              "f3"
+            ]
+          },
+          {
+            "promptEn": "What would you show me first?",
+            "learnerGoalEn": "Suggest a carved text and say why.",
+            "modelAnswerEn": "I would show you a carved text first, so we could talk about the writing as well as the cave.",
+            "factIds": [
+              "f1"
+            ]
+          }
+        ]
+      },
+      "pronunciation": {
+        "categoryId": "word_stress",
+        "targetTextEn": "inscription",
+        "tip": {
+          "vi": "Nhấn âm tiết thứ hai: in-SCRIP-tion.",
+          "en": "Stress the second syllable: in-SCRIP-tion."
+        }
+      },
+      "quiz": [
+        {
+          "id": "q1",
+          "promptEn": "Which scripts are found in this collection?",
+          "choices": [
+            {
+              "id": "a",
+              "textEn": "Hán and Nôm."
+            },
+            {
+              "id": "b",
+              "textEn": "Only modern print."
+            }
+          ],
+          "correctChoiceId": "a",
+          "explanation": {
+            "vi": "Nguồn ghi nhận hai hệ chữ trong bộ văn bản.",
+            "en": "The source names two scripts in the collection."
+          },
+          "factIds": [
+            "f2"
+          ]
+        },
+        {
+          "id": "q2",
+          "promptEn": "Does the collection contain only one kind of text?",
+          "choices": [
+            {
+              "id": "a",
+              "textEn": "No, it includes several literary forms."
+            },
+            {
+              "id": "b",
+              "textEn": "Yes, only one form."
+            }
+          ],
+          "correctChoiceId": "a",
+          "explanation": {
+            "vi": "Nguồn mô tả sự đa dạng về thể loại.",
+            "en": "The source describes a variety of forms."
+          },
+          "factIds": [
+            "f3"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": "f1",
+          "text": {
+            "vi": "Ma Nhai là hệ thống văn bản khắc trên vách đá và trong hang động ở danh thắng Ngũ Hành Sơn.",
+            "en": "Ma Nhai is a system of texts carved on cliffs and in caves at the Marble Mountains scenic area."
+          },
+          "kind": "stable",
+          "sources": [
+            {
+              "title": "Cục Di sản văn hóa Việt Nam",
+              "url": "https://dsvh.gov.vn/le-don-nhan-bang-ghi-danh-ma-nhai-tai-danh-thang-ngu-hanh-son-la-di-san-tu-lieu-thuoc-chuong-trinh-ky-uc-the-gioi-khu-vuc-chau-a-thai-binh-duong-22096",
+              "location": "đoạn \"Ma nhai tại danh thắng Ngũ Hành Sơn là một hệ thống\""
+            }
+          ]
+        },
+        {
+          "id": "f2",
+          "text": {
+            "vi": "Hồ sơ ghi danh nêu 78 văn bản bằng chữ Hán và chữ Nôm.",
+            "en": "The nomination file lists 78 texts in Hán and Nôm scripts."
+          },
+          "kind": "stable",
+          "sources": [
+            {
+              "title": "Cục Di sản văn hóa Việt Nam",
+              "url": "https://dsvh.gov.vn/le-don-nhan-bang-ghi-danh-ma-nhai-tai-danh-thang-ngu-hanh-son-la-di-san-tu-lieu-thuoc-chuong-trinh-ky-uc-the-gioi-khu-vuc-chau-a-thai-binh-duong-22096",
+              "location": "đoạn \"Ma nhai tại danh thắng Ngũ Hành Sơn là một hệ thống\""
+            }
+          ]
+        },
+        {
+          "id": "f3",
+          "text": {
+            "vi": "Bộ văn bản có nhiều thể loại văn học.",
+            "en": "The collection contains several literary forms."
+          },
+          "kind": "stable",
+          "sources": [
+            {
+              "title": "Cục Di sản văn hóa Việt Nam",
+              "url": "https://dsvh.gov.vn/le-don-nhan-bang-ghi-danh-ma-nhai-tai-danh-thang-ngu-hanh-son-la-di-san-tu-lieu-thuoc-chuong-trinh-ky-uc-the-gioi-khu-vuc-chau-a-thai-binh-duong-22096",
+              "location": "đoạn \"Ma nhai tại danh thắng Ngũ Hành Sơn là một hệ thống\""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

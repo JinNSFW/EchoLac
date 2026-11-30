@@ -1,0 +1,67 @@
+/* Landmark learning styles (spec §3/§6). Owner: frontend agent.
+   Mobile-only (owner order 30/11): one column inside the app's --col width on every screen; tap targets ≥44 px. */
+.ll { margin: 8px 0 24px; }
+.ll-title { font-size: 20px; margin: 4px 0 8px; }
+.ll-draft { display: inline-block; margin: 0 0 8px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: color-mix(in srgb, #E0A800 22%, var(--card, #fff)); color: var(--navy); border: 1px solid color-mix(in srgb, #E0A800 60%, transparent); }
+.ll-levels { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+.ll-levels .chip { height: 44px; min-width: 56px; justify-content: center; }
+.ll-note, .ll-none { margin: 8px 0; }
+.ll-msg { min-height: 1em; margin: 8px 0 0; color: var(--navy); font-weight: 600; }
+.ll-msg:empty { display: none; }
+.ll-row { gap: 10px; flex-wrap: wrap; }
+.ll-body { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.ll-main { min-width: 0; }
+.ll-main h3 { font-size: 18px; margin: 0 0 8px; }
+.ll-main h3:focus { outline: 2px solid var(--primary); outline-offset: 4px; }
+.ll-aside h4, .ll-main h4 { font-size: 15px; margin: 12px 0 6px; }
+
+/* Step tabs: one row of four. */
+.ll-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ll-step { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 6px 4px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, var(--navy) 6%, var(--card, #fff)); color: var(--navy); border: 1px solid color-mix(in srgb, var(--navy) 14%, transparent); cursor: pointer; }
+.ll-step .n { font-size: 12px; opacity: .8; }
+.ll-step.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.ll-step:focus-visible, .ll-choice:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Material panel (goal, vocabulary, speak hints and sample-based feedback): opened on demand. */
+.ll-aside-body { display: none; }
+.ll-aside.show .ll-aside-body { display: block; }
+.ll-vocab { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ll-facts { padding-left: 20px; margin: 0; }
+.ll-facts li { margin: 6px 0; }
+.ll-src { padding-left: 16px; font-size: 13px; }
+.ll-src a { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); }
+.ll-bi p { margin: 8px 0; }
+.ll-transcript { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--navy) 6%, transparent); }
+
+/* Speak */
+.ll-say { margin: 8px 0; }
+.ll-prompt { font-size: 18px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.ll-prompt:focus, .ll-fb:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ll-mode { font-size: 13px; padding: 6px 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ll-mic-zone { margin: 10px 0; }
+.ll-label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+#ll-answer { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--navy) 25%, transparent); background: var(--card, #fff); color: var(--ink, inherit); }
+.ll-fb { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--navy) 6%, transparent); }
+.ll-fb.ok { border-left: 4px solid #2E8B57; }
+.ll-fb.bad { border-left: 4px solid #C0392B; }
+.ll-dlg { max-width: min(92vw, 420px); border: 0; border-radius: 16px; padding: 18px; background: var(--card, #fff); color: var(--ink, inherit); }
+.ll-dlg::backdrop { background: color-mix(in srgb, var(--navy) 45%, transparent); }
+
+/* Quiz */
+.ll-q { border: 0; padding: 0; margin: 8px 0; }
+.ll-q legend { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.ll-choice { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; min-height: 48px; border-radius: 12px; font: inherit; cursor: pointer;
+  background: var(--card, #fff); color: var(--navy); border: 1px solid color-mix(in srgb, var(--navy) 22%, transparent); }
+.ll-choice:hover { border-color: var(--primary); }
+.ll-score { font-size: 18px; }
+
+/* Camera result sheet (components/camera-results.js placeResult): information first, then the ways to learn. */
+.pr-facts { margin: 12px 0 0; padding-left: 20px; }
+.pr-facts li + li { margin-top: 6px; }
+.pr-src { margin-top: 8px; overflow-wrap: anywhere; }
+.pr-src a { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); }
+.pr-way { min-height: 56px; }
+.pr-off { opacity: .75; cursor: not-allowed; box-shadow: none; border: 1px dashed color-mix(in srgb, var(--navy) 30%, transparent); }
+.pr-off:active { transform: none; }

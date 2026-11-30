@@ -22,12 +22,15 @@ return http.createServer((request, response) => {
     response.end(request.method === 'HEAD' ? undefined : configJs(config)); return;
   }
   const file = path.resolve(root, name);
+  // Local/test only: ECHOLAC_LANDMARK_FIXTURE=1 answers the landmark catalog with the draft fixture. build-site never does this.
+  const fixture = readOnly && process.env.ECHOLAC_LANDMARK_FIXTURE === '1' && name === 'assets/data/landmark-learning.v1.json';
+  const served = fixture ? path.join(root, 'tests/fixtures/landmark-learning.fixture.json') : file;
   const inside = file.startsWith(root + path.sep);
   const relative = path.relative(root, file).split(path.sep).join('/');
   if (!inside || !allowed.has(relative) || !readOnly) {
     response.writeHead(404).end(); return;
   }
-  fs.readFile(file, (error, body) => {
+  fs.readFile(served, (error, body) => {
     if (error) { response.writeHead(404).end(); return; }
     response.writeHead(200, { ...headers(config), 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     response.end(request.method === 'HEAD' ? undefined : body);

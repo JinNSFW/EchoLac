@@ -17,6 +17,9 @@ node_modules/
 tools/pronunciation/.cache/
 __pycache__/
 
+# Lesson authoring tool: uploaded sources, drafts and review records stay on this machine
+authoring-data/
+
 # Playwright output
 test-results/
 playwright-report/

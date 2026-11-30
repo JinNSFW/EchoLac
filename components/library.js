@@ -8,7 +8,15 @@ function libraryHtml() {
       <button class="icon-btn" data-click="levelFilterSoon" aria-label="${V('Lọc', 'Filter')}">${icon('filter')}</button>
     </div>
     <div class="chips mt-16 reveal">${[['all', { vi: 'Tất cả', en: 'All' }], ...Object.entries(CATS)].map(([k, n]) => `<button class="chip ${S.libCat === k ? 'active' : ''}" data-click="setLibCat" data-arg="${k}">${L(n)}</button>`).join('')}</div>
-    <div id="lib" class="mt-16">${libCards('')}</div>`;
+    <div id="lib" class="mt-16">${libCards('')}</div>
+    <div class="section-title mt-24"><span>${V('Học theo địa danh', 'Learn by landmark')}</span></div>
+    <div id="ll-lib">${llLibCards()}</div>`;
+}
+// Landmark cards next to scenario cards (spec §3); they open the same #learn/<id> page as Camera.
+function llLibCards() {
+  const list = typeof listLandmarks === 'function' && listLandmarks();
+  if (!list || !list.ok) { loadCatalog().then(r => { const b = $('#ll-lib'); if (b) b.innerHTML = r.ok ? llLibCards() : `<p class="tiny muted">${V('Chưa tải được danh mục địa danh.', 'The landmark catalog is unavailable.')}</p>`; }); return `<p class="tiny muted">${V('Đang tải…', 'Loading…')}</p>`; }
+  return list.data.map(m => `<a class="loc-row" href="#learn/${esc(m.id)}"><span class="grow"><b>${esc(m.name.en)}</b><small>${esc(m.name.vi)} · ${m.lessonIds.length ? publishedLevels(m.id).data.join(' · ') : V('Chưa có bài', 'No lesson yet')}</small></span>${icon('chevR')}</a>`).join('');
 }
 function libCards(q) {
   const list = SCEN.filter(s => (S.libCat === 'all' || s.cat === S.libCat) && (!q || (s.en + ' ' + s.name.vi).toLowerCase().includes(q.toLowerCase())));

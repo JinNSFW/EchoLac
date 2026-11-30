@@ -8,7 +8,7 @@ const rawStore = {
 };
 
 const progressStateKeys = ['errors', 'scores', 'xp', 'sessions', 'minutes', 'done', 'today', 'cam', 'study-days'];
-const learningKeys = [...progressStateKeys, 'directions-practice', 'practice:da-nang', 'pron-review', 'learning-reminder', 'sync-queue'];
+const learningKeys = [...progressStateKeys, 'directions-practice', 'practice:da-nang', 'pron-review', 'learning-reminder', 'sync-queue', 'landmark-learning'];
 const learningKey = (owner, key) => 'learning:' + owner + ':' + key;
 let learningId = null, learningOwner = null;
 

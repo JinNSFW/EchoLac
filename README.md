@@ -150,6 +150,14 @@ có trên iOS. `?test` bỏ qua đăng ký service worker. Khi đổi tệp app,
 Khi online, màn Talk và nút "Hỏi Gia sư AI" dùng Edge Function `supabase/functions/converse`
 cho tài khoản có cờ `echolac_verified_adult: true` trong `app_metadata` do máy chủ quản lý.
 Luồng đăng ký hiện tại chưa xác minh tuổi nên mặc định mở hội thoại theo kịch bản, không thu âm
+### Soạn và duyệt bài địa danh trên máy
+
+Chạy `npm.cmd run authoring` trên Windows và mở `http://127.0.0.1:4175/`.
+Chọn địa danh, nhập nguồn, chuẩn bị prompt rồi dán JSON để lưu bản nháp. Chọn bản
+nháp để xem nội dung và nguồn trước khi gửi duyệt. Bài đã được người duyệt xác nhận
+cần qua **Phát hành → Xuất**, rồi tải lại app để thấy bài trong danh mục người học. Trang soạn chạy
+cục bộ, riêng với trang quản trị Kết nối.
+
 hoặc tạo điểm ở chế độ này. Edge Function kiểm tra lại quyền trước khi đọc nội dung và giới hạn 40 lượt
 mỗi tài khoản, 100 lượt toàn dự án mỗi ngày UTC. Phản hồi của Groq hoặc Cloudflare Workers AI được kiểm tra
 xong rồi mới hiển thị. Lời học viên có số điện thoại, email, liên kết, `@` hoặc câu hỏi/khai thông tin cá nhân thì bị từ chối (400) trước khi trừ lượt; lịch sử lời nhân vật do trình duyệt gửi không bao giờ chuyển cho nhà cung cấp; cả câu trả lời bị giữ lại nếu hỏi tên, trường, liên lạc hoặc chỗ ở (`converse-safety.ts`). Trần toàn dự án hết thì báo "bận" (503), không phải "hết lượt". Hết lượt hoặc dịch vụ lỗi thì chuyển sang luyện theo kịch bản. Logic ở `supabase/functions/_shared/`,

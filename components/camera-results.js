@@ -39,8 +39,7 @@ function crossHtml(v) {
 const retakeBtn = () => `<button class="btn white sm grow" data-click="route">${icon('refresh', 'sm')} ${V('Chụp lại', 'Retake')}</button>`;
 function actionsHtml(v) {
   const dist = id => G.gps.candidates.find(c => c.id === id)?.d;
-  if (v.status === 'confirmed') return `<button class="btn mt-16" data-click="openLesson" data-args="${esc(JSON.stringify([v.finalId, 'auto']))}">${V('Bắt đầu học', 'Start learning')}: ${names([v.finalId])} ${icon('right')}</button>
-    ${voiceGuideButton(v.finalId)}
+  if (v.status === 'confirmed') return `<button class="btn mt-16" data-click="placeResult" data-args="${esc(JSON.stringify([v.finalId, 'auto']))}">${V('Bắt đầu học', 'Start learning')}: ${names([v.finalId])} ${icon('right')}</button>
     <div class="row mt-16" data-style="gap:10px">${retakeBtn()}<button class="btn white sm grow" data-click="choosePlace" data-arg="manual">${V('Không phải nơi này', 'Not this place')}</button></div>`;
   if (v.status === 'rejected') return `<a class="btn mt-16" href="#roleplay">${icon('chat')} ${V('Luyện tiếng Anh chung', 'Practise general English')}</a>
     <div class="row mt-16" data-style="gap:10px">${retakeBtn()}<a class="btn white sm grow" href="#explore">${V('Địa danh được hỗ trợ', 'Supported places')}</a></div>`;
@@ -49,20 +48,63 @@ function actionsHtml(v) {
     <div class="row mt-16" data-style="gap:10px">${retakeBtn()}<button class="btn white sm grow" data-click="choosePlace" data-arg="manual">${V('Nơi khác', 'Somewhere else')}</button></div>`;
 }
 const tile = l => `<span class="tile-3d sm" data-style="background:linear-gradient(145deg,${esc(l.bg[0])},${esc(l.bg[1])})">${landmarkArt(l.id) || img(l.icon)}</span>`;
-const locRow = (l, d, how, right = '') => `<button class="loc-row" data-click="openLesson" data-args="${esc(JSON.stringify([l.id, how]))}">${tile(l)}<span class="grow"><b>${esc(l.name.en)}</b><small>${esc(l.name.vi)}${d != null ? ' · ' + km(d) : ''}</small></span>${right}${icon('chevR')}</button>`;
+const locRow = (l, d, how, right = '') => `<button class="loc-row" data-click="${how === 'library' ? 'openLesson' : 'placeResult'}" data-args="${esc(JSON.stringify([l.id, how]))}">${tile(l)}<span class="grow"><b>${esc(l.name.en)}</b><small>${esc(l.name.vi)}${d != null ? ' · ' + km(d) : ''}</small></span>${right}${icon('chevR')}</button>`;
 function choosePlace(how) {
   openSheet(`<h2>${V('Chọn địa điểm', 'Choose a place')}</h2><p class="small muted mt-8">${how === 'manual' ? V('Bạn tự xác nhận nơi này. Bài học sẽ ghi rõ là xác nhận thủ công.', 'You confirm this place yourself. The lesson will say it was confirmed by hand.') : V('Học kiểu thư viện, không xác minh vị trí.', 'Library study, no location check.')}</p><div class="mt-16">${LOCS.map(l => locRow(l, null, how)).join('')}</div>`);
 }
-// how: 'auto' = both matchers agreed, 'manual' = learner confirmed, 'library' = opened from the list, no check
-function openLesson(id, how) {
+// how: 'auto' = photo and GPS agree, 'scan' = live model suggestion, 'manual' = learner selected, 'library' = no check
+function setVerify(id, how) {
   S.learnTab = 'discover';
   CL.verify = { id, how };
-  CL.photoFor = how !== 'library' && CL.photo ? id : '';
-  location.hash = '#learn/' + id;
+  CL.photoFor = ['auto', 'manual'].includes(how) && CL.photo ? id : '';
+}
+function openLesson(id, how) { setVerify(id, how); location.hash = '#learn/' + id; }
+
+// Camera result (owner 30/11): the place information first, then the ways to learn. Facts and sources come from the
+// published lesson when there is one, else from assets/data/locations.js; without a published lesson the steps stay closed.
+const PR_WAYS = [['read', 'Đọc & nghe', 'Read & listen', 'book'], ['speak', 'Nói', 'Speak', 'mic'], ['quiz', 'Quiz', 'Quiz', 'check']];
+function placeResult(id, how) {
+  setVerify(id, how);
+  openSheet(`<div id="pr" aria-busy="true"><p role="status">${V('Đang tải thông tin…', 'Loading information…')}</p></div>`);
+  loadCatalog().then(r => { const box = $('#pr'); if (box) { box.removeAttribute('aria-busy'); box.innerHTML = placeResultHtml(id, r.ok); } });
+}
+function prLesson(id) {
+  const lv = publishedLevels(id);
+  return lv.ok && lv.data.length ? lessonFor(id, lv.data[0]).data : null;
+}
+const prSource = s => (llHttps(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.label)}</a>` : esc(s.title || s.label));
+function placeResultHtml(id, catOk) {
+  const l = loc(id), lm = catOk ? getLandmark(id) : null, lesson = catOk ? prLesson(id) : null;
+  const name = lm?.ok ? lm.data.name : l.name;
+  const facts = lesson ? lesson.facts.map(f => f.text) : [l.description, ...(l.interestingFacts || [])];
+  const srcs = lesson ? lesson.facts.flatMap(f => f.sources) : l.sources || [];
+  const uniq = [...new Map(srcs.map(s => [s.title || s.label, s])).values()];
+  const tag = lesson ? (catalogIsFixture() ? `<p class="ll-draft" role="note">${V('Bản nháp local · chưa duyệt', 'Local draft · not reviewed')}</p>` : '')
+    : `<span class="tag">${V('Thông tin chờ kiểm duyệt', 'Facts pending review')}</span>`;
+  const why = !catOk ? V('Không tải được danh mục bài học', 'Could not load the lesson catalog')
+    : lm?.ok ? V('Bài đang chờ duyệt nội dung', 'Lesson awaiting content review') : V('Chưa có bài cho địa danh này', 'No lesson for this place yet');
+  const way = ([step, vi, en, ic]) => (lesson
+    ? `<button class="loc-row pr-way" data-click="openLearnStep" data-args="${esc(JSON.stringify([id, step]))}">${icon(ic)}<span class="grow"><b>${V(vi, en)}</b></span>${icon('chevR')}</button>`
+    : `<button class="loc-row pr-way pr-off" aria-disabled="true" aria-describedby="pr-why">${icon(ic)}<span class="grow"><b>${V(vi, en)}</b><small>${V('Chưa mở', 'Not open yet')}</small></span></button>`);
+  return `${tag}<h2 id="pr-h" lang="vi">${esc(name.vi)}</h2><p class="muted" lang="en">${esc(name.en)}</p>
+    <ul class="pr-facts">${facts.slice(0, 3).map(t => `<li>${esc(L(t))}</li>`).join('')}</ul>
+    <p class="tiny muted pr-src">${V('Nguồn', 'Sources')}: ${uniq.map(prSource).join(' · ') || '—'}</p>
+    <h3 class="mt-16">${V('Cách học', 'Ways to learn')}</h3>
+    ${PR_WAYS.map(way).join('')}${lesson ? '' : `<p id="pr-why" class="small muted">${V('Chưa mở', 'Not open yet')} · ${why}</p>`}
+    ${voiceGuideButton(id)}
+    <button class="btn white mt-16" data-click="openLesson" data-args="${esc(JSON.stringify([id, CL.verify.how]))}">${V('Bài học tại chỗ', 'On-the-spot lesson')}</button>
+    ${CL.verify.how === 'scan' ? `<button class="btn white mt-16" data-click="rescanFromSheet">${icon('scan')} ${V('Quét lại', 'Scan again')}</button>
+    <button class="btn white mt-16" data-click="choosePlace" data-arg="manual">${V('Không phải nơi này', 'Not this place')}</button>` : ''}`;
+}
+// The step travels in a module variable: lib/router.js passes only one hash argument.
+function openLearnStep(id, step) {
+  if (location.hash === '#learn/' + id) { closeSheet(); return llOpenStep(step); } // same hash fires no hashchange
+  llPendingStep = step; location.hash = '#learn/' + id;
 }
 function verifyTag(id) {
   const v = CL.verify?.id === id ? CL.verify : { how: 'library' };
   return v.how === 'auto' ? `<span class="tag green">${icon('check', 'sm')} ${V('GPS và ảnh cùng khớp', 'GPS and image agree')}</span>`
+    : v.how === 'scan' ? `<span class="tag amber">${V('Gợi ý từ Camera · chưa kiểm tra GPS', 'Camera suggestion · GPS not checked')}</span>`
     : v.how === 'manual' ? `<span class="tag amber">${V('Bạn tự xác nhận', 'Confirmed by you')}</span>`
     : `<span class="tag">${V('Học từ thư viện · không xác minh vị trí', 'Library study · location not checked')}</span>`;
 }

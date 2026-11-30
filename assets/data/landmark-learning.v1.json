@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 2,
+  "landmarks": [
+    {
+      "id": "marble-mountains",
+      "name": {
+        "vi": "Ngũ Hành Sơn",
+        "en": "Marble Mountains"
+      },
+      "cityId": "da-nang",
+      "lessonIds": [],
+      "pin": {
+        "lat": 16.004,
+        "lng": 108.263,
+        "sourceRef": "assets/data/locations.js (sample coordinates, unverified)",
+        "checkedOn": "2026-11-30"
+      }
+    },
+    {
+      "id": "dragon-bridge",
+      "name": {
+        "vi": "Cầu Rồng",
+        "en": "Dragon Bridge"
+      },
+      "cityId": "da-nang",
+      "lessonIds": [],
+      "pin": {
+        "lat": 16.0612,
+        "lng": 108.2272,
+        "sourceRef": "assets/data/locations.js (sample coordinates, unverified)",
+        "checkedOn": "2026-11-30"
+      }
+    },
+    {
+      "id": "han-market",
+      "name": {
+        "vi": "Chợ Hàn",
+        "en": "Han Market"
+      },
+      "cityId": "da-nang",
+      "lessonIds": [],
+      "pin": {
+        "lat": 16.0683,
+        "lng": 108.224,
+        "sourceRef": "assets/data/locations.js (sample coordinates, unverified)",
+        "checkedOn": "2026-11-30"
+      }
+    },
+    {
+      "id": "han-river-bridge",
+      "name": { "vi": "Cầu Sông Hàn", "en": "Han River Bridge" },
+      "cityId": "da-nang",
+      "lessonIds": []
+    },
+    {
+      "id": "apec-park",
+      "name": { "vi": "Công viên APEC", "en": "APEC Park" },
+      "cityId": "da-nang",
+      "lessonIds": []
+    },
+    {
+      "id": "linh-ung-lady-buddha",
+      "name": { "vi": "Tượng Quan Âm · Chùa Linh Ứng", "en": "Lady Buddha · Linh Ung Pagoda" },
+      "cityId": "da-nang",
+      "lessonIds": []
+    },
+    {
+      "id": "dragon-carp",
+      "name": { "vi": "Tượng Cá chép hóa rồng", "en": "Carp-to-Dragon Statue" },
+      "cityId": "da-nang",
+      "lessonIds": []
+    },
+    {
+      "id": "covered-bridge",
+      "name": { "vi": "Chùa Cầu", "en": "Japanese Covered Bridge" },
+      "cityId": "hoi-an",
+      "lessonIds": []
+    },
+    {
+      "id": "hoi-an-ancient-town",
+      "name": { "vi": "Phố cổ Hội An", "en": "Hoi An Ancient Town" },
+      "cityId": "hoi-an",
+      "lessonIds": []
+    }
+  ],
+  "lessons": []
+}
