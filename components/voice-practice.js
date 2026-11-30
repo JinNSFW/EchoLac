@@ -35,7 +35,7 @@ const voicePracticeCopy = {
 
 function voiceGuideButton(placeId) {
   if (!loc(placeId)) return '';
-  return `<button type="button" class="btn soft mt-16" aria-haspopup="dialog" onclick="openVoicePractice('guide','${esc(placeId)}')">${icon('mic')} ${V('Hướng dẫn viên tập sự · 30 giây', 'Trainee guide · 30 seconds')}</button>`;
+  return `<button type="button" class="btn soft mt-16" aria-haspopup="dialog" data-click="openVoicePractice" data-args="${esc(JSON.stringify(['guide', placeId]))}">${icon('mic')} ${V('Hướng dẫn viên tập sự · 30 giây', 'Trainee guide · 30 seconds')}</button>`;
 }
 
 function voicePracticeHtml(spec, place, seconds) {

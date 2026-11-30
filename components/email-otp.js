@@ -27,25 +27,25 @@ function otpBox(mode) {
 }
 
 function otpView() {
-  const msg = OTP.msg ? `<p class="small mt-8" role="${OTP.msg === 'sent' ? 'status' : 'alert'}"${OTP.msg === 'sent' ? '' : ' style="color:var(--danger)"'}>${V(...OTP_TEXT[OTP.msg])}</p>` : '';
+  const msg = OTP.msg ? `<p class="small mt-8" role="${OTP.msg === 'sent' ? 'status' : 'alert'}"${OTP.msg === 'sent' ? '' : ' data-style="color:var(--danger)"'}>${V(...OTP_TEXT[OTP.msg])}</p>` : '';
   const busy = OTP.busy ? ' disabled aria-busy="true"' : '';
-  if (OTP.step === 'closed') return `<button class="btn white sm" onclick="otpStep('email')">${icon('mail', 'sm')} ${V('Gắn email', 'Add email')}</button>
+  if (OTP.step === 'closed') return `<button class="btn white sm" data-click="otpStep" data-arg="email">${icon('mail', 'sm')} ${V('Gắn email', 'Add email')}</button>
     <p class="tiny muted mt-8">${V('Gắn email để đăng nhập trên máy khác mà vẫn giữ tiến độ.', 'Add an email to sign in on another device and keep your progress.')}</p>`;
-  if (OTP.step === 'pull') return `${msg}<button class="btn mt-16" onclick="otpFinish()"${busy}>${V('Thử lại', 'Try again')}</button>`;
-  if (OTP.step === 'email') return `<form class="field" onsubmit="event.preventDefault();otpSend()" novalidate>
+  if (OTP.step === 'pull') return `${msg}<button class="btn mt-16" data-click="otpFinish"${busy}>${V('Thử lại', 'Try again')}</button>`;
+  if (OTP.step === 'email') return `<form class="field" data-submit="otpSendForm" novalidate>
       <label for="otp-email">Email</label>
       <div class="input-wrap">${icon('mail')}<input id="otp-email" type="email" inputmode="email" autocomplete="email" maxlength="254" value="${esc(OTP.email)}" placeholder="${V('ban@vidu.com', 'you@example.com')}"></div>
       ${msg}<button class="btn mt-16"${busy}>${V('Gửi mã', 'Send code')} ${icon('right')}</button>
     </form>`;
-  return `<form class="field" onsubmit="event.preventDefault();otpVerify()" novalidate>
+  return `<form class="field" data-submit="otpVerifyForm" novalidate>
       <p class="small">${V('Nhập mã đã gửi tới', 'Enter the code sent to')} <b>${esc(OTP.email)}</b></p>
       <label for="otp-code" class="mt-8">${V('Mã xác nhận', 'Verification code')}</label>
-      <div class="input-wrap">${icon('key')}<input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" value="${esc(OTP.code)}" oninput="this.value=otpDigits(this.value)"></div>
+      <div class="input-wrap">${icon('key')}<input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" value="${esc(OTP.code)}" data-input="otpDigitsInput"></div>
       ${msg}<button class="btn mt-16"${busy}>${V('Xác nhận', 'Verify')}</button>
     </form>
     <div class="row between mt-8">
-      <button id="otp-resend" class="small" onclick="otpSend(true)"${otpLeft() || OTP.busy ? ' disabled' : ''}>${otpResendLabel()}</button>
-      <button class="small" onclick="otpStep('email')">${V('Đổi email', 'Change email')}</button>
+      <button id="otp-resend" class="small" data-click="otpSend" data-args="[true]"${otpLeft() || OTP.busy ? ' disabled' : ''}>${otpResendLabel()}</button>
+      <button class="small" data-click="otpStep" data-arg="email">${V('Đổi email', 'Change email')}</button>
     </div>`;
 }
 
@@ -113,4 +113,8 @@ async function otpSignedIn() {
   location.hash = S.user.placeId ? '#home' : '#place';
   return '';
 }
-const otpFinish = () => otpRun(otpSignedIn);
+function otpFinish() { return otpRun(otpSignedIn); }
+// data-submit / data-input handlers (CSP: no inline handlers)
+function otpSendForm() { return (otpSend(), false); }
+function otpVerifyForm() { return (otpVerify(), false); }
+function otpDigitsInput(ev, el) { el.value = otpDigits(el.value); }

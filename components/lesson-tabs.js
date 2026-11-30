@@ -24,7 +24,7 @@ function discoverHtml(l) {
     ${facts.length ? `<section class="card reveal"><h3 class="q">${V('Điều thú vị', 'Interesting facts')}</h3><ol class="facts">${facts.map(f => `<li>${bi(f)}</li>`).join('')}</ol></section>` : ''}
     ${miss.length ? `<div class="missing reveal">${icon('book')}<div><b>${V('Chưa có thông tin đã kiểm chứng', 'Not verified yet')}</b><p>${miss.join(' · ')}</p><p class="tiny mt-8">${V('EchoLạc không tự đoán thông tin lịch sử. Giáo viên sẽ bổ sung sau khi kiểm chứng.', 'EchoLạc never guesses history. A teacher adds these once they are checked.')}</p></div></div>` : ''}
     ${l.sources.length ? `<p class="sources reveal">${V('Nguồn', 'Sources')}: ${l.sources.map(s => (s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label))).join('; ')}</p>` : ''}
-    <button class="btn mt-24" onclick="markDiscover('${l.id}')">${V('Tiếp: Học tiếng Anh', 'Next: Learn English')} ${icon('right')}</button>`;
+    <button class="btn mt-24" data-click="markDiscover" data-arg="${l.id}">${V('Tiếp: Học tiếng Anh', 'Next: Learn English')} ${icon('right')}</button>`;
 }
 function markDiscover(id) { const l = loc(id); progW(id).d = 1; save(); refreshProg(l); checkComplete(l); setLearnTab('words'); }
 
@@ -35,24 +35,25 @@ function wordsHtml(l) {
     <div class="row between small reveal"><b>${V('Từ vựng tại chỗ', 'Words for this place')}</b><b id="wcount">${heard.length}/${l.vocab.length}</b></div>
     <p class="tiny muted mt-8 reveal">${V('Nghe từng từ để hoàn thành phần này. Định nghĩa và câu ví dụ do AI soạn, chờ giáo viên duyệt, không phải thông tin đã kiểm chứng.', 'Listen to each word to finish this part. Definitions and examples are AI-drafted learning content awaiting teacher review, not verified facts.')} ${V('Nút "Giọng thật" phát bản ghi Wiktionary (CC BY-SA) qua dictionaryapi.dev khi có.', '"Real voice" plays a Wiktionary recording (CC BY-SA) via dictionaryapi.dev when one exists.')}</p>
     <div class="mt-16">${l.vocab.map((v, i) => `
-      <article class="wcard reveal ${heard.includes(i) ? 'heard' : ''}" id="wc${i}" style="--d:${i * 50}ms">
-        <div class="row between" style="align-items:flex-start">
+      <article class="wcard reveal ${heard.includes(i) ? 'heard' : ''}" id="wc${i}" data-style="--d:${i * 50}ms">
+        <div class="row between" data-style="align-items:flex-start">
           <div class="grow"><div class="w">${esc(v.word)}<span class="tag green ok">${icon('check', 'sm')} ${V('Đã nghe', 'Heard')}</span></div><div class="ipa">${esc(v.ipa)}</div></div>
-          <button class="play" onclick="hearWord('${l.id}',${i})" aria-label="${V('Nghe', 'Listen to')} ${esc(v.word)}">${icon('volume')}</button>
-          <button class="btn white sm slow" onclick="hearWord('${l.id}',${i},.6)" aria-label="${V('Nghe chậm', 'Listen slowly to')} ${esc(v.word)}">${V('Chậm', 'Slow')}</button>
-          <button class="btn white sm" onclick="hearRecorded('${l.id}',${i},this)" aria-label="${V('Nghe giọng người thật đọc', 'Hear a real person say')} ${esc(v.word)}">${V('Giọng thật', 'Real voice')}</button>
+          <button class="play" data-click="hearWord" data-args="${esc(JSON.stringify([l.id, i, null]))}" aria-label="${V('Nghe', 'Listen to')} ${esc(v.word)}">${icon('volume')}</button>
+          <button class="btn white sm slow" data-click="hearWord" data-args="${esc(JSON.stringify([l.id, i, 0.6]))}" aria-label="${V('Nghe chậm', 'Listen slowly to')} ${esc(v.word)}">${V('Chậm', 'Slow')}</button>
+          <button class="btn white sm" data-click="hearRecorded" data-args="${esc(JSON.stringify([l.id, i]))}" aria-label="${V('Nghe giọng người thật đọc', 'Hear a real person say')} ${esc(v.word)}">${V('Giọng thật', 'Real voice')}</button>
         </div>
         <p class="def">${esc(v.en)}</p><p class="vi-m">${esc(v.vi)}</p>
-        <button class="ex" onclick="hearEx('${l.id}',${i})">${icon('volume', 'sm')}<span>“${esc(v.example)}”</span></button>
+        <button class="ex" data-click="hearEx" data-args="${esc(JSON.stringify([l.id, i]))}">${icon('volume', 'sm')}<span>“${esc(v.example)}”</span></button>
         ${v.tip ? `<p class="tip">${icon('bulb', 'sm')}<span>${esc(L(v.tip))}</span></p>` : ''}
       </article>`).join('')}</div>
-    <button class="btn mt-24" onclick="setLearnTab('practice')">${icon('chat')} ${V('Tiếp: Luyện nói', 'Next: Practice')}</button>`;
+    <button class="btn mt-24" data-click="setLearnTab" data-arg="practice">${icon('chat')} ${V('Tiếp: Luyện nói', 'Next: Practice')}</button>`;
 }
 function hearWord(id, i, rate) {
   speak(loc(id).vocab[i].word, rate ? { rate } : {});
   markHeard(id, i);
 }
-async function hearRecorded(id, i, btn) {
+async function hearRecorded(id, i, a, b) {
+  const btn = b || a; // (event, el) from data-click
   btn.disabled = true;
   const ok = await playRecording(loc(id).vocab[i].word);
   btn.disabled = false;
@@ -66,4 +67,4 @@ function markHeard(id, i) {
   $('#wc' + i)?.classList.add('heard'); $('#wcount').textContent = `${p.w.length}/${l.vocab.length}`;
   refreshProg(l); checkComplete(l);
 }
-const hearEx = (id, i) => speak(loc(id).vocab[i].example);
+function hearEx(id, i) { return speak(loc(id).vocab[i].example); }

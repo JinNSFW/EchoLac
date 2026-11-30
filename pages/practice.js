@@ -20,23 +20,23 @@ VIEWS.practice = {
       return `
       <div class="topbar centered reveal">
         <a class="icon-btn" href="#tutor" aria-label="${V('Quay lại', 'Back')}">${icon('left')}</a>
-        <h1 style="font-size:19px">${V('Luyện phát âm', 'Practice')}</h1>
+        <h1 data-style="font-size:19px">${V('Luyện phát âm', 'Practice')}</h1>
         <span class="pill white">${idx + 1}/${list.length}</span>
       </div>
       <section class="card word-card reveal zoom">
         <span class="tag amber">${L(ERR_CAT[e.cat])}</span>
-        ${e.wrong ? `<div class="compare bad mt-16" style="text-align:left"><small>${V('Bạn đã nói', 'You said')}</small>${esc(e.wrong)}</div>` : ''}
+        ${e.wrong ? `<div class="compare bad mt-16" data-style="text-align:left"><small>${V('Bạn đã nói', 'You said')}</small>${esc(e.wrong)}</div>` : ''}
         <div class="big ${sentence ? 'sentence' : ''}">${esc(e.word)}</div>
         ${e.ipa ? `<div class="ipa-big">${ipaHl(e)}</div>` : ''}
         ${s ? `<div class="small muted mt-8">${e.mean ? esc(e.mean) + ' · ' : ''}${V('từ', 'from')} <a href="#scenario/${s.id}">${L(s.name)}</a></div>` : ''}
-        <div class="row mt-24" style="justify-content:center;gap:10px;flex-wrap:wrap">
-          <button class="btn soft sm" onclick="practiceSample(${esc(JSON.stringify(e.word))})">${icon('volume', 'sm')} ${V('Nghe mẫu', 'Listen')}</button>
-          <button class="btn white sm" onclick="practiceSample(${esc(JSON.stringify(e.word))}, .6)">🐢 ${V('Chậm', 'Slow')}</button>
+        <div class="row mt-24" data-style="justify-content:center;gap:10px;flex-wrap:wrap">
+          <button class="btn soft sm" data-click="practiceSample" data-args="${esc(JSON.stringify([e.word]))}">${icon('volume', 'sm')} ${V('Nghe mẫu', 'Listen')}</button>
+          <button class="btn white sm" data-click="practiceSample" data-args="${esc(JSON.stringify([e.word, 0.6]))}">🐢 ${V('Chậm', 'Slow')}</button>
         </div>
         <p class="small muted mt-8" id="practice-sample-status" role="status"></p>
       </section>
       ${tutorSay(`<b>${V('Cách sửa', 'How to fix it')}</b><br>${esc(L(e.tip))}<br><span class="small muted">${V('Bạn nên nói:', 'You should say:')} “${esc(e.word)}”</span>`, 0, 'mt-24')}
-      ${aiReady() ? `<div class="center mt-8"><button class="btn soft sm" id="ai-tutor-btn" onclick="aiTutor('${e.id}')">${icon('micAi', 'sm')} ${V('Hỏi Gia sư AI', 'Ask the AI tutor')} · ${aiModeLabel(true)}</button></div>
+      ${aiReady() ? `<div class="center mt-8"><button class="btn soft sm" id="ai-tutor-btn" data-click="aiTutor" data-arg="${e.id}">${icon('micAi', 'sm')} ${V('Hỏi Gia sư AI', 'Ask the AI tutor')} · ${aiModeLabel(true)}</button></div>
       <p class="card flat mt-8" id="ai-tutor" aria-live="polite" hidden></p>` : ''}
       <section class="card reveal mt-24 center">
         <div class="score-ring" id="sr">${ringSvg(e.best, 62, 12, scoreColor(e.best), 'var(--line)')}<div class="val"><div><b id="sv">${e.best}</b><span>${V('điểm cao nhất', 'best score')}</span></div></div></div>
@@ -49,9 +49,9 @@ VIEWS.practice = {
         <div class="mastery-steps mt-8" id="ms">${masteryHtml(e)}</div>
       </section>
       <div class="dock mt-16">
-        <div class="dock-row" style="justify-content:center;gap:32px">
-          <button class="side" onclick="practiceSample(${esc(JSON.stringify(e.word))})"><span class="icon-btn">${icon('volume')}</span>${V('Nghe', 'Listen')}</button>
-          <button class="mic-btn" id="pmic" onclick="practiceRec('${e.id}')" aria-label="${V('Ghi âm', 'Record')}">${icon('mic')}</button>
+        <div class="dock-row" data-style="justify-content:center;gap:32px">
+          <button class="side" data-click="practiceSample" data-args="${esc(JSON.stringify([e.word]))}"><span class="icon-btn">${icon('volume')}</span>${V('Nghe', 'Listen')}</button>
+          <button class="mic-btn" id="pmic" data-click="practiceRec" data-arg="${e.id}" aria-label="${V('Ghi âm', 'Record')}">${icon('mic')}</button>
           <a class="side" href="#practice/${next.id}"><span class="icon-btn">${icon('right')}</span>${V('Tiếp', 'Next')}</a>
         </div>
         <div class="hint" id="pm-hint">${V('Nhấn để ghi âm', 'Tap to record')}</div>

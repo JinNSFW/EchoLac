@@ -28,8 +28,7 @@ const csp = config => [
   "default-src 'self'",
   ["script-src 'self' 'wasm-unsafe-eval'", ...CDN_SCRIPTS, ASR_LIB, config.turnstileSiteKey && TURNSTILE].filter(Boolean).join(' '),
   config.turnstileSiteKey && `frame-src ${TURNSTILE}`,
-  "script-src-attr 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "style-src 'self' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https://api.dictionaryapi.dev",
@@ -57,7 +56,7 @@ const walk = dir => fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.jo
 // Docs, tests and tooling stay private.
 function siteFiles() {
   // config.js is generated (build writes it, serve.cjs answers it), never a file in the repo tree.
-  const files = new Set(['index.html', 'styles.css', 'da-nang-question-bank.json', 'lib/asr-worker.js', 'lib/pron-worker.js', ...scripts().filter(f => f !== 'config.js')]);
+  const files = new Set(['index.html', 'styles.css', 'da-nang-question-bank.json', 'lib/asr-worker.js', ...scripts().filter(f => f !== 'config.js')]);
   for (const f of ['manifest.webmanifest', 'sw.js']) if (fs.existsSync(path.join(root, f))) files.add(f); // PWA files, when present
   for (const m of read('styles.css').matchAll(/@import url\("([^"]+)"\)/g)) files.add(m[1]);
   for (const dir of ['assets', 'model']) walk(dir).filter(f => Object.hasOwn(MIME, path.extname(f))).forEach(f => files.add(f));

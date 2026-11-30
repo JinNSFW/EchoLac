@@ -17,7 +17,7 @@
 @property --bg4 { syntax: '<color>'; inherits: true; initial-value: #F1EFEB; }
 @property --page { syntax: '<color>'; inherits: true; initial-value: #EEE9E1; }
 @property --accent { syntax: '<color>'; inherits: true; initial-value: #C98A1B; }
-/* Theme values come from THEMES in app.js (one block per place, written into <style id="themes">).
+/* Theme values come from THEMES in app.js (one block per place, installed as a constructed stylesheet by installThemes()).
    The initial-values above are the default "Nơi khác" theme, used before the script runs. */
 :root {
   transition: --navy .4s ease, --navy-2 .4s ease, --primary .4s ease, --primary-soft .4s ease, --card-blue .4s ease, --accent .4s ease,

@@ -179,9 +179,10 @@ test('bilingual practice sheets have a local timer, playback and a self-check; u
     assert.match(guide, /data-voice-send disabled/);
     assert.equal((guide.match(/data-voice-check/g) || []).length, 3);
   }
-  assert.match(app.run("voiceGuideButton('dragon-bridge')"), /openVoicePractice\('guide','dragon-bridge'\)/);
+  const guideBtn = /data-click="openVoicePractice" data-args="\[&quot;guide&quot;,&quot;dragon-bridge&quot;\]"/;
+  assert.match(app.run("voiceGuideButton('dragon-bridge')"), guideBtn);
   assert.equal(app.run("voiceGuideButton('unknown')"), '');
-  assert.match(app.run("openLesson('dragon-bridge', 'manual'); VIEWS.learn.render('dragon-bridge')"), /Confirmed by you[\s\S]*openVoicePractice\('guide','dragon-bridge'\)/);
+  assert.match(app.run("openLesson('dragon-bridge', 'manual'); VIEWS.learn.render('dragon-bridge')"), new RegExp('Confirmed by you[\\s\\S]*' + guideBtn.source));
   assert.doesNotMatch(app.run("openLesson('dragon-bridge', 'library'); VIEWS.learn.render('dragon-bridge')"), /openVoicePractice/);
   assert.equal(app.run("cloudUid = 'u1'; S.user.dob = '2012-01-01'; S.user.voiceConsentAt = '2026-11-12'; voicePracticeCloudAllowed()"), false);
 });

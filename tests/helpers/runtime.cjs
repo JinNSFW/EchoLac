@@ -39,6 +39,7 @@ function runtime(files = scripts(), seed = {}, sharedStorage) {
     },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, Image: class {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
     matchMedia: () => ({ matches: true }), addEventListener() {}, scrollTo() {}, scrollY: 0,
+    MutationObserver: class { observe() {} disconnect() {} },
   };
   sandbox.window = sandbox;
   const context = vm.createContext(sandbox);

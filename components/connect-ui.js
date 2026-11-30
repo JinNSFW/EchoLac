@@ -28,14 +28,14 @@ const reasonsHtml = reasons => `<ul class="c-why" role="alert">${(reasons?.lengt
 const actFail = r => toast(cLabel(ACT_FAIL, r?.why || 'error'));
 const notOpen = (what, why) => `<div class="card c-gate"><p><b>${what}: ${V('Chưa mở', 'Not open yet')}</b></p><p class="small muted">${why}</p></div>`;
 const connectGate = () => (S.connect.status === 'ready' ? '' : `<div class="card c-gate" role="status"><p>${cLabel(CONNECT_GATE, S.connect.status)}</p>
-  ${S.connect.status === 'idle' ? '' : `<button class="btn white sm mt-16" onclick="loadConnect(true)">${icon('refresh', 'sm')} ${V('Thử lại', 'Try again')}</button>`}</div>`);
+  ${S.connect.status === 'idle' ? '' : `<button class="btn white sm mt-16" data-click="loadConnect" data-args="[true]">${icon('refresh', 'sm')} ${V('Thử lại', 'Try again')}</button>`}</div>`);
 // policy.js reads the server profile only.
 const serverAccount = me => (me ? { id: me.id, role: me.role, ageGroup: me.age_group, verified: me.verification_status === 'verified', level: me.level } : null);
 const eligTone = s => (s === 'eligible' ? 'green' : s === 'not-eligible' ? '' : 'amber');
 const eligTag = me => { const s = accountEligibility(serverAccount(me)).status; return `<span class="tag ${eligTone(s)}">${cLabel(ELIGIBILITY_NAMES, s)}</span>`; };
 const locPhoto = id => { const l = loc(id); return l?.referenceImages?.[0]?.url
   ? `<img src="${esc(l.referenceImages[0].url)}" alt="" loading="lazy">`
-  : l ? `<span class="c-ph" style="background:linear-gradient(145deg,${esc(l.bg[0])},${esc(l.bg[1])})">${img(l.icon)}</span>` : '<span class="c-ph"></span>'; };
+  : l ? `<span class="c-ph" data-style="background:linear-gradient(145deg,${esc(l.bg[0])},${esc(l.bg[1])})">${img(l.icon)}</span>` : '<span class="c-ph"></span>'; };
 const personName = id => {
   const person = S.connect.people[id];
   return person?.role === 'tourist' ? V('Du khách', 'Guest') : esc(person?.display_name || V('Người dùng', 'User'));
@@ -73,8 +73,8 @@ async function blockConnect(id) {
 function openReport(id, requestId = '') {
   openSheet(`<h2 class="sheet-title">${V('Báo cáo người dùng', 'Report user')}</h2>
     <p class="small muted">${V('Báo cáo được gửi tới máy chủ để người kiểm duyệt xem xét.', 'Reports go to the server for a moderator to review.')}</p>
-    <div class="c-sheet-list mt-16">${REPORT_REASONS.map(([k, vi, en]) => `<button class="btn white" data-u="${esc(id)}" data-r="${esc(requestId)}" onclick="sendReport(this.dataset.u,this.dataset.r,'${k}')">${V(vi, en)}</button>`).join('')}
-    <button class="btn" data-u="${esc(id)}" onclick="blockConnect(this.dataset.u)">${icon('shield', 'sm')} ${V('Chặn người này', 'Block this person')}</button></div>`);
+    <div class="c-sheet-list mt-16">${REPORT_REASONS.map(([k, vi, en]) => `<button class="btn white" data-u="${esc(id)}" data-r="${esc(requestId)}" data-click="sendReport" data-args="${esc(JSON.stringify([id, requestId, k]))}">${V(vi, en)}</button>`).join('')}
+    <button class="btn" data-click="blockConnect" data-arg="${esc(id)}">${icon('shield', 'sm')} ${V('Chặn người này', 'Block this person')}</button></div>`);
 }
 async function sendReport(id, requestId, reason) {
   closeSheet();
@@ -92,7 +92,7 @@ function connectProfileCards() {
   <div class="section-title"><span>${V('Vai trò', 'Role')}</span></div>
   <section class="card">
     <p class="c-slogan">${CONNECT_SLOGAN}</p>
-    ${choose ? `<div class="seg mt-8" role="group" aria-label="${V('Vai trò', 'Role')}">${['student', 'tourist'].map(k => `<button class="${me.role === k ? 'on' : ''}" aria-pressed="${me.role === k}" data-k="role-${k}" onclick="pickConnectRole('${k}')">${cLabel(ROLE_NAMES, k)}</button>`).join('')}</div>
+    ${choose ? `<div class="seg mt-8" role="group" aria-label="${V('Vai trò', 'Role')}">${['student', 'tourist'].map(k => `<button class="${me.role === k ? 'on' : ''}" aria-pressed="${me.role === k}" data-k="role-${k}" data-click="pickConnectRole" data-arg="${k}">${cLabel(ROLE_NAMES, k)}</button>`).join('')}</div>
       <p class="tiny muted mt-8">${V('Chọn một lần. Sau khi được xác minh, vai trò được khoá.', 'Choose once. Once you are verified, your role is locked.')}</p>`
       : `<p class="mt-8"><b>${cLabel(ROLE_NAMES, me.role)}</b></p><p class="tiny muted">${V('Vai trò do quản trị viên và máy chủ xác nhận.', 'Your role is confirmed by an admin and the server.')}</p>`}
   </section>
@@ -100,7 +100,7 @@ function connectProfileCards() {
   <section class="card">
     <div class="set-row"><span class="grow">${V('Xác minh', 'Verification')}</span><b>${cLabel(VERIFY_NAMES, me.verification_status)}</b></div>
     <div class="set-row"><span class="grow">${V('Nhóm tuổi', 'Age group')}</span><b>${me.age_group ? cLabel(AGE_NAMES, me.age_group) : V('Quản trị viên chưa xác nhận', 'Not confirmed by an admin')}</b></div>
-    <div class="set-row" style="display:block"><span>${V('Đã chặn', 'Blocked')}</span>
+    <div class="set-row" data-style="display:block"><span>${V('Đã chặn', 'Blocked')}</span>
       <p class="small muted mt-8">${blocked.length ? blocked.map(personName).join(', ') : V('Chưa chặn ai.', 'Nobody blocked.')}</p></div>
     ${safetyNote()}
   </section>`;

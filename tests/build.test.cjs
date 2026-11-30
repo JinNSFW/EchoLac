@@ -41,7 +41,7 @@ test('CSP allows the configured cloud, without unused phase-1 hosts or eval', ()
   assert.match(script, /'wasm-unsafe-eval'.*@huggingface\/transformers@3\.7\.6\/dist\//);
   assert.doesNotMatch(script, /\*|huggingface\.co|hf\.co/);
   assert.doesNotMatch(script, /unsafe-inline/);
-  assert.match(csp, /script-src-attr 'unsafe-inline'/);
+  assert.doesNotMatch(csp, /unsafe-inline/);
   assert.match(script, /@supabase\/supabase-js@2\.119\.0\/dist\/umd\/supabase\.js/);
   assert.match(csp, /worker-src 'self' blob:/);
   assert.deepEqual(parseEnv('A=1\nexport B="x y"\n'), { A: '1', B: 'x y' });
@@ -93,4 +93,18 @@ test('build refuses project paths and nonempty external folders without modifyin
     }
     assert.equal(fs.readFileSync(sentinel, 'utf8'), 'keep');
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
+});
+
+// CSP without 'unsafe-inline' (lib/dom-actions.js): served pages and scripts carry no on*= handler or style= attribute markup.
+test('served HTML and JS have no inline handlers or style attributes; actions name declared functions', () => {
+  const { read } = require('../scripts/project.cjs');
+  const files = [...siteFiles()].filter(f => /\.(html|js)$/.test(f) && f !== 'lib/dom-actions.js');
+  const inline = /<[a-z][^>]*\s(?:on[a-z]+|style)\s*=\s*["'{$]/i, attr = /\s(?:on[a-z]+|style)=["']/;
+  const bad = files.filter(f => inline.test(read(f)) || (f.endsWith('.html') && attr.test(read(f))));
+  assert.deepEqual(bad, []);
+  const all = files.map(read).join('\n');
+  const names = new Set([...all.matchAll(/data-(?:click|input|change|submit|keydown|error|load)="([A-Za-z_$][\w$]*)"/g)].map(m => m[1]));
+  // Top-level const/let are not window properties, so the dispatcher could not find them.
+  const missing = [...names].filter(n => !new RegExp(String.raw`^\s*(?:async\s+)?function\s+${n.replace('$', '\\$')}\b`, 'm').test(all));
+  assert.deepEqual(missing, []);
 });

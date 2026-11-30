@@ -38,7 +38,7 @@ function finishOnboarding(placeId) {
   save(); location.hash = '#home';
   if (typeof syncProfileChange === 'function') syncProfileChange();
 }
-const startJourney = () => F.placeId && finishOnboarding(F.placeId);
+function startJourney() { return F.placeId && finishOnboarding(F.placeId); }
 function skipPlace() { applyTheme('other'); finishOnboarding('other'); }
 // Profile → Settings: change place later, saved at once
 function pickPlace(id, ev) {

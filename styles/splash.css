@@ -10,6 +10,15 @@
 .sp-glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(201,138,27,.15) 0, rgba(201,138,27,0) 280px); animation: sp-glow .6s var(--sp-ease) both; will-change: transform, opacity; }
 .sp-sparks { position: absolute; inset: 0; max-width: 480px; margin: 0 auto; animation: sp-fade .6s both; }
 .sp-sparks i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%; background: var(--echo-gold); box-shadow: 0 0 6px rgba(201,138,27,.5); animation: sp-drift var(--d) ease-in-out var(--dl) infinite; will-change: transform, opacity; }
+/* Positions live here, not in style attributes: the CSP has no 'unsafe-inline'. */
+.sp-sparks i:nth-child(1) { --x:14%; --y:22%; --s:4px; --d:8s; --dl:-1s; --dx:10px; }
+.sp-sparks i:nth-child(2) { --x:82%; --y:18%; --s:3px; --d:11s; --dl:-4s; --dx:-8px; }
+.sp-sparks i:nth-child(3) { --x:22%; --y:64%; --s:9px; --d:9s; --dl:-2s; --dx:6px; }
+.sp-sparks i:nth-child(4) { --x:78%; --y:60%; --s:4px; --d:12s; --dl:-6s; --dx:-10px; }
+.sp-sparks i:nth-child(5) { --x:50%; --y:11%; --s:3px; --d:7s; --dl:-3s; --dx:8px; }
+.sp-sparks i:nth-child(6) { --x:9%; --y:82%; --s:3px; --d:10s; --dl:-5s; --dx:12px; }
+.sp-sparks i:nth-child(7) { --x:86%; --y:79%; --s:10px; --d:6s; --dl:-2s; --dx:-6px; }
+.sp-sparks i:nth-child(8) { --x:62%; --y:88%; --s:3px; --d:9s; --dl:-7s; --dx:9px; }
 .sp-sparks i.st { border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .sp-center { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; margin-top: -4vh; }
 .sp-logo { position: relative; width: 120px; height: 120px; }

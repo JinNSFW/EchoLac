@@ -10,7 +10,7 @@ function openSheet(html, onClose) {
   sheetCleanup?.();
   sheetCleanup = onClose;
   const root = $('#sheet-root');
-  root.innerHTML = `<div class="scrim" onclick="closeSheet()"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${html}</div>`;
+  root.innerHTML = `<div class="scrim" data-click="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${html}</div>`;
   const sheet = root.querySelector('.sheet');
   requestAnimationFrame(() => {
     if (!sheet.isConnected || sheetCleanup !== onClose) return;
@@ -30,6 +30,6 @@ function closeSheet() {
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
-  box.innerHTML = Array.from({ length: 16 }, (_, i) => `<img src="assets/3d/${['lantern', 'sparkles', 'star'][i % 3]}.png" alt="" style="left:${Math.random() * 92}%;animation-delay:${Math.random() * 0.6}s">`).join('');
+  box.innerHTML = Array.from({ length: 16 }, (_, i) => `<img src="assets/3d/${['lantern', 'sparkles', 'star'][i % 3]}.png" alt="" data-style="left:${Math.random() * 92}%;animation-delay:${Math.random() * 0.6}s">`).join('');
   document.body.append(box); setTimeout(() => box.remove(), 2600);
 }

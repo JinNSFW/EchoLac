@@ -11,17 +11,19 @@ VIEWS.cam = {
         <div class="cam-top">
           <a class="cam-btn" href="#explore" aria-label="${V('Đóng camera', 'Close camera')}">${icon('x')}</a>
           <div class="gps-chip" role="status" data-s="${gpsTone(G.gps)}">${icon('pin', 'sm')}<span>${gpsShort(G.gps)}</span></div>
-          <button class="cam-btn" id="torch" hidden aria-pressed="false" onclick="toggleTorch(this)" aria-label="${V('Đèn flash', 'Flash')}">${icon('bolt')}</button>
+          <button class="cam-btn" id="torch" hidden aria-pressed="false" data-click="toggleTorchBtn" aria-label="${V('Đèn flash', 'Flash')}">${icon('bolt')}</button>
         </div>
         <div class="cam-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <p class="cam-hint" id="cam-hint">${V('Hướng camera vào một địa danh được hỗ trợ để bắt đầu học.', 'Point your camera at a supported landmark to start learning.')}</p>
         <div class="cam-bottom">
-          <label class="cam-side"><input type="file" accept="image/*" class="sr" onchange="usePhoto(this.files[0])"><span class="cam-btn">${icon('image')}</span>${V('Chọn ảnh', 'Photo')}</label>
-          <button class="shutter" id="shutter" onclick="shoot()" disabled aria-label="${V('Chụp ảnh', 'Take photo')}"></button>
-          <button class="cam-side" onclick="choosePlace('manual')"><span class="cam-btn">${icon('pin')}</span>${V('Chọn nơi', 'Choose')}</button>
+          <label class="cam-side"><input type="file" accept="image/*" class="sr" data-change="usePhotoInput"><span class="cam-btn">${icon('image')}</span>${V('Chọn ảnh', 'Photo')}</label>
+          <button class="shutter" id="shutter" data-click="shoot" disabled aria-label="${V('Chụp ảnh', 'Take photo')}"></button>
+          <button class="cam-side" data-click="choosePlace" data-arg="manual"><span class="cam-btn">${icon('pin')}</span>${V('Chọn nơi', 'Choose')}</button>
         </div>
         <section class="rec" id="rec" hidden aria-live="polite"></section>
       </div>`;
     },
     mount: () => G.gps && startCam(),
   };
+function toggleTorchBtn(ev, el) { return toggleTorch(el); }
+function usePhotoInput(ev, el) { return usePhoto(el.files[0]); }

@@ -84,3 +84,23 @@ test('reviews are account-scoped and clearing learning progress removes the sche
   assert.equal(await app.run("savePronReview(oldSession, 'word:cat', 5)"), 'stale');
   assert.match(app.run('pronReviewHomeHtml()'), /Mở Gia sư/);
 });
+
+test('srs_cards merge: latest review wins, bad remote rows are rejected', () => {
+  const app = runtime();
+  const out = JSON.parse(app.run(`JSON.stringify((() => {
+    const card = (at, day = '2026-01-01') => ({ repetitions: 1, ease: 2.5, interval: 1, lastDay: day, dueDay: '2026-01-02', reviewedAt: at });
+    const row = (key, at, over = {}) => ({ item_id: key, fsrs_state: { ...card(at), ...over } });
+    const t1 = '2026-01-01T01:00:00.000Z', t2 = '2026-01-01T02:00:00.000Z';
+    const local = { 'word:tie': card(t1), 'word:old': card(t2), 'word:new': card(t1), 'word:only': card(t1) };
+    const m = mergePronReviewCards(local, [row('word:tie', t1), row('word:old', t1), row('word:new', t2),
+      row('word:remote', t1), row('word:bad', t1, { ease: 99 }), row('word:bad2', t1, { dueDay: 'x' }),
+      row('word:future', '2999-01-01T00:00:00Z'), { item_id: 'x', fsrs_state: null }, null]);
+    return { keys: Object.keys(m.cards).sort(), newAt: m.cards['word:new'].reviewedAt, oldAt: m.cards['word:old'].reviewedAt,
+      push: m.push.sort(), changed: m.changed };
+  })())`));
+  assert.deepEqual(out.keys, ['word:new', 'word:old', 'word:only', 'word:remote', 'word:tie']);
+  assert.equal(out.newAt, '2026-01-01T02:00:00.000Z');
+  assert.equal(out.oldAt, '2026-01-01T02:00:00.000Z');
+  assert.deepEqual(out.push, ['word:old', 'word:only']);
+  assert.equal(out.changed, true);
+});

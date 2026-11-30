@@ -188,7 +188,6 @@ Bộ chấm wav2vec2 trên máy (~318 MB) không còn nằm trên đường mặ
 - **Đồng ý:** lần đầu hỏi "Gửi bản ghi tới Groq để nhận dạng, không lưu lại"; lưu vào `S.user.voiceConsentAt` qua `setVoiceConsent`, tắt được trong Hồ sơ. Bản ghi không bị lưu, không ghi log (cả âm thanh, câu mẫu, bản chép lẫn khoá).
 - **Mã lỗi:** `auth` 401, `privacy` 403, `request`/`audio` 400, `quota` 429, `empty` 422 (không nghe tiếng), `audio` 422 (Groq từ chối file), `unavailable` 503 (thiếu hoặc sai khoá), `busy` 502/503 (gồm 429 của Groq), `timeout` 504 (Groq quá 10 s).
 - **Hạn mức Groq** (trang rate-limits, ghi là mức cơ bản; xem Settings → Limits của tài khoản): Whisper 20 yêu cầu/phút, 2.000/ngày, 7.200 giây âm thanh/giờ, 28.800 giây/ngày; mỗi yêu cầu tính tối thiểu 10 s. 150 lượt/ngày ≤ 2.250 s, dưới các mức này. Quá 20 yêu cầu/phút → "bận".
-- **Mã cũ:** `lib/pron/engine.js`, `lib/pron-worker.js` vẫn còn nhưng giao diện không gọi nữa.
 - **Test:** `tests/pronounce.test.cjs` (fetch giả, không gọi Groq). **Chưa kiểm chứng:** chưa gọi Groq thật từ function; độ chính xác chưa đối chiếu với điểm giáo viên (PRD §7.4).
 
 Việc của chủ dự án (không ghi giá trị khoá vào repo, chat hay log):
@@ -254,8 +253,11 @@ hoặc kiểm tra quyền camera trên thiết bị thật.
 | `scripts/`, `tests/` | Máy chủ phát triển và các bước kiểm tra |
 | `admin/` | Trang quản trị cục bộ (đăng nhập, MFA, xác minh học viên, buổi nhóm, báo cáo, nhật ký); chạy bằng `npm run admin`, không bao giờ build hay deploy |
 
-Các script dùng chung phạm vi toàn cục để giữ tương thích với sự kiện inline của
-prototype và cách triển khai tĩnh hiện tại. Khi thêm tệp, khai báo nó trong
+Các script dùng chung phạm vi toàn cục. CSP không có `'unsafe-inline'`: markup không dùng
+`onclick=`/`style=`, mà dùng `data-click="tênHàm"` (`data-input`, `data-change`, `data-submit`,
+`data-keydown`, `data-error`), tham số `data-arg`/`data-args` (JSON) và `data-style`; xem
+`lib/dom-actions.js`. Hàm được gọi phải khai báo bằng `function` ở cấp cao nhất (test trong
+`tests/build.test.cjs`); CSS sinh ra dùng `domSheet()`. Khi thêm tệp, khai báo nó trong
 `index.html` trước `app.js`; tái sử dụng helper có sẵn trước khi tạo helper mới.
 Giữ thứ tự import CSS để tránh thay đổi cascade. Mỗi tệp ứng dụng tối đa 300 dòng.
 

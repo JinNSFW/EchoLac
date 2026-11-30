@@ -84,6 +84,7 @@ test('pull: newer remote wins, older remote keeps local, unknown remote is added
   assert.deepEqual(J(a, 'window.__queries'), [
     ['profiles', '*', 'id', 'u1'],
     ['error_items', '*', 'user_id', 'u1'],
+    ['srs_cards', '*', 'user_id', 'u1'],
   ]);
 });
 

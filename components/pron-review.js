@@ -12,9 +12,9 @@ function pronReviewStatus({ dueCount, completed, savedCount }) {
 
 function pronReviewHomeContent(state) {
   const label = V('Bắt đầu ôn', 'Start review');
-  return `<h2 style="font-size:17px;font-weight:600">${pronReviewTitle()}</h2>
+  return `<h2 data-style="font-size:17px;font-weight:600">${pronReviewTitle()}</h2>
     <p class="small muted mt-8">${pronReviewStatus(state)}</p>
-    ${state.dueCount ? `<button type="button" class="btn sm mt-16" aria-haspopup="dialog" onclick="openPronReview()">${label}</button>`
+    ${state.dueCount ? `<button type="button" class="btn sm mt-16" aria-haspopup="dialog" data-click="openPronReview">${label}</button>`
       : state.savedCount ? '' : `<a class="btn soft sm mt-16" href="#tutor">${V('Mở Gia sư', 'Open Tutor')}</a>`}`;
 }
 
@@ -22,8 +22,8 @@ const pronReviewHomeHtml = () => `<section class="card reveal mt-24" id="pron-re
 
 function pronReviewNoticeHtml() {
   const state = pronReviewSummary();
-  return state.dueCount ? `<button type="button" class="notice mt-8" style="width:100%;text-align:left"
-      aria-haspopup="dialog" onclick="openPronReview()"><span class="lbl">${pronReviewTitle()}</span>
+  return state.dueCount ? `<button type="button" class="notice mt-8" data-style="width:100%;text-align:left"
+      aria-haspopup="dialog" data-click="openPronReview"><span class="lbl">${pronReviewTitle()}</span>
       <b>${pronReviewStatus(state)}</b></button>` : '';
 }
 
@@ -58,7 +58,7 @@ function renderPronReview(session) {
   const state = pronReviewSummary(session.day), word = state.due[0];
   session.word = word;
   const heading = `<div class="row between"><h2 id="pron-review-title" tabindex="-1">${pronReviewTitle()}</h2>
-    <button class="icon-btn" type="button" onclick="closePronReview()" aria-label="${V('Đóng', 'Close')}">${icon('x', 'sm')}</button></div>`;
+    <button class="icon-btn" type="button" data-click="closePronReview" aria-label="${V('Đóng', 'Close')}">${icon('x', 'sm')}</button></div>`;
   if (!word) {
     panel.innerHTML = heading + `<p class="mt-16" role="status">${pronReviewStatus(state)}</p>`;
   } else {
@@ -71,10 +71,10 @@ function renderPronReview(session) {
       <p class="big mt-16" lang="en">${esc(word.word)}</p>
       <p class="small mt-8">${V('Đọc thành tiếng, nghe mẫu rồi tự đánh giá.', 'Say the word aloud, listen, then rate yourself.')}</p>
       ${word.tip ? `<p class="small muted mt-8">${esc(L(word.tip) || '')}</p>` : ''}
-      <button type="button" class="btn soft sm mt-16" onclick="listenPronReview()">${icon('volume', 'sm')} ${V('Nghe mẫu', 'Listen')}</button>
+      <button type="button" class="btn soft sm mt-16" data-click="listenPronReview">${icon('volume', 'sm')} ${V('Nghe mẫu', 'Listen')}</button>
       <p class="small muted mt-8" id="pron-review-sample" role="status"></p>
-      <div class="row mt-16" style="gap:8px;flex-wrap:wrap">${PRON_REVIEW_GRADES.map((grade, i) =>
-        `<button type="button" class="btn ${grade === 5 ? '' : 'soft'} sm" data-review-grade="${grade}" onclick="ratePronReview(${grade})">${labels[i]}</button>`).join('')}
+      <div class="row mt-16" data-style="gap:8px;flex-wrap:wrap">${PRON_REVIEW_GRADES.map((grade, i) =>
+        `<button type="button" class="btn ${grade === 5 ? '' : 'soft'} sm" data-review-grade="${grade}" data-click="ratePronReview" data-args="[${grade}]">${labels[i]}</button>`).join('')}
       </div>
       <p class="small mt-8" id="pron-review-save" role="status"></p>`;
   }

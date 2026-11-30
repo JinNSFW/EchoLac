@@ -1,0 +1,2 @@
+# Generated pronunciation content is compared byte-for-byte with the generator output (LF).
+content/pronunciation/** text eol=lf

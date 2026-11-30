@@ -46,6 +46,7 @@ Ghi **số mục**, mô tả ngắn, kèm ảnh chụp màn hình. Ghi thêm lo�
 | 25 | Nút "Cài ứng dụng" (Android/Chrome); iPhone hiện hướng dẫn Chia sẻ → Thêm vào MH chính; đã cài thì "Đã cài"; mở khi mất mạng | Hồ sơ → Cài đặt | Chạy | [ ] | |
 | 26 | Trang admin (chỉ trên máy chủ dự án) | `npm.cmd run admin` → http://127.0.0.1:4174 | Chạy sau khi tạo tài khoản admin | [ ] | |
 | 27 | Kể chuyện quê hương 1 phút: tối đa 60 giây, nghe lại; gửi (đồng ý từng lần) → 1 gợi ý chính + tối đa 2 câu sửa trích đúng lời bạn. Chưa ước lượng CEFR (chưa có rubric kiểm định) | Menu Nhập vai → Kể chuyện; hoặc thẻ quê hương ở Trang chủ | Chạy (cần micro) | [ ] | |
-| 28 | Ôn tập 5 phút: tối đa 5 từ lỗi đến hạn, nghe mẫu, tự đánh giá, lịch ôn lưu trên máy theo tài khoản | Trang chủ cạnh lịch học; chuông khi có từ đến hạn | Chạy (chưa đồng bộ `srs_cards`) | [ ] | |
+| 28 | Ôn tập 5 phút: tối đa 5 từ lỗi đến hạn, nghe mẫu, tự đánh giá, lịch ôn lưu trên máy theo tài khoản | Trang chủ cạnh lịch học; chuông khi có từ đến hạn | Chạy; khi có tài khoản cloud, lịch ôn đồng bộ `srs_cards` (ôn ở máy A, đăng nhập máy B thấy cùng lịch; lần ôn mới hơn thắng) | [ ] | v21 |
+| 31 | Toàn app sau khi CSP bỏ `'unsafe-inline'` | Mọi màn hình | Nút, form, ô nhập, màu theme và icon hoạt động như trước; Console không có lỗi Content Security Policy | [ ] | v21 |
 | 29 | Hướng dẫn viên tập sự 30 giây: bài mẫu từ thông tin của chính địa danh, nghe bằng giọng máy, đọc lại và nhận độ khớp từ | Camera → kết quả / chọn địa điểm thủ công → nút Hướng dẫn viên tập sự | Chạy (cần micro) | [ ] | |
 | 30 | Nhắc học (Web Push): bật/tắt, chọn giờ | Hồ sơ → Cài đặt | "Chưa mở" tới khi chủ dự án đặt VAPID + Cron | [ ] | |

@@ -3,9 +3,9 @@
 
 const dictCardHtml = () => `
   <section class="card reveal mt-24" aria-labelledby="dict-h">
-    <h2 id="dict-h" style="font-size:17px;font-weight:600">${V('Tra từ điển', 'Dictionary')}</h2>
-    <form class="row mt-8" style="gap:8px" onsubmit="dictSearch(event)">
-      <span class="input-wrap grow" style="height:48px"><input id="dict-q" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${V('Nhập một từ tiếng Anh', 'Type an English word')}" aria-label="${V('Từ cần tra', 'Word to look up')}"></span>
+    <h2 id="dict-h" data-style="font-size:17px;font-weight:600">${V('Tra từ điển', 'Dictionary')}</h2>
+    <form class="row mt-8" data-style="gap:8px" data-submit="dictSearch">
+      <span class="input-wrap grow" data-style="height:48px"><input id="dict-q" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${V('Nhập một từ tiếng Anh', 'Type an English word')}" aria-label="${V('Từ cần tra', 'Word to look up')}"></span>
       <button class="btn sm" id="dict-go" type="submit">${V('Tra', 'Look up')}</button>
     </form>
     <div id="dict-out" class="mt-8" aria-live="polite"></div>
@@ -24,7 +24,7 @@ function dictResultHtml(res) {
     return `<p class="small"><b>${esc(m.partOfSpeech || '')}</b> ${esc(d.definition || '')}${d.example ? `<br><i class="muted">“${esc(d.example)}”</i>` : ''}</p>`;
   }).join('');
   return `<div class="w">${esc(e.word || '')}</div>${ph ? `<div class="ipa">${esc(ph)}</div>` : ''}${meanings}
-    <button class="btn white sm" onclick="dictSpeak(this.dataset.w)" data-w="${esc(e.word || '')}">${icon('volume', 'sm')} ${V('Nghe', 'Listen')}</button>`;
+    <button class="btn white sm" data-click="dictSpeak" data-arg="${esc(e.word || '')}">${icon('volume', 'sm')} ${V('Nghe', 'Listen')}</button>`;
 }
 
 async function dictSearch(ev) {
@@ -34,4 +34,4 @@ async function dictSearch(ev) {
   const res = await lookupWord($('#dict-q').value);
   out.innerHTML = dictResultHtml(res); go.disabled = false;
 }
-const dictSpeak = w => { speak(w); };
+function dictSpeak(w) { speak(w); }

@@ -90,7 +90,7 @@ test('student actions call the server', async () => {
   assert.match(a.run("cLabel(REASON_TEXT, 'not-pending')"), /no longer open/);
   a.run("window.__db.connection_requests[0].status = 'accepted'");
   await a.run('loadConnect(true)');
-  assert.match(a.run('VIEWS.connect.render()'), /answerConnect\(this,'cancelled'\)">Cancel connection/);
+  assert.match(a.run('VIEWS.connect.render()'), /data-click="answerConnectBtn" data-arg="cancelled">Cancel connection/);
   assert.equal((await a.run("chooseRole('tourist')")).ok, true);
   assert.deepEqual(calls(a, 'update'), [['update', 'profiles', { role: 'tourist' }]]);
 });

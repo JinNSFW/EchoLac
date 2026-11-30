@@ -4,7 +4,7 @@
 // Writes one :root[data-theme] block per entry of THEMES, so colours have a single source
 function installThemes() {
   const css = Object.entries(THEMES).map(([id, t]) => `:root[data-theme="${id}"]{${Object.entries(t.c).map(([k, v]) => `--${k}:${v}`).join(';')}}`).join('\n');
-  document.head.insertAdjacentHTML('beforeend', `<style id="themes">${css}</style>`);
+  domSheet(css);
   installIconArt();
 }
 // Crossfade: the new layer fades in on top while the old one fades out, then is removed

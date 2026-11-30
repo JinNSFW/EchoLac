@@ -11,7 +11,7 @@ const json = (status, body) => new Response(JSON.stringify(body), { status, head
 function client(extra = {}) {
   const ctx = vm.createContext({ Float32Array, Uint8Array, DataView, ArrayBuffer, Set, Math, Number, String, Array, JSON, btoa, ...extra });
   ctx.asrFail = reason => Object.assign(new Error(reason), { reason });
-  vm.runInContext(['constants', 'score', 'engine', 'cloud'].map(f => read(`lib/pron/${f}.js`)).join('\n')
+  vm.runInContext(['constants', 'align', 'classify', 'score', 'cloud'].map(f => read(`lib/pron/${f}.js`)).join('\n')
     + '\nthis.api = { pronWav, pronBase64, pronRefText, pronCloudRun, pronCloudScore };', ctx);
   return ctx.api;
 }

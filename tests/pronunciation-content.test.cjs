@@ -6,7 +6,7 @@ const { runtime } = require('./helpers/runtime.cjs');
 
 const root = path.join(__dirname, '..');
 const dir = path.join(root, 'content', 'pronunciation');
-const readText = f => fs.readFileSync(f, 'utf8');
+const readText = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); // checkouts with core.autocrlf may add CR
 const json = f => JSON.parse(readText(path.join(dir, f)));
 const index = json('index.json');
 const categories = json('categories.json');

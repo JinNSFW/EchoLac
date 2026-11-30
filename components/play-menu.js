@@ -11,11 +11,11 @@ const PLAY_MODES = [
 function openPlayMenu() {
   if (document.body.classList.contains('play-open')) { closePlayMenu(); return false; } // second tap closes
   const root = $('#sheet-root');
-  root.innerHTML = `<div class="scrim" onclick="closePlayMenu()"></div>
+  root.innerHTML = `<div class="scrim" data-click="closePlayMenu"></div>
     <div class="play-menu" role="dialog" aria-modal="true" aria-label="${V('Chọn cách luyện', 'Choose a practice mode')}">
-      <button class="play-menu-x" onclick="closePlayMenu()" aria-label="${V('Đóng', 'Close')}">${icon('x')}</button>
-      ${PLAY_MODES.map(([href, ic, tone, vi, en]) => `<a class="play-opt" href="${href}" onclick="closePlayMenu()"><span class="play-ic ${tone}">${icon(ic)}</span>${V(vi, en)}</a>`).join('')}
-      <button class="play-opt" type="button" onclick="closePlayMenu();openVoicePractice('story')"><span class="play-ic violet">${icon('mic')}</span>${V('Kể chuyện quê hương 1 phút', 'Tell a one-minute hometown story')}</button>
+      <button class="play-menu-x" data-click="closePlayMenu" aria-label="${V('Đóng', 'Close')}">${icon('x')}</button>
+      ${PLAY_MODES.map(([href, ic, tone, vi, en]) => `<a class="play-opt" href="${href}" data-click="closePlayMenu"><span class="play-ic ${tone}">${icon(ic)}</span>${V(vi, en)}</a>`).join('')}
+      <button class="play-opt" type="button" data-click="playStory"><span class="play-ic violet">${icon('mic')}</span>${V('Kể chuyện quê hương 1 phút', 'Tell a one-minute hometown story')}</button>
     </div>`;
   document.body.classList.add('play-open');
   requestAnimationFrame(() => root.querySelectorAll('.scrim,.play-menu').forEach(e => e.classList.add('on')));
@@ -42,6 +42,7 @@ function todayMission() {
 function openNotices() {
   const m = todayMission();
   openSheet(`<h2 class="sheet-title">${V('Thông báo', 'Notifications')}</h2>
-    <a class="notice" href="${m.href}" onclick="closeSheet()"><span class="lbl">${V('Nhiệm vụ hôm nay', 'Today’s mission')}</span><b>${m.text}</b></a>
+    <a class="notice" href="${m.href}" data-click="closeSheet"><span class="lbl">${V('Nhiệm vụ hôm nay', 'Today’s mission')}</span><b>${m.text}</b></a>
     ${pronReviewNoticeHtml()}`);
 }
+function playStory() { closePlayMenu(); openVoicePractice('story'); }

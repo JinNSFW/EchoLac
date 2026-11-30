@@ -11,11 +11,12 @@ VIEWS.signin = {
       <div class="switch-auth reveal">${V('Chưa có tài khoản?', 'New here?')} <a href="#signup">${V('Tạo tài khoản', 'Create account')}</a></div>` : `
       ${authHead(V('Tiếp tục trên máy này', 'Continue on this device'), V('Chào mừng trở lại! Tiếp tục luyện nói nhé', 'Welcome back! Keep practising'))}
       <section class="card mt-32 reveal">
-        <div class="row"><span class="ic">${icon('user')}</span><b id="acct-name" class="grow" style="font-size:18px">${esc(S.user.name)}</b></div>
+        <div class="row"><span class="ic">${icon('user')}</span><b id="acct-name" class="grow" data-style="font-size:18px">${esc(S.user.name)}</b></div>
         <div id="acct-status" class="mt-16" role="status">${acctStatus()}</div>
         ${deviceNote()}
       </section>
       <a id="acct-next" class="btn mt-24 reveal" href="${S.user.placeId ? '#home' : '#place'}">${V('Tiếp tục', 'Continue')} ${icon('right')}</a>
-      <div class="switch-auth reveal">${V('Không phải bạn?', 'Not you?')} <a href="#signup" role="button" onclick="event.preventDefault();signOut()">${V('Đăng xuất', 'Sign out')}</a></div>`),
+      <div class="switch-auth reveal">${V('Không phải bạn?', 'Not you?')} <a href="#signup" role="button" data-click="signOutLink">${V('Đăng xuất', 'Sign out')}</a></div>`),
     mount: () => refreshAccount(),
   };
+function signOutLink(ev) { ev.preventDefault(); signOut(); }

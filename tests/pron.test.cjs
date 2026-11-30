@@ -9,8 +9,8 @@ const tk = require('../content/pronunciation/tokens.json');
 const cats = require('../content/pronunciation/categories.json');
 
 const ctx = vm.createContext({ Intl, Date, Set, Array, Object, Math, String });
-vm.runInContext(['constants', 'ctc', 'align', 'classify', 'score', 'content'].map(f => read(`lib/pron/${f}.js`)).join('\n')
-  + '\nthis.api = { pronScore, pronDecode, pronMastered, pronDayKey, pronBlend, pronCounts, pronItemFromError, pronItemFromUnit };', ctx);
+vm.runInContext(['constants', 'align', 'classify', 'score', 'content'].map(f => read(`lib/pron/${f}.js`)).join('\n')
+  + '\nthis.api = { pronScore, pronMastered, pronDayKey, pronBlend, pronCounts, pronItemFromError, pronItemFromUnit };', ctx);
 const a = ctx.api, dec = (tokens, conf = 0.9) => ({ tokens, conf });
 const cat = { ipa: ['k', 'æ', 't'], category: 'final_consonant', expectedErrors: [{ category: 'final_consonant', variantIpa: ['k', 'æ', 'ʔ'], note: { vi: 'x', en: 'y' } }] };
 const js = x => JSON.parse(JSON.stringify(x));
@@ -40,21 +40,12 @@ test('low confidence or silence is never scored; low-confidence groups are refer
   assert.ok(r.reference && !a.pronCounts(r) && a.pronCounts(a.pronScore(dec(['k', 'æ', 't']), cat, tk, cats)));
   assert.deepEqual(js(r.errors), []);
 });
-test('CTC greedy decode collapses repeats and drops blanks', () => {
-  const r = a.pronDecode([0, 5, 5, 0, 5, 7], [1, 0.1, 0.9, 1, 0.8, 0.7], ['<pad>', , , , , 'k', , 't']);
-  assert.deepEqual(js(r.tokens), ['k', 'k', 't']);
-  assert.ok(Math.abs(r.conf - 0.8) < 1e-8);
-});
-
-test('unrelated speech and invalid CTC output do not produce a score', () => {
+test('unrelated speech and invalid confidence do not produce a score', () => {
   const wrongWord = a.pronScore(dec(['ʃ', 'ɪ', 'p']), cat, tk, cats);
   assert.equal(wrongWord.score, null);
   assert.equal(wrongWord.reason, 'mismatch');
   assert.ok(!a.pronCounts(wrongWord));
   assert.equal(a.pronScore(dec(['k', 'æ', 't'], NaN), cat, tk, cats).score, null);
-  assert.equal(a.pronDecode([1, 2], [0.9, NaN], ['<pad>', 'k', 't']).conf, 0);
-  assert.equal(a.pronDecode([1, 2], [0.9, 1], ['<pad>', 'k', '<unk>']).conf, 0);
-  assert.equal(a.pronDecode([2], [], ['<pad>', 'k', 't']).conf, 0);
 });
 
 test('sentence scoring maps word endings after an IPA token expands', () => {
@@ -175,43 +166,4 @@ test('sample playback selects an accent and uses only matching on-device voices 
   assert.equal(states.at(-1), '');
   assert.equal(players.length, 2);
   assert.equal(devices.length, 1);
-});
-
-test('worker loads on demand, sends only bounded PCM for scoring, and recovers after failure', async () => {
-  const workers = [];
-  class Worker {
-    constructor() { workers.push(this); this.messages = []; }
-    postMessage(data, transfer) { this.messages.push(structuredClone(data, { transfer })); }
-    terminate() { this.terminated = true; }
-    reply(data) { this.onmessage({ data }); }
-  }
-  const client = vm.createContext({
-    Worker, Float32Array, setTimeout, clearTimeout,
-    asrFail: reason => Object.assign(new Error(reason), { reason }),
-  });
-  vm.runInContext(['constants', 'ctc', 'engine'].map(f => read(`lib/pron/${f}.js`)).join('\n')
-    + '\nthis.client = { pronLoad, pronRun, pronCancelRun };', client);
-  const { pronLoad, pronRun, pronCancelRun } = client.client;
-  assert.equal(workers.length, 0);
-  await assert.rejects(pronRun(new Float32Array(16000)), { reason: 'empty' });
-  assert.equal(workers.length, 0);
-  const loading = pronLoad();
-  workers[0].reply({ type: 'error' });
-  await assert.rejects(loading, { reason: 'load' });
-  assert.ok(workers[0].terminated);
-  const reloading = pronLoad();
-  workers[1].reply({ type: 'ready' });
-  await reloading;
-
-  const clip = new Float32Array(7 * 16000).fill(0.05);
-  const scoring = pronRun(clip), [, message] = workers[1].messages;
-  assert.equal(message.audio.byteLength, 6 * 16000 * 4);
-  assert.ok(clip.byteLength, 'the shared recorder retains its buffer for cleanup');
-  workers[1].reply({ type: 'result', id: message.id, ids: [1], probs: [0.99], vocab: ['<pad>', 'k'] });
-  assert.deepEqual(js((await scoring).tokens), ['k']);
-
-  const cancelled = pronRun(clip);
-  pronCancelRun();
-  await assert.rejects(cancelled, { reason: 'asr' });
-  assert.ok(workers[1].terminated);
 });

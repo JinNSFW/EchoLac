@@ -100,7 +100,7 @@ Ma trận chọn nhanh:
 - Màn hình ở `pages/`; thành phần dùng chung ở `components/`; lưu/đọc dữ liệu ở `data/`; nội dung ở `content/`; xử lý dùng chung ở `lib/`; CSS theo nhóm ở `styles/`.
 - Mỗi tệp mã một trách nhiệm và không quá **300 dòng**; tách trước khi vượt giới hạn. PRD và tài liệu dài không chịu giới hạn số dòng của mã nguồn.
 - Cách chạy và cấu trúc đang triển khai xem `README.md`. Công nghệ đích xem [PRD §8](EchoLac_PRD.md#technology). Không coi kiến trúc đích là mô tả dịch vụ đã kết nối.
-- Với prototype tĩnh, giữ thứ tự script `defer` trong `index.html`, phạm vi dùng chung cho sự kiện inline và thứ tự import trong `styles.css`.
+- Với prototype tĩnh, giữ thứ tự script `defer` trong `index.html` và thứ tự import trong `styles.css`. Không viết `on*=` hay `style=` trong markup (CSP không có `'unsafe-inline'`); dùng `data-click`/`data-style` theo `lib/dom-actions.js`.
 - Không tự sửa thư mục sandbox bị Git bỏ qua hoặc chuyển sang Next.js chỉ để đạt hình thức cấu trúc. Khi được giao chuyển stack, dùng App Router theo PRD và tách trách nhiệm tương đương.
 
 ## 6. Quy tắc triển khai kỹ thuật

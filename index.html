@@ -21,14 +21,14 @@
   <div id="splash" class="splash" role="status" aria-label="Đang tải EchoLạc">
     <div class="sp-glow" aria-hidden="true"></div>
     <div class="sp-sparks" aria-hidden="true">
-      <i style="--x:14%;--y:22%;--s:4px;--d:8s;--dl:-1s;--dx:10px"></i>
-      <i style="--x:82%;--y:18%;--s:3px;--d:11s;--dl:-4s;--dx:-8px"></i>
-      <i class="st" style="--x:22%;--y:64%;--s:9px;--d:9s;--dl:-2s;--dx:6px"></i>
-      <i style="--x:78%;--y:60%;--s:4px;--d:12s;--dl:-6s;--dx:-10px"></i>
-      <i style="--x:50%;--y:11%;--s:3px;--d:7s;--dl:-3s;--dx:8px"></i>
-      <i style="--x:9%;--y:82%;--s:3px;--d:10s;--dl:-5s;--dx:12px"></i>
-      <i class="st" style="--x:86%;--y:79%;--s:10px;--d:6s;--dl:-2s;--dx:-6px"></i>
-      <i style="--x:62%;--y:88%;--s:3px;--d:9s;--dl:-7s;--dx:9px"></i>
+      <i></i>
+      <i></i>
+      <i class="st"></i>
+      <i></i>
+      <i></i>
+      <i></i>
+      <i class="st"></i>
+      <i></i>
     </div>
     <div class="sp-center">
       <div class="sp-logo">
@@ -39,7 +39,7 @@
           <circle r="84" stroke-width="1.5"/>
         </svg>
         <div class="sp-tile"><div class="sp-face">
-          <img src="assets/logo.svg" alt="" width="92" height="92" onerror="this.onerror=null;this.src='assets/logo-192.png'">
+          <img src="assets/logo.svg" alt="" width="92" height="92" data-error="splashLogoFallback">
           <span class="sp-sheen" aria-hidden="true"></span>
         </div></div>
       </div>
@@ -55,6 +55,7 @@
   <div id="sheet-root"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <!-- Ordered classic scripts preserve inline event handlers and static hosting. -->
+  <script defer src="lib/dom-actions.js"></script>
   <script defer src="assets/data/locations.js"></script>
   <script defer src="assets/data/locations-danang.js"></script>
   <script defer src="lib/camera/config.js"></script>
@@ -131,13 +132,11 @@
   <script defer src="lib/ai-speech.js"></script>
   <script defer src="lib/ai-talk.js"></script>
   <script defer src="lib/pron/constants.js"></script>
-  <script defer src="lib/pron/ctc.js"></script>
   <script defer src="lib/pron/align.js"></script>
   <script defer src="lib/pron/classify.js"></script>
   <script defer src="lib/pron/score.js"></script>
   <script defer src="lib/pron/content.js"></script>
   <script defer src="lib/pron/samples.js"></script>
-  <script defer src="lib/pron/engine.js"></script>
   <script defer src="lib/pron/cloud.js"></script>
   <script defer src="lib/pron/ui.js"></script>
   <script defer src="lib/pron/tutor-card.js"></script>

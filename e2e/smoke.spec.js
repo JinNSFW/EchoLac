@@ -9,6 +9,8 @@ async function open(page, seed = {}) {
   await page.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem('lt:' + k, JSON.stringify(v)); }, seed);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  // The CSP has no 'unsafe-inline': a blocked handler/style or an unresolved data-click name fails the test.
+  page.on('console', m => /Content Security Policy|unknown action/.test(m.text()) && errors.push(m.text()));
   return errors;
 }
 const noSideScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -40,6 +42,9 @@ test('learner: three study tabs, roleplay menu slides up, no sideways scroll at 
   await page.evaluate(() => { location.hash = '#profile'; });
   await expect(page.locator('#settings')).toBeVisible();
   await expect(page.locator('#app a[href="#connect"]')).toBeVisible();
+  // Without 'unsafe-inline': theme tokens come from a constructed sheet and data-style is applied, then removed.
+  expect(await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--navy').trim() !== '',
+    document.querySelectorAll('[data-style]').length, !!document.querySelector('#app [style]')])).toEqual([true, 0, true]);
   expect(await noSideScroll(page)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -63,7 +68,7 @@ test('directions grammar goes from Roleplay to Tutor, Radar and a corrected retr
   await page.getByRole('link', { name: 'Mở Bản đồ lỗi' }).click();
   await expect(page.locator('#app')).toContainText('Có 1 câu cần luyện theo quy tắc.');
   await expect(page.locator('#app')).not.toContainText('ước tính');
-  await page.locator('button[onclick="practiseThis(\'grammar\')"]').click();
+  await page.locator('[data-click="practiseThis"][data-arg="grammar"]').click();
   await page.locator('a[href="#practice/grammar-directions-has"]').click();
   await page.getByRole('link', { name: 'Luyện lại trong Nhập vai' }).click();
   await input.fill('It has two lanes.');
@@ -114,7 +119,7 @@ test('manual camera choice opens trainee guide with the landmark script', async 
   await page.getByRole('button', { name: 'Chọn địa điểm thủ công' }).click();
   await page.locator('#sheet-root').getByRole('button', { name: /Dragon Bridge/ }).click();
   await expect(page).toHaveURL(/#learn\/dragon-bridge$/);
-  await page.locator('button[onclick*="openVoicePractice"]').click();
+  await page.locator('button[data-click="openVoicePractice"]').click();
   await expect(page.locator('#voice-title')).toHaveText('Hướng dẫn viên tập sự');
   await expect(page.locator('[data-voice-time]')).toHaveText('0:30');
   // The script is built from this landmark's own facts (no generic sample)

@@ -8,7 +8,7 @@ VIEWS.home = {
       return `
       <header class="home-top reveal">
         <a class="avatar-chip" href="#profile" aria-label="${V('Hồ sơ của', 'Profile of')} ${esc(S.user.name)}">${esc(initials)}</a>
-        <button class="round-btn has-dot" onclick="openNotices()" aria-label="${V('Thông báo: 1 nhiệm vụ hôm nay', 'Notifications: 1 mission today')}">${icon('bell')}</button>
+        <button class="round-btn has-dot" data-click="openNotices" aria-label="${V('Thông báo: 1 nhiệm vụ hôm nay', 'Notifications: 1 mission today')}">${icon('bell')}</button>
       </header>
       <a class="float-card streak-card reveal" href="#profile">
         <span class="lbl">${V('Chuỗi học', 'Streak')}</span>
@@ -16,17 +16,17 @@ VIEWS.home = {
         <span class="lv">Lv. ${level()}</span>
       </a>
       <button class="home-place reveal ${theme(S.place).scenes?.length || theme(S.place).hero ? '' : 'no-scene'}" aria-haspopup="dialog"
-        aria-label="${V('Kể chuyện quê hương 1 phút', 'Tell a one-minute hometown story')}" onclick="openVoicePractice('story')">
+        aria-label="${V('Kể chuyện quê hương 1 phút', 'Tell a one-minute hometown story')}" data-click="openVoicePractice" data-arg="story">
         ${icon('pin', 'sm')}<b id="home-place">${esc(sceneName())}</b>
-        <span class="small" style="white-space:nowrap">${V('Kể chuyện', 'Tell a story')}</span>
+        <span class="small" data-style="white-space:nowrap">${V('Kể chuyện', 'Tell a story')}</span>
       </button>
       <nav class="float-card quick reveal" aria-label="${V('Lối tắt', 'Shortcuts')}">
-        ${quick.map(([h, ic, t]) => `<a href="${h}"${h === '#roleplay' ? ' aria-haspopup="dialog" onclick="return openPlayMenu()"' : ''}><span class="q-ic">${icon(ic)}</span>${t}</a>`).join('')}
+        ${quick.map(([h, ic, t]) => `<a href="${h}"${h === '#roleplay' ? ' aria-haspopup="dialog" data-click="openPlayMenu"' : ''}><span class="q-ic">${icon(ic)}</span>${t}</a>`).join('')}
       </nav>
       ${resumeHtml()}
       <section class="card reveal mt-24">
         <div class="row between">
-          <div class="row" style="gap:10px">${img('fire', '', '').replace('class=""', 'style="width:26px;height:26px"')}<h2 style="font-size:17px;font-weight:600">${V('Chuỗi ngày học', 'Daily Streak')}</h2></div>
+          <div class="row" data-style="gap:10px">${img('fire', '', '').replace('class=""', 'data-style="width:26px;height:26px"')}<h2 data-style="font-size:17px;font-weight:600">${V('Chuỗi ngày học', 'Daily Streak')}</h2></div>
           <span class="pill beige">${streakNow()} ${V('ngày', 'days')}</span>
         </div>
         <div class="week mt-24">${weekDays(0).map(d => `<div><div class="lbl">${d.lbl}</div><div class="flame ${d.on ? 'on' : ''} ${d.today && !d.on ? 'today' : ''}">${d.on ? img('fire') : '<i></i>'}</div></div>`).join('')}</div>
@@ -36,7 +36,7 @@ VIEWS.home = {
       <div class="section-title reveal"><span>${V('Kỹ năng của bạn', 'Your skills at a glance')}</span><a href="#radar">${V('Xem tất cả', 'View all')}</a></div>
       <div class="grid2">
         ${CRIT.map((c, i) => `
-          <a class="skill-card reveal" style="--d:${i * 70}ms" href="#radar">
+          <a class="skill-card reveal" data-style="--d:${i * 70}ms" href="#radar">
             ${img(c.icon, 'peek')}
             <div class="ring">${ringSvg(S.scores[c.k] ?? 0)}<b>${skillScoreText(c.k)}</b></div>
             <h3>${L(c.name)}</h3><p>${L(c.d)}</p>

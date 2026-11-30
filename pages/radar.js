@@ -18,8 +18,8 @@ VIEWS.radar = {
             ${c.k === 'grammar' && grammarReview ? `<p class="small muted">${grammarReview.reviewed
               ? V('Đã sửa đúng 1 câu trong bài chỉ đường.', '1 sentence corrected in the directions exercise.')
               : V('Có 1 câu cần luyện theo quy tắc.', '1 sentence to review from rule-based feedback.')}</p>` : ''}
-            ${hasSkillScore(c.k) ? `<div class="track light"><i data-w="${S.scores[c.k]}%" style="background:${scoreColor(S.scores[c.k])}"></i></div>` : ''}
-            <button class="btn sm lantern mt-8" onclick="practiseThis('${c.k}')">${V('Luyện ngay', 'Practise this')} ${icon('right', 'sm')}</button>
+            ${hasSkillScore(c.k) ? `<div class="track light"><i data-w="${S.scores[c.k]}%" data-style="background:${scoreColor(S.scores[c.k])}"></i></div>` : ''}
+            <button class="btn sm lantern mt-8" data-click="practiseThis" data-arg="${c.k}">${V('Luyện ngay', 'Practise this')} ${icon('right', 'sm')}</button>
           </div>
         </div>`).join('')}</section>
       ${CRIT.some(c => hasSkillScore(c.k)) ? '' : `<p class="muted mt-16">${V('Chưa có điểm kỹ năng. Kết quả sẽ hiện sau khi có bài luyện được chấm.', 'No skill scores yet. Results will appear after a scored exercise.')}</p>`}
