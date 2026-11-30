@@ -31,6 +31,15 @@ const headers = {
 };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 const fail = (error: string, status: number) => json({ error }, status);
+// Role claim of a JWT. Safe only because the function is deployed with verify_jwt = true: the Supabase gateway has
+// already checked the signature. The runtime's SUPABASE_SERVICE_ROLE_KEY can be a new-format key that never equals the
+// legacy service-role JWT the cron job sends (30/11/2026: every dispatch got 403).
+export function jwtRole(token: string): string {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return String(JSON.parse(atob(part + '='.repeat((4 - part.length % 4) % 4))).role || '');
+  } catch { return ''; }
+}
 const serviceHeaders = (key: string) => ({ apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' });
 
 async function readReminderBody(req: Request) {
@@ -93,7 +102,7 @@ export async function reminders(req: Request, d: Dependencies): Promise<Response
   if (!token) return fail('auth', 401);
   try {
     if (new URL(req.url).pathname.endsWith('/dispatch')) {
-      return token === d.serviceKey ? await dispatch(d) : fail('auth', 403);
+      return token === d.serviceKey || jwtRole(token) === 'service_role' ? await dispatch(d) : fail('auth', 403);
     }
     const session = await d.fetch(d.url + '/auth/v1/user', {
       headers: { apikey: d.serviceKey, Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(5000),

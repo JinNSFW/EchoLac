@@ -135,3 +135,11 @@ test('reminder settings request permission only on opt-in, update a schedule, an
   assert.equal(controls['#reminder-enable'].disabled, true);
   assert.match(controls['#reminder-status'].textContent, /Not available/);
 });
+
+test('dispatch role check reads the JWT role claim (signature is verified by the gateway, verify_jwt = true)', async () => {
+  const { jwtRole } = await load();
+  const jwt = role => ['e30', Buffer.from(JSON.stringify({ role })).toString('base64url'), 'sig'].join('.');
+  assert.equal(jwtRole(jwt('service_role')), 'service_role');
+  assert.equal(jwtRole(jwt('anon')), 'anon');
+  for (const bad of ['', 'abc', 'a.%%%.c', 'sb_secret_x']) assert.equal(jwtRole(bad), '');
+});
