@@ -324,6 +324,12 @@ The first curriculum module is Đà Nẵng. Its draft lesson plan is `Giáo án 
 - **App activities.** Classroom activities that the app cannot deliver, such as tasting food, are replaced with an app interaction: describing a photo, roleplay with an AI character or a Tutor drill.
 - **Sensitive topics.** War, colonial history and administrative or political decisions are presented factually and neutrally as background to culture. Activities ask learners to describe and explain, not to judge political decisions.
 - **Level selection.** Placement (X-02) and the estimated band (E-04) choose the default level; learners can open other levels.
+- **One place, many ways to learn (owner, 01/12/2026).** Learners reach a landmark through the Camera, not a map:
+  1. They take a photo of the landmark. If the image model is not sure, or GPS is off or finds no supported place in range, they pick the place by hand (case F asks them to confirm; it no longer rejects).
+  2. The result card shows the place's facts and sources first.
+  3. Below the facts, the card offers the ways to learn that place: Read & listen, Speak, Quiz and Trainee guide. Each one opens its step of the landmark lesson at `#learn/<id>`.
+  4. A place with no published lesson still shows its facts. Its learning buttons show "Chưa mở" with the reason.
+  - Lessons come from the local authoring tool and are published only after the owner approves them. The first lesson is Ngũ Hành Sơn (`marble-mountains`), on the Ma Nhai cliff inscriptions, at A2 and B1. Layout is mobile only (360–430 px). Spec: [docs/landmark-learning-spec.md](docs/landmark-learning-spec.md).
 
 ## **5.8 Da Nang Directions and Speaking Transfer**
 
