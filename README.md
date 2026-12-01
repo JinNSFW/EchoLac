@@ -60,16 +60,18 @@ Chỉ URL và khoá công khai được xuất ra. `scripts/env.cjs` từ chối
 JWT service role, chuỗi khoá không đúng loại và URL chứa thông tin đăng nhập.
 
 **Chống bot (Cloudflare Turnstile), tuỳ chọn.** Đặt thêm `TURNSTILE_SITE_KEY` (khoá *site*,
-công khai) trong `.env.local` hoặc biến Netlify. Khi có khoá, app hiện widget Turnstile
+công khai) trong `.env.local` hoặc trong biến build của host. Khi có khoá, app hiện widget Turnstile
 (chỉ hiện khi Cloudflare cần người dùng bấm) trước khi tạo tài khoản ẩn danh và gửi
 `captchaToken` cho Supabase; CSP chỉ mở `https://challenges.cloudflare.com` khi đó. Không
 đặt thì mọi thứ chạy như cũ. `scripts/env.cjs` từ chối giá trị giống khoá *secret*.
 Kiểm tra thử bằng khoá mẫu của Cloudflare (`1x00000000000000000000AA`).
 Việc chủ dự án làm (không ghi giá trị bí mật vào repo, chat hay log):
 
-- [ ] Cloudflare Dashboard → Turnstile → Add widget: chế độ Managed, thêm hostname
-      `*.netlify.app` của site (và `localhost` nếu thử ở máy); chép site key và secret key.
-- [ ] Đặt `TURNSTILE_SITE_KEY` trên Netlify (và `.env.local` nếu thử ở máy), deploy lại.
+- [ ] Cloudflare Dashboard → Turnstile → widget EchoLac → Hostname Management: thêm tên miền
+      `echolac.dlgamer6585.workers.dev`. Khi đổi tên miền, cập nhật mục này trước khi thử đăng nhập.
+      Turnstile báo `110200` nếu tên miền chưa được phép dùng widget.
+- [ ] Đặt `TURNSTILE_SITE_KEY` trong biến build của Cloudflare Workers. Khi thử cục bộ,
+      đặt khoá thử trong `.env.local`.
 - [ ] Supabase Dashboard → Settings → Authentication → Bot and Abuse Protection →
       Enable CAPTCHA protection: chọn Turnstile, dán **secret key** ở đó (chỉ ở đó), Save.
 - [ ] Thứ tự: deploy bản có site key trước, rồi mới bật CAPTCHA trong Supabase; bật trước

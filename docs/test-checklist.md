@@ -1,6 +1,6 @@
 # Danh sách test chức năng EchoLạc
 
-Cập nhật: 30/11/2026 (bản `echolac-v19`). Web: https://echolac.netlify.app (tải lại trang một lần trước khi test).
+Điểm kiểm tra hiện tại là bản `echolac-v26` ngày 01/12/2026. Tải lại trang trước khi thử. [EchoLạc trên Cloudflare](https://echolac.dlgamer6585.workers.dev/)
 
 ## Trước khi test
 

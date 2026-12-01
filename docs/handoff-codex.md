@@ -1,5 +1,13 @@
 # Bàn giao cho Codex — tích hợp giáo án phát âm vào app EchoLạc
 
+## Kiểm tra v26 trên Cloudflare ngày 01/12/2026
+
+- `sw.js` trên Cloudflare trả HTTP 200 và chứa `echolac-v26`. `/index.html` trả 307 về `/`. Trang chủ, script và `config.js` có header CSP. Chrome hiện nút cài EchoLạc.
+- Ban đầu **Bật nhắc học** bị vô hiệu hóa vì Turnstile trả `110200` và app không lấy được phiên. Hostname Management của widget EchoLac chỉ có tên miền Netlify. Đã thêm `echolac.dlgamer6585.workers.dev` theo quyền chủ dự án cấp. Sau khi tải lại, Chrome cho lưu giờ nhắc và báo đã lưu trên thiết bị.
+- Nhắc học #30 trên Chrome/Windows: đặt lịch 15:38 giờ Việt Nam. Nhật ký Notifications của Chrome ghi `Notification displayed` từ tên miền EchoLạc lúc 15:40:13. Sau khi bấm Tắt, giao diện trở về **Bật nhắc học**. Chưa đối chiếu trực tiếp hàng `learning_reminders`, phản hồi cron hoặc giao thông báo trên điện thoại.
+- Playwright trên bản Cloudflare ở 390 px, dùng hồ sơ thử cục bộ và tắt đồng bộ: A2 So sánh hơn có quy tắc, 5 ví dụ có ghi nguồn và 5 bài tập. Chọn thủ công từ Camera mở Ngũ Hành Sơn. Không thấy lỗi CSP trong hai luồng này. Tra từ `lantern` trong Gia sư và thêm thành công vào mục Từ của bạn.
+- Cục bộ: `npm.cmd run check`, 229 ca `npm.cmd test` và test `dom-actions-target` chạy riêng đều đạt. Lượt Playwright đầu có 34 ca đạt và ca admin thiếu SDK. Chạy lại riêng ca admin với quyền kết nối CDN thì đạt. Chưa xác minh kiểm tra câu bằng dịch vụ thật, đồng bộ từ giữa hai thiết bị hoặc quét Camera ngoài vùng GPS trên điện thoại thật.
+
 > **01/12 (Claude) — CODEX TEST BẢN NÀY: `main` `b92b0b5`, `echolac-v26`, web https://echolac.dlgamer6585.workers.dev/.**
 > - **Hosting:** Netlify hết credit ngày 01/12, đã khoá deploy production tới 26/12. echolac.netlify.app vẫn sống nhưng đứng ở v24, không deploy lại được.
 >   - Từ giờ web là Cloudflare Workers static assets. Cấu hình ở `wrangler.jsonc`, build bằng `node scripts/build-site.cjs`.
