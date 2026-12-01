@@ -3,6 +3,10 @@
 VIEWS.connections = {
   render() {
     const me = S.connect.me, list = me ? S.connect.requests.filter(r => r.tourist_id === me.id) : [];
+    if (S.connect.pilot) return `<header class="c-head"><h1>Your connections</h1>
+      <p class="muted">Requests you sent to local guides, and your meetings.</p></header>
+      ${S.connect.pilot.gate !== 'ready' ? pilotGate(S.connect.pilot.gate) + closedConnectSafety() : `<p class="c-approved small">${icon('check', 'sm')} An admin approved your 18+ declaration</p>` + (list.length ? groupedRequests(list, 'student_id', r => bookingActions(r, false))
+        : `<div class="card c-state"><p><b>No requests yet.</b></p><p class="small muted">Pick a place, find a guide and request a free time.</p><a class="btn sm mt-8" href="#discover">See places</a></div>`)}${safetyNote()}`;
     return `
     <header class="c-head"><h1>${V('Kết nối của bạn', 'Your connections')}</h1>
       <p class="muted">${V('Yêu cầu bạn đã gửi tới học sinh địa phương.', 'Requests you sent to local students.')}</p></header>

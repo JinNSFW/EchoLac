@@ -9,6 +9,7 @@ VIEWS.radar = {
         <a class="icon-btn" href="#home" aria-label="${V('Quay lại', 'Back')}">${icon('left')}</a>
         <div class="grow"><h1>${V('Bản đồ lỗi', 'Error Radar')}</h1></div>
       </div>
+      ${latestVoiceCefrCard()}
       ${any ? `<section class="card reveal"><div class="radar-wrap">${radarSvg()}</div></section>` : ''}
       <section class="card reveal">${CRIT.map(c => `
         <div class="crit">

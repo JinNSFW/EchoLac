@@ -9,9 +9,10 @@ async function toggleSlot(ev, btn) { btn.disabled = true; const r = await toggle
 
 VIEWS.connect = {
   render() {
-    const me = S.connect.me, head = `<header class="c-head"><a class="link" href="#profile">${V('Về Hồ sơ', 'Back to Profile')}</a><h1>${V('Kết nối với du khách', 'Connect with tourists')}</h1>
+    const me = S.connect.me, head = `<header class="c-head"><a class="link c-back" href="#profile">${icon('left', 'sm')} ${V('Về Hồ sơ', 'Back to Profile')}</a><h1>${V('Kết nối với du khách', 'Connect with tourists')}</h1>
       <p class="muted">${V('Hướng dẫn du khách tại địa điểm công khai và luyện tiếng Anh thật.', 'Guide tourists at public places and practise real English.')}</p></header>`;
     if (!me) return head + connectGate() + safetyNote();
+    if (S.connect.pilot) return head + studentPilot(me) + safetyNote();
     const status = accountEligibility(serverAccount(me)).status;
     const incoming = S.connect.requests.filter(r => r.student_id === me.id);
     return `${head}
@@ -40,3 +41,58 @@ VIEWS.connect = {
 };
 function answerConnectBtn(decision, ev, btn) { return answerConnect(btn, decision); }
 function openReportBtn(ev, btn) { return openReport(btn.dataset.u, btn.dataset.r); }
+
+function studentPilot(me) {
+  const { gate, slots, bookings, interests = [], push } = S.connect.pilot;
+  if (gate !== 'ready') return pilotGate(gate) + closedConnectSafety();
+  const incoming = bookings.filter(r => r.student_id === me.id);
+  return `<p class="c-approved small">${icon('check', 'sm')} ${V('Admin đã duyệt khai báo 18+', 'An admin approved your 18+ declaration')}</p>
+    ${incoming.length ? groupedRequests(incoming, 'tourist_id', r => bookingActions(r, true))
+      : `<div class="card c-state"><p><b>${V('Chưa có yêu cầu nào.', 'No requests yet.')}</b></p><p class="small muted">${V('Thêm lịch rảnh bên dưới để du khách gửi yêu cầu.', 'Add your free time below so tourists can send requests.')}</p></div>`}
+    ${push ? `<section class="card mt-16"><h2>${V('Thông báo yêu cầu mới', 'New request notifications')}</h2>
+      <p class="small muted">${push.available ? V('Yêu cầu luôn hiện ở đây, kể cả khi bạn tắt thông báo đẩy.', 'Requests always appear here, even with push off.')
+        : V('Bật Nhắc học để đăng ký thông báo trên trình duyệt này, rồi quay lại bật thông báo Kết nối.', 'Enable practice reminders to register a browser, then return to enable Connect notifications.')}</p>
+      ${push.available || push.enabled ? `<button class="btn white sm mt-8" data-click="toggleConnectPush" aria-pressed="${push.enabled}">${push.enabled ? V('Tắt thông báo Kết nối', 'Turn off Connect notifications') : V('Bật thông báo Kết nối', 'Turn on Connect notifications')}</button>`
+        : `<a class="btn white sm mt-8" href="#profile">${V('Mở Hồ sơ', 'Open Profile')}</a>`}</section>` : ''}
+    <details class="card c-availability"><summary>${V('Đặt lịch rảnh', 'Set availability')}</summary>
+    <form class="c-form" data-submit="submitConnectSlot">
+      <label>${V('Địa danh', 'Place')}<select name="place" required><option value="">${V('Chọn địa danh', 'Choose a place')}</option>${S.connect.locations.map(l => `<option value="${esc(l.id)}">${placeName(l.id)}</option>`).join('')}</select></label>
+      <label>${V('Ngày giờ bắt đầu (giờ Việt Nam)', 'Start time (Vietnam time)')}<input type="datetime-local" name="starts" required></label>
+      <p class="small muted">${V('Cuộc hẹn kéo dài 1 giờ, trong khung 07:00–19:00.', 'Meetings last one hour, between 07:00 and 19:00.')}</p>
+      <button class="btn">${V('Thêm khung giờ', 'Add time')}</button>
+    </form>${slots.map(s => `<div class="c-slot-line"><span>${placeName(s.location_id)} · ${connectTime(s.starts_at)}</span><button class="btn white sm" data-click="removeConnectSlot" data-arg="${esc(s.id)}">${V('Bỏ giờ này', 'Remove')}</button></div>`).join('')}</details>
+    <details class="card mt-16"><summary>${V('Sở thích hiển thị với du khách', 'Interests shown to visitors')}</summary><form class="c-form" data-submit="submitConnectInterests">
+      ${CONNECT_INTERESTS.map(k => `<label class="c-choice"><input type="checkbox" name="interest" value="${k}"${interests.includes(k) ? ' checked' : ''}> ${interestName(k)}</label>`).join('')}
+      <button class="btn">${V('Lưu sở thích', 'Save interests')}</button></form></details>`;
+}
+
+async function submitConnectSlot(ev, form) {
+  ev.preventDefault();
+  const btn = form.querySelector('button');
+  btn.disabled = true;
+  const r = await writeConnect('slot-add', { location_id: form.elements.place.value, starts_at: `${form.elements.starts.value}:00+07:00` });
+  if (!r.ok) { btn.disabled = false; toast(connectError(r.reasons[0])); }
+  else document.querySelector('.c-availability')?.setAttribute('open', '');
+}
+
+async function removeConnectSlot(id, ev, btn) {
+  btn.disabled = true;
+  const r = await writeConnect('slot-remove', { id });
+  if (!r.ok) { btn.disabled = false; toast(connectError(r.reasons[0])); }
+  else document.querySelector('.c-availability')?.setAttribute('open', '');
+}
+
+async function toggleConnectPush(ev, btn) {
+  btn.disabled = true;
+  if (!await setConnectPush(!S.connect.pilot.push.enabled)) { btn.disabled = false; toast(connectError('unverifiable')); }
+}
+
+async function submitConnectInterests(ev, form) {
+  ev.preventDefault();
+  const btn = form.querySelector('button');
+  btn.disabled = true;
+  const items = [...form.querySelectorAll('input:checked')].map(el => el.value);
+  const r = await writeConnect('interests', { items });
+  if (!r.ok) btn.disabled = false;
+  toast(r.ok ? V('Đã lưu sở thích.', 'Interests saved.') : connectError(r.reasons[0]));
+}

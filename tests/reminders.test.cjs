@@ -7,16 +7,19 @@ const endpoint = 'https://fcm.googleapis.com/fcm/send/test-endpoint';
 const sub = { endpoint, keys: { p256dh: 'A'.repeat(87), auth: 'A'.repeat(22) } };
 const load = () => import('../supabase/functions/_shared/reminders.ts');
 
-function harness({ ready = true, expired = false } = {}) {
+function harness({ ready = true, expired = false, scrubError = false } = {}) {
   const calls = [], sent = [];
   const deps = {
     url: 'https://db.example.test', serviceKey: 'internal-test-key', vapidPublic: 'public-test-key',
+    connectPush: scrubError,
     fetch: async (url, init) => {
       const u = new URL(url);
       calls.push({ path: u.pathname, query: u.searchParams, method: init.method, body: init.body && JSON.parse(init.body) });
       if (u.pathname === '/auth/v1/user') return Response.json({ id: 'account-a' });
       if (u.pathname.endsWith('/learning_reminder_ready')) return Response.json(ready);
       if (u.pathname.endsWith('/save_learning_reminder')) return Response.json(true);
+      if (u.pathname.endsWith('/scrub_connect_messages') && scrubError) return Response.json({ message: 'test backend details' }, { status: 500 });
+      if (u.pathname.endsWith('/claim_connect_push')) return Response.json([]);
       if (u.pathname.endsWith('/claim_learning_reminders')) return Response.json([
         { endpoint, p256dh: sub.keys.p256dh, auth_secret: sub.keys.auth, locale: 'vi' },
       ]);
@@ -75,6 +78,13 @@ test('dispatch requires internal credentials, and removes expired subscriptions'
   assert.deepEqual(t.sent, [{ data: sub, locale: 'vi' }]);
   assert.equal(t.calls.at(-1).method, 'DELETE');
   assert.equal(t.calls.at(-1).query.get('endpoint'), 'eq.' + endpoint);
+});
+
+test('dispatch logs Connect retention failures and still sends due reminders', async t => {
+  const error = t.mock.method(console, 'error', () => {});
+  const job = harness({ scrubError: true });
+  assert.deepEqual(await job.run({}, 'internal-test-key', '/dispatch'), { status: 200, body: { claimed: 1, sent: 1 } });
+  assert.deepEqual(error.mock.calls.map(call => call.arguments), [['[EchoLac] scrub_connect_messages failed']]);
 });
 
 test('reminder settings request permission only on opt-in, update a schedule, and stop cleanly', async () => {

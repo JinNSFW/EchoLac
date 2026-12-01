@@ -1,6 +1,6 @@
 'use strict';
 // Offline shell. Bump VERSION when shipping so old caches are dropped.
-const VERSION = 'echolac-v26';
+const VERSION = 'echolac-v29';
 const CACHE_PREFIX = 'echolac-';
 // Only public app files may enter this cache. Runtime config and API routes never do.
 const STATIC = /^\/(?:app\.js|styles\.css|manifest\.webmanifest|da-nang-question-bank\.json|(?:assets|model|content|pages|components|lib|data|styles)\/.+\.(?:js|css|json|svg|png|webp|bin|txt|mp3|m4a))$/;
@@ -48,18 +48,20 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', event => {
   let data;
   try { data = event.data?.json(); } catch { return; }
-  if (data?.kind !== 'practice-reminder') return;
+  if (!['practice-reminder', 'connect-request'].includes(data?.kind)) return;
+  const connect = data.kind === 'connect-request';
   event.waitUntil(self.registration.showNotification('EchoLạc', {
-    body: data.locale === 'en' ? 'Ready for a few minutes of English practice?' : 'Bạn có muốn dành vài phút ôn tiếng Anh?',
-    tag: 'practice-reminder', icon: '/assets/icons/pwa-192.png',
+    body: connect ? (data.locale === 'en' ? 'You have a new request' : 'Bạn có yêu cầu mới')
+      : (data.locale === 'en' ? 'Ready for a few minutes of English practice?' : 'Bạn có muốn dành vài phút ôn tiếng Anh?'),
+    tag: data.kind, icon: '/assets/icons/pwa-192.png',
   }));
 });
 
 self.addEventListener('notificationclick', event => {
-  if (event.notification.tag !== 'practice-reminder') return;
+  if (!['practice-reminder', 'connect-request'].includes(event.notification.tag)) return;
   event.notification.close();
   event.waitUntil((async () => {
-    const target = new URL('/#home', location.origin).href;
+    const target = new URL(event.notification.tag === 'connect-request' ? '/#connect' : '/#home', location.origin).href;
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = clients.find(client => new URL(client.url).origin === location.origin);
     if (existing) {

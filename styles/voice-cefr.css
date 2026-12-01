@@ -1,0 +1,44 @@
+/* ---------- Speaking estimate (CEFR range) in the voice-practice sheet and the profile/radar summary ---------- */
+.voice-cefr h2, .voice-cefr h3 { font-size: 17px; font-weight: 700; color: var(--navy); }
+.voice-cefr-range { margin-top: 6px; font-size: 15px; color: var(--muted); }
+.voice-cefr-range strong { font-size: 30px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; margin-inline-start: 4px; }
+
+/* Band ruler: five equal steps, the estimated range joined into one filled run on --navy-2 (white text). */
+.voice-cefr-ruler { list-style: none; margin: 12px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.voice-cefr-ruler li { height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 700; border-radius: 8px;
+  color: var(--faint); background: color-mix(in srgb, var(--navy) 7%, white); }
+.voice-cefr-ruler li:first-child { border-radius: 14px 8px 8px 14px; }
+.voice-cefr-ruler li:last-child { border-radius: 8px 14px 14px 8px; }
+.voice-cefr-ruler li.on { background: var(--navy-2); color: #fff; }
+.voice-cefr-ruler li.on.lo:not(.hi) { border-start-end-radius: 3px; border-end-end-radius: 3px; }
+.voice-cefr-ruler li.on.hi:not(.lo) { border-start-start-radius: 3px; border-end-start-radius: 3px; }
+
+.voice-cefr-notice { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 12%, white); color: color-mix(in srgb, var(--accent) 35%, var(--navy)); line-height: 1.4; }
+.voice-cefr-notice .ico { flex: none; margin-top: 2px; }
+
+.voice-cefr-progress { display: flex; gap: 6px; margin: 12px 0 8px; }
+.voice-cefr-progress span { flex: 1; height: 8px; border-radius: 8px; background: color-mix(in srgb, var(--navy) 10%, white); }
+.voice-cefr-progress span.on { background: var(--navy-2); }
+
+.voice-cefr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice-cefr-actions .btn { flex: 1 1 140px; min-height: 44px; }
+.voice-cefr-actions .btn.white { background: color-mix(in srgb, var(--navy) 6%, white); box-shadow: none; }
+[data-click="backFromVoiceCefrDetails"] { min-height: 44px; }
+.voice-cefr-actions .btn:focus-visible, [data-click="backFromVoiceCefrDetails"]:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+.voice-cefr-details h3 { font-size: 20px; font-weight: 700; color: var(--navy); }
+.voice-cefr-details h3:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; border-radius: 6px; }
+.voice-cefr-criteria { padding: 0; margin-inline: 0; list-style: none; display: grid; gap: 10px; }
+.voice-cefr-criteria li { padding: 12px 14px; border-radius: 16px; background: #fff; }
+.voice-cefr-criteria li.focus { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, white); }
+.voice-cefr-crit { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; color: var(--navy); }
+.voice-cefr-crit strong { flex: none; min-width: 40px; padding: 3px 10px; border-radius: 999px; text-align: center; font-size: 13px;
+  background: var(--navy-2); color: #fff; font-variant-numeric: tabular-nums; }
+.voice-cefr-criteria q { display: block; margin-top: 8px; padding-inline-start: 12px; font-style: italic; color: var(--text); overflow-wrap: anywhere;
+  border-inline-start: 2px solid color-mix(in srgb, var(--navy) 20%, transparent); }
+.voice-cefr-tip { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; color: var(--muted); }
+.voice-cefr-tip .ico { flex: none; margin-top: 2px; }
+
+#voice-practice.voice-cefr-detail-open > :not([data-voice-result]),
+.voice-cefr-detail-open [data-cefr-feedback], .voice-cefr-detail-open [data-cefr-overview] { display: none; }

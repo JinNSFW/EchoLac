@@ -8,24 +8,30 @@
 
 | Item | Detail |
 | :---- | :---- |
-| Document version | 1.8 (v19 testing build and release evidence) |
+| Document version | 2.0 (describes the v26 build) |
 | Date | 26 October 2026 (original draft) |
-| Last revised | 30 November 2026 — v19 navigation, speaking activities, daily review, reminders and verification (Sections 4–9, Appendix C) |
-| Previous revisions | 27 November 2026 — Local Guide Connect moves learner verification and group supervision to global admins using a local console (R-14 to R-18, migration 0008). 26 November 2026 — adds Local Guide Connect, role-based navigation and the three-option Roleplay menu. Home moves the mission to Notifications and the Continue action to the journey map. 24 November 2026 — adds the directions slice with separate validation gates for speech feedback and learning transfer. |
-| Submission deadline | 21:00, 28 October 2026 |
-| Idea pitch | 30 October 2026 |
-| Context | National-level science and engineering research competition |
+| Last revised | 1 December 2026: the PRD now describes the product that exists in `echolac-v26`. Features that are built but closed say **Chưa mở** with the reason. Planned work sits in Section 13. Requirements with no build and no plan were deleted (Section 13.3). |
+| Previous revisions | 30 November 2026 (v19 speaking activities, daily review, reminders). 27 November 2026 (Local Guide Connect moves verification to global admins, migration 0008). 26 November 2026 (Local Guide Connect, role navigation). 24 November 2026 (Da Nang directions slice). |
+| Live build | [echolac.dlgamer6585.workers.dev](https://echolac.dlgamer6585.workers.dev/), service worker `echolac-v26` |
+| Context | National-level science and engineering research competition (submission 28 October 2026, pitch 30 October 2026) |
 | Pilot site | Phan Chau Trinh High School, Da Nang |
 | Team / authors | \[To be completed by the team\] |
 | Supervisor | \[To be completed by the team\] |
 
 # Document Purpose and Ownership
 
-This Product Requirements Document is the source of truth for **what EchoLạc is intended to provide**: users, problems, objectives, scope, functionality, product behaviour, acceptance criteria, design, technical direction, research evaluation and roadmap.
+This Product Requirements Document is the source of truth for **what EchoLạc does**: users, problems, objectives, scope, functionality, product behaviour, acceptance criteria, design and research evaluation.
 
-[AGENTS.md](AGENTS.md) governs how development agents work: model assignment, tools, coding practices, checks and reporting. [README.md](README.md) explains how the current code runs. Developer-agent model assignments are separate from the in-app AI configuration in Section 8.2.
+[AGENTS.md](AGENTS.md) governs how development agents work. [README.md](README.md) explains how the code runs and how to configure services.
 
-Requirements and pilot targets describe intended outcomes. Section 8.3 records implementation and release evidence, and the [test checklist](docs/test-checklist.md) gives the steps to verify it. A1–C1 describes curriculum difficulty in the current build. An estimate of a learner's proficiency requires the validation in Sections 7.3–7.4.
+**How to read status.** Each requirement carries one status:
+
+- **Shipped**: in the v26 code and reachable by a learner. The text describes what the build does now.
+- **Chưa mở**: built, but closed in the product, with the reason shown to the user and written here.
+- **Roadmap**: approved or intended, not built. Listed only in Section 13 and described elsewhere only as plans.
+
+When this document and the code disagree, trust the code and fix this document. File paths in parentheses point agents to the code that holds a number. A1–C1 describes lesson difficulty. E-04 shows an unvalidated AI estimate for eligible free-speaking samples in the local build.
+
 
 # **1\. Purpose and Context**
 
@@ -89,7 +95,7 @@ The proposed research contribution is to test whether practice selected from a l
 | :---- | :---- | :---- |
 | Primary: high school students | Students aged roughly 15–18, pilot at Phan Chau Trinh High School. English levels from beginner (A1) to advanced (C1). Struggle with speaking confidence and have no native-speaker practice environment. | A safe, private space to practise speaking without fear of being judged, with clear guidance on what to fix. |
 | Extended: local tourism workers | Homestay staff and local vendors in Da Nang and Hoi An. | Short, practical conversations they can use with guests the same day. |
-| Supporting: English teachers | Teachers at the pilot school who supervise students and help validate scoring. | A view of class progress and common errors (later phase). |
+| Supporting: English teachers | Teachers at the pilot school who review content and rate recordings for the validity study. | Verified fact sheets and lesson plans; the app has no teacher accounts. |
 
 ## **2.2 Personas**
 
@@ -119,23 +125,12 @@ The proposed research contribution is to test whether practice selected from a l
 
 # **3\. Scope and Priorities**
 
-Priorities use the MoSCoW method: Must (required for the competition prototype), Should (important, build if time allows), Could (extended features for a later phase), Won’t (explicitly out of scope for this version).
-
-| Priority | Features |
+| Status | Features |
 | :---- | :---- |
-| Must (MVP) | Scenario cards (at least 8 local scenarios); vocabulary preparation; two-way voice conversation with AI; speech-rate setting; real-time subtitles; grammar feedback; automatic error logging into Tutor; pronunciation scoring with native sample audio; 4-criteria radar chart; “Practise this” link from radar back to practice; basic learner accounts. |
-| Should | Accent selection (British, American, Indian, Australian); phoneme-level error breakdown with Vietnamese explanations; spaced-repetition review of error items; practice streaks; progress history over time; placement test at onboarding; leveled A1–C1 cultural curriculum (R-13). |
-| Could | Camera-based cultural learning at supported landmarks (Section 5.5); learner avatars inside scenarios; unlockable conversation characters as rewards; teacher dashboard; lightweight offline mode. |
-| Won’t (this version) | Native iOS/Android apps; live human tutors; payments; social features such as leaderboards between strangers; languages other than English. |
-
-*Recommendation: given the submission deadline, the team should demonstrate the full loop (Roleplay → Tutor → Radar → back to Roleplay) on two or three polished scenarios rather than many half-finished features. The loop is the project’s main idea, and judges will want to see it work end to end.*
-
-## Delivery Sequence
-
-0. Run the limited Da Nang directions slice in Section 5.8. Use live listener feedback and the existing static PWA to test the teaching sequence and usability. This slice precedes the full speech and LLM integration.
-1. Prove one scenario through the entire Roleplay → Tutor → Error Radar → Practise this loop with real speech and LLM services.
-2. Polish two or three scenarios for an end-to-end demonstration, then complete the remaining Must items, including the launch scenario count in R-01.
-3. Add Should items, then Could items as time and evidence allow. Won't items remain outside this version. A clickable demo or an existing camera experiment does not change these priorities.
+| Shipped | 29 scenario cards (A1–C1, all unverified); vocabulary preparation; scripted roleplay; live AI roleplay with on-device speech-to-text; speech-rate, accent and subtitle settings; Tutor queue with word-match pronunciation scoring and AI explanations; sentence check (“Kiểm tra câu”); grammar by topic (A1–B2); 5-minute daily review with learner-added words; Error Radar with “Practise this”; Da Nang quiz and directions slice; Hometown Story and Trainee Guide; camera recognition of five Da Nang landmarks with manual selection; landmark result card; place themes; anonymous accounts with email OTP; cloud sync; Web Push reminders; Sources & licences page; installable PWA. |
+| Chưa mở | Local Guide Connect requests (Section 5.9); published landmark lessons, including Ngũ Hành Sơn · Ma Nhai (Section 5.7). |
+| Roadmap | Listed in Section 13.2. |
+| Won't (this version) | Native iOS/Android apps; live human tutors; payments; leaderboards between strangers; languages other than English; schools, classes, teacher accounts and a teacher dashboard (removed in migration 0008); advertising or analytics SDKs. |
 
 # **4\. System Overview**
 
@@ -143,177 +138,140 @@ Priorities use the MoSCoW method: Must (required for the competition prototype),
 
 | Module | Vietnamese name | Role in the loop |
 | :---- | :---- | :---- |
-| Module 1 – Roleplay | Nhập vai & Trò chuyện | Where learners practise freely and where errors are detected. |
-| Module 2 – Tutor | Gia sư phát âm | Where detected errors are corrected through focused repetition. |
-| Module 3 – Error Radar | Bản đồ lỗi / Biểu đồ mạng nhện | Where progress is diagnosed and the next practice is recommended. |
+| Module 1 – Roleplay | Nhập vai & Trò chuyện | Where learners practise speaking and where some errors are saved. |
+| Module 2 – Tutor | Gia sư | Where saved words and sentences are practised, scored and reviewed. |
+| Module 3 – Error Radar | Bản đồ lỗi | Where current scores are shown and the next practice is suggested. |
 
-The v19 student navigation has Home, Roleplay and Profile. Tutor and Error Radar open from Home. The closed Connect pilot is accessible from Profile. Tourists use Discover, Connections and Profile.
+**Navigation (`lib/router.js`).** Students have three tabs: Học/Home, Nhập vai/Roleplay and Hồ sơ/Profile. Home opens Tutor, Error Radar, Camera and Roleplay. The Roleplay tab opens a menu: Luyện tập (Da Nang quiz and grammar by topic), Luyện tập nói (directions slice), Nhập vai chỉ đường (directions roleplay), Nhập vai văn hoá (cultural journey) and Kể chuyện quê hương 1 phút (`components/play-menu.js`). Profile holds settings, account, Sources & licences and the closed Connect entry. Tourists have Khám phá/Discover, Kết nối/Connections and Hồ sơ/Profile.
 
-## **4.2 Closed-Loop Learning Flow**
+## **4.2 Learning Loop As Built**
 
-This sequence is the MVP acceptance target. In v19, Tutor read-aloud attempts can save word mismatches to the review queue, feed daily review and update Radar's read-aloud word-match score. The written Directions Roleplay exercise can save one subject–verb agreement correction for Tutor and link it from Radar. Scripted Roleplay has fixed turns with no recording or scoring. Live Roleplay sends reviewed text and does not create scored error items from each turn. The complete four-skill loop remains an MVP target (Sections 5 and 8.3).
+1. The learner opens a scenario from the cultural journey or the library, reviews its target words, then practises a scripted or live conversation.
+2. Errors reach the Tutor queue from four places: Tutor read-aloud word mismatches, the `have`/`has` directions exercise, sentence-check matches (“Kiểm tra câu”) and wrong answers in grammar by topic. Live roleplay turns are not scored and create no error items.
+3. In Tutor, the learner listens to a sample, records, gets a word-match score and can ask the AI tutor for an explanation of a saved item.
+4. A valid read-aloud score updates the Pronunciation row of Error Radar. Fluency, Vocabulary and Grammar stay empty until a validated scoring method exists.
+5. Radar offers “Practise this” for each criterion. Saved words return in the 5-minute daily review.
 
-1. The learner picks a scenario card in Roleplay (for example, “Guiding a tourist through Hoi An Ancient Town”) and reviews the target vocabulary.
+Automatic error capture from spoken roleplay turns and the four-criterion assessment are Roadmap items (Section 13.2).
 
-2. The learner speaks with the AI character. Each spoken turn is transcribed and assessed for pronunciation, grammar, vocabulary and fluency.
+## **4.3 AI Tutor**
 
-3. Mispronounced words and incorrect sentences are saved automatically as error items, tagged with their error category and the scenario they came from.
-
-4. In Tutor, the learner works through the queue of error items: listening to a native sample, hearing the AI explanation, re-recording and receiving a score.
-
-5. Scores from Roleplay and Tutor are aggregated into the four criteria and displayed in Error Radar.
-
-6. Error Radar highlights the weakest criterion and offers a “Practise this” action that opens a scenario or Tutor set targeting that weakness, which starts the loop again.
-
-## **4.3 AI Tutor Companion**
-
-The AI Tutor is a single persistent assistant that appears across the interface, including the three learning modules, rather than a separate tool in each. It keeps context about the learner’s level and recent errors.
-
-| Tab | What the AI Tutor does |
-| :---- | :---- |
-| Roleplay | Gives a hint when the learner is stuck, offers a model answer on request, and summarises the session at the end. |
-| Tutor | Explains how to produce the sound (e.g., “Put your tongue between your teeth for /θ/”), models the correct pronunciation, and encourages another attempt. |
-| Error Radar | Interprets the chart in plain language (“Your grammar is improving; final sounds are still your biggest issue”) and recommends the next activity. |
-| All tabs | Motivates the learner with short, encouraging messages and celebrates streaks and milestones. |
+The AI tutor explains a saved Tutor item on request (“Hỏi Gia sư AI”, `pages/practice.js`). It uses the same `converse` service as live roleplay and the same eligibility rules (Section 9). If the service is unavailable, the item's written tip stays visible. A persistent tutor panel on every tab is a Roadmap item.
 
 ## **4.4 Core Data Objects**
 
-| Object | Key fields |
-| :---- | :---- |
-| Learner | id, display name, role (student / tourism worker), estimated level, interface language, voice settings |
-| Scenario | id, title, landmark or theme, CEFR level (A1–C1), topic strand, can-do objective, AI character persona, fact sheet with sources and “as of” dates, verified flag, target vocabulary, pronunciation focus |
-| Session | learner, scenario, start/end time, turns, four criteria scores |
-| Turn | audio reference, transcript, AI reply, grammar issues, pronunciation results per word |
-| Supported location | id, Vietnamese and English names, description, enabled status, cultural background, historical significance, interesting facts, vocabulary, conversation topics, verified sources, licensed reference images; optional coordinates and proximity radius for supplementary GPS use; optional permitted Street View reference |
-| Camera model release | version, backbone, artifact format and paths, weight shards, labels.txt in exact output order, output class count, preprocessing specification, confidence threshold, frame-smoothing configuration, class-to-location mapping, dataset/split version, training configuration, evaluation report and artifact checksums |
-| Camera prediction | transient image/frame reference, model version, top-1 label, softmax score, decision (supported / uncertain / khac / unavailable), optional smoothed prediction; not stored by default and not a speaking-assessment score |
-| Error item | learner, word or sentence, error category, source session, attempts, best score, next review date, status |
-| Skill profile | learner, current score for each criterion and sub-criterion, history |
+| Object | Key fields | Where it lives |
+| :---- | :---- | :---- |
+| Learner | display name, birth year (full date of birth and gender stay on the device), role, place theme, voice settings, voice-upload consent | Supabase `profiles` plus account-scoped browser storage |
+| Progress | XP, streak, completed journey stops, minutes, sessions, skill scores, quiz and lesson progress | Browser storage under `lt:learning:<owner>:` (device only) |
+| Scenario | id, title, CEFR level, persona, opening line, facts, sources, target vocabulary, verified flag | `content/scenarios.js`, `content/curriculum/` |
+| Error item | word or sentence, category (Section 6 id or grammar category), source scenario, attempts, best score, mastery days, status | Browser storage; profile errors sync to the cloud |
+| Review card | item id, SM-2 state, due day, `source` (`lesson` or `user`) | Browser storage, synced to `srs_cards` |
+| Landmark and lesson catalog | landmarks, published lessons, sources | `assets/data/landmark-learning.v1.json` |
+| Camera model release | model files, labels in output order, threshold, margin, hold time | `model/`, `lib/camera/config.js` |
+| Connect records | role, verification, level, age group, availability, requests, blocks, reports, admin audit | Supabase tables from migrations 0003–0009 |
 
 <a id="functional-requirements"></a>
 
 # **5\. Functional Requirements**
 
+Each table lists only Shipped and Chưa mở requirements. Roadmap parts of a requirement are named in its row and detailed in Section 13.2.
+
 ## **5.1 Module 1 – Roleplay and Interactive Chatbot**
 
-| ID | Requirement | Priority | Acceptance criteria |
+| ID | Requirement | Status | What the build does (acceptance) |
 | :---- | :---- | :---- | :---- |
-| R-01 | Cultural scenario cards: learners choose a situation tied to local culture or landmarks. | Must | At least 8 scenarios at launch, each with title, image, CEFR level (A1–C1) as its difficulty and short description. A landmark or theme may have versions at several levels (R-13). Example set: Hoi An Ancient Town, Japanese Covered Bridge, Dragon Bridge, My Khe Beach, Marble Mountains, Han Market, local food (cao lầu, mì Quảng), homestay check-in, giving directions, lantern making. |
-| R-02 | Vocabulary preparation before speaking. | Must | 8–12 target words or phrases per scenario, suited to the scenario's CEFR level, each with IPA, audio, Vietnamese meaning and an example sentence. Learner can skip or start. |
-| R-03 | Two-way voice conversation with an AI character. | Must | Learner speaks (push-to-talk); AI replies in voice and text in character. A session lasts about 6–10 turns. AI keeps language at the learner’s CEFR level (A1–C1, Section 2.3) and stays on the scenario topic. |
-| R-04 | Factual grounding for cultural content. | Must | AI answers about landmarks are based on the scenario’s verified fact sheet; the AI does not invent dates, names or history. Time-sensitive facts (opening hours, show times, prices, visitor rules, administrative statistics) carry an “as of” date and source. Contested or hypothetical explanations, such as place-name origins, are presented as such. |
-| R-05 | Speech-rate setting. | Must | Slow, medium and fast options; change takes effect on the next AI reply. |
-| R-06 | Accent selection. | Should | British, American, Indian and Australian voices available; selection saved per learner. |
-| R-07 | Real-time subtitles. | Must | AI speech is shown as text while it plays; learner can turn subtitles off. |
-| R-08 | Grammar feedback on spoken turns. | Must | After each turn, a non-intrusive indicator shows if errors were found; tapping shows the corrected sentence and a one-line explanation (Vietnamese or English). End-of-session summary lists the main errors. |
-| R-09 | Hint and model answer. | Should | A “Help me” button gives a starter phrase or full model answer. |
-| R-10 | Automatic error capture. | Must | Words scoring below the pronunciation threshold and sentences with grammar errors are saved as error items in Tutor without any action from the learner. |
-| R-11 | Camera-based cultural learning. | Could | Classify a camera image into one of 25 planned landmark classes or khac; accept a supported landmark only under the confidence and frame-stability rules, then offer its verified English lesson. GPS is optional. This is single-label image classification, not general object detection or proof of the learner's physical location. Full requirements are in Section 5.5. |
-| R-12 | Learner avatar in scenarios. | Could | Learner can choose or create an avatar shown in the conversation scene. |
-| R-13 | Leveled cultural curriculum. | Should | Scenarios are organised by CEFR level (A1–C1) and topic strand (Section 5.7). Each curriculum-derived scenario has a can-do objective, level, strand, target vocabulary (R-02), a roleplay task (R-03), a pronunciation focus (Section 6) and a sourced fact sheet (R-04). It stays hidden until its verified flag is true. |
+| R-01 | Cultural scenario cards. | Shipped | The library has 29 scenarios at A1–C1: 10 in `content/scenarios.js` and 19 from the Đà Nẵng curriculum and camera landmarks (`content/curriculum/`). Each card has a title, illustration, CEFR level and short description. The library filters by category and searches by name. All 29 are marked unverified. |
+| R-02 | Vocabulary preparation before speaking. | Shipped | Each scenario has 4–10 target words, each with IPA, Vietnamese meaning, an example sentence and audio. The learner can skip or start. |
+| R-03 | Conversation with an AI character. | Shipped (eligible accounts) | Scripted roleplay works for everyone, with fixed turns and no scoring. Live roleplay: the learner taps the mic, `whisper-tiny.en` transcribes up to 15 seconds on the device, the learner edits the text and sends it. The character replies in text and voice, in English, in one or two short sentences at the scenario's CEFR level (`supabase/functions/_shared/converse.ts`). Live mode needs an online, eligible session (Section 9). On quota exhaustion or service failure the screen switches to scripted practice. |
+| R-04 | Factual grounding for cultural content. | Shipped (content unverified) | The server builds each character's prompt from that scenario's facts (`supabase/functions/_shared/scenarios.json`, generated by `scripts/ai-scenarios.cjs`). The prompt tells the character to use only those facts. Every scenario is still labelled unverified. Time-sensitive facts need an “as of” date and a source, and a teacher must verify the content before a school study. |
+| R-05 | Speech-rate setting. | Shipped | Slow, medium and fast (playback rate 0.75, 0.95 and 1.15, `content/progress.js`). The change applies to the next line played. |
+| R-06 | Accent selection. | Shipped | British, American, Indian and Australian options in Profile → Settings and in the scenario screen. Pre-rendered Kokoro clips exist for British and American English (`assets/audio/lines/`). Indian and Australian use the browser's speech synthesis. Cloud sync stores British or American only (`lib/cloud/sync.js`). |
+| R-07 | Subtitles. | Shipped | AI text appears as it arrives. The subtitle toggle in Settings applies to every bubble at once. |
+| R-08 | Grammar feedback. | Shipped (typed text) | “Kiểm tra câu” checks a typed English sentence in Tutor, Directions roleplay and the landmark Speak step (Section 5.6). Feedback on each spoken roleplay turn is Roadmap. |
+| R-09 | Hint and model answer. | Shipped | “Gợi ý / Help me” in scripted roleplay shows the model answer for the learner's next turn. |
+| R-10 | Error capture. | Shipped (partial) | Error items are saved from Tutor read-aloud mismatches, the directions `have`/`has` exercise, sentence-check matches and wrong grammar-topic answers. Capture from spoken roleplay turns is Roadmap. |
+| R-11 | Camera-based cultural learning. | Shipped | Section 5.5. |
+| R-13 | Leveled cultural curriculum. | Shipped (content unverified) | Section 5.7. |
 
 ## **5.2 Module 2 – Pronunciation Tutor**
 
-**Testing-build acceptance (T-02 to T-04, R-10).** With an eligible online session and explicit audio-upload consent, a clear read-aloud attempt displays a 0–100 word-match score and identifies substitutions, omissions and extra words. The exercise offers a sample and self-check when automatic scoring is unavailable. Declined consent prevents uploads. Silence or low confidence prompts another attempt. In each unscored case, the app leaves scores and the error queue unchanged. Word mismatches cannot establish a Section 6 category. The sound-level assessment and response-time targets below remain MVP or Should criteria as specified.
-
-| ID | Requirement | Priority | Acceptance criteria |
+| ID | Requirement | Status | What the build does (acceptance) |
 | :---- | :---- | :---- | :---- |
-| T-01 | Error queue from Roleplay. | Must | Tutor lists all open error items, newest and most frequent first, each linked to its source scenario. |
-| T-02 | Phonetic error breakdown. | Should | For each word or sentence, the specific problem is identified using the categories in Section 6 (e.g., missing final /t/, cluster /str/ broken into syllables, /eɪ/ reduced to [e]) and the faulty sound is highlighted. Categories with low detection confidence appear as practice tips, not errors. Explanations and drills come from the pronunciation lesson plan (`docs/giao-an-phat-am.md`; data in `content/pronunciation/`). |
-| T-03 | AI-guided correction. | Must | AI explains how to produce the correct sound in simple language, gives an example (“You should say…”), and prompts the learner to repeat. |
-| T-04 | Native sample and instant scoring. | Must | Learner plays native audio, records an attempt and receives a 0–100 score with feedback within about 3 seconds. |
-| T-05 | Mastery rule. | Should | An item is marked mastered after scoring 80 or more on two distinct calendar days in Asia/Ho_Chi_Minh time; until then it stays in the queue. Mastered items return through scheduled review (T-06). |
-| T-06 | Spaced-repetition review. | Should | Mastered items return for review on a schedule set by an SRS algorithm (FSRS or SM-2). |
-| T-07 | Streaks and rewards. | Should | Daily practice streak shown; streak milestones unlock extra AI characters or scenarios. |
+| T-01 | Error queue. | Shipped | Tutor lists saved items, open items first, then newest, with a category filter and the source scenario (`components/tutor-queue.js`). Tutor also holds the dictionary lookup, “Thêm từ của bạn” and the sentence check. |
+| T-03 | AI-guided correction. | Shipped (eligible accounts) | “Hỏi Gia sư AI” explains a saved item in text through `converse`. When AI is unavailable, the written tip remains. |
+| T-04 | Sample audio and scoring. | Shipped | The learner plays a sample (Kokoro clip or browser voice), records up to 6 seconds and receives a 0–100 word-match score (Section 7.2) from `pronounce`, which uses Groq `whisper-large-v3-turbo`. The first upload asks for consent. Silence or low confidence asks for another attempt and stores no score. The 3-second response target is not yet measured. Phoneme-level feedback is Roadmap (T-02). |
+| T-05 | Mastery rule. | Shipped | An item is mastered after a score of 80 or more on two distinct calendar days in Asia/Ho_Chi_Minh time (`lib/pron/constants.js`). |
+| T-06 | Spaced-repetition review. | Shipped | Section 5.6, “Ôn tập 5 phút”. |
+| T-07 | Streaks. | Shipped | Home shows the streak and a practice calendar. Journey stops open in order as earlier stops are completed (`data/state.js`). |
 
-## **5.3 Module 3 – Error Map and Diagnostic Radar Chart**
+## **5.3 Module 3 – Error Radar**
 
-**Testing-build acceptance (E-01 to E-05).** An account with no scored practice shows an empty state. A valid Tutor score can update the Pronunciation criterion as word-level feedback. Missing skill scores remain empty. A word-level result cannot populate the six phonetic groups or establish speaking proficiency. Verify practice links independently of score availability. The historical overlay and full four-criterion calculation remain targets.
-
-| ID | Requirement | Priority | Acceptance criteria |
+| ID | Requirement | Status | What the build does (acceptance) |
 | :---- | :---- | :---- | :---- |
-| E-01 | Four-criteria assessment. | Must | Fluency, Vocabulary, Grammar and Pronunciation are each scored 0–100% using the method in Section 7\. |
-| E-02 | Radar chart. | Must | Four-axis radar chart showing current scores, with the previous period overlaid for comparison. |
-| E-03 | Sub-criteria drill-down. | Should | Tapping an axis shows its sub-criteria without cluttering the main chart. Pronunciation shows the six groups of Section 6 (Endings, Clusters, Consonants, Vowels, Word stress, Speech flow). Only categories with high or medium detection confidence contribute to a group score; a group without such data shows practice suggestions instead of a number. |
-| E-04 | Estimated CEFR band. | Should | An indicative CEFR band from A1 to C1 (Section 7.3) is shown with a clear note that it is an estimate, not an official certification. |
-| E-05 | Practise from the radar. | Must | Each weak criterion has a “Practise this” button that opens a Tutor set or scenario targeting it. |
-| E-06 | Progress history. | Should | Line chart of each criterion over time, plus totals for sessions and minutes practised. |
+| E-01 | Four-criteria assessment. | Shipped (Pronunciation only) | Radar lists Fluency, Vocabulary, Grammar and Pronunciation. Only Pronunciation has a score: the read-aloud word match, labelled “Độ khớp từ khi đọc”. The other three stay empty until a validated scoring method exists (Roadmap). |
+| E-02 | Radar chart. | Shipped | The chart draws when at least one criterion has a score. With no score, Radar shows “Chưa có điểm kỹ năng” (`pages/radar.js`). The previous-period overlay is Roadmap. |
+| E-04 | Estimated CEFR band for free speaking. | Shipped · ước lượng AI chưa kiểm định (local, hosted release pending) | The two free-speaking activities show eligible estimates and evidence. Profile and Radar aggregate the last three eligible samples (Section 7.3). |
+| E-05 | Practise from the radar. | Shipped | Each criterion has a “Luyện ngay / Practise this” button. The Grammar row links to the saved directions sentence when one exists. |
+| E-06 | Progress totals. | Shipped | Radar shows practice sessions and minutes spoken. A line chart over time is Roadmap. |
 
 ## **5.4 Cross-Cutting Features**
 
-**Account release checks (X-01).** Verify a fresh account starts with empty progress and cannot inherit a leftover session. A previously saved account can recover its own browser session and load the matching account's progress. A second account on the same browser cannot see that progress. Two tabs for the same account preserve independent practice updates, and an explicit reset works even from an older tab. Verify email linking preserves account identity. Check successful OTP delivery and the failure state, then confirm on a second device exactly which profile and review fields restore. Section 8.3 records the current delivery evidence.
-
-| ID | Requirement | Priority | Acceptance criteria |
+| ID | Requirement | Status | What the build does (acceptance) |
 | :---- | :---- | :---- | :---- |
-| X-01 | Learner accounts. | Must | Two-step onboarding. **Step 1** collects name, date of birth and optional gender; no email is required. A date of birth under 18 adds a required guardian-consent checkbox (Section 9). **Step 2** collects the learner's place (X-06). A new account starts with 0 XP, a 0-day streak, and empty practice history and review words. Each account has its own device progress and sync queue. Linking email by OTP preserves the account and its progress. On the same browser, verified email sign-in restores that account's saved progress. On another device, email sign-in restores the synced profile and review words. XP, streak, and lesson progress are device-local in the current build. Detailed validation and navigation are in Appendix C.4. |
-| X-02 | Onboarding and placement. | Should | A 2–3 minute speaking task estimates the starting CEFR level (A1–C1), sets AI language difficulty and selects the default curriculum level; learners may still browse other levels. |
-| X-03 | Bilingual interface. | Must | Vietnamese is the default. Instructions, feedback explanations and Tutor explanations follow the Vietnamese/English interface toggle. What learners hear and say during English practice remains English. |
-| X-04 | Persistent AI Tutor. | Should | AI Tutor panel available on all tabs with context of the learner’s recent errors. |
-| X-05 | Teacher dashboard. | Won't (this version) | Out of scope: EchoLạc is used by individual learners, with no classes. "Teacher" means the reviewer who verifies content (R-13, Section 6 lesson plan). |
-| X-06 | Place-themed interface. | Should | Onboarding step 2, "Nơi gắn bó với bạn", has a Hometown / Destination toggle and 9 place cards: Đà Nẵng, Hội An, Huế, Hà Nội, Hạ Long, Sa Pa, Đà Lạt, TP. Hồ Chí Minh, or "somewhere else". Picking one instantly repaints the whole interface with that place's scenery (~400 ms crossfade): main colours, a patterned frame, a background illustration covering the full page height, and a light ambient animation. Back keeps step-1 data; Skip uses the default theme; "Bắt đầu hành trình" saves `{placeType, placeId, themeId}` and the theme persists after reload. The learner can change it later in Profile. Text contrast is ≥ 4.5:1 in every theme, and motion stops under reduced-motion settings. Theme designs and detailed interaction rules are in Appendix C.3. |
+| X-01 | Learner accounts. | Shipped | Two-step onboarding (Appendix C.4) with no email. A date of birth under 18 adds a guardian-consent checkbox. The account starts as an anonymous Supabase session after the learner agrees to the terms. An optional Cloudflare Turnstile check runs first when a site key is configured. A new account starts with 0 XP, a 0-day streak and an empty error list. Profile → Gắn email links an email by one-time code and keeps the same account. On another device, email sign-in restores the profile, place, voice settings, consent, synced error items and review cards. XP, streak and lesson progress stay on the device. Each account has its own browser storage, so a second account on the same browser cannot see the first account's progress. |
+| X-03 | Bilingual interface. | Shipped | Vietnamese is the default. Instructions, feedback and explanations follow the Vietnamese/English toggle. Practice content stays English. The tourist role always uses English. |
+| X-06 | Place-themed interface. | Shipped | Onboarding step 2, “Nơi gắn bó với bạn”, has a Quê hương / Điểm đến toggle and 10 cards: Đà Nẵng, Hội An, Huế, Hà Nội, Hạ Long, Sa Pa, Đà Lạt, TP. Hồ Chí Minh, Nha Trang and Nơi khác (`THEMES` in `app.js`). Picking one repaints the app with that place's colours, frame, full-height scenery and ambient animation. The choice `{placeType, placeId, themeId}` persists and can be changed in Profile → Settings. Details are in Appendix C.3. |
 
 ## **5.5 Camera-Based Cultural Learning**
 
-### 5.5.1 Goal and Scope
+### 5.5.1 Scope
 
-Learners photograph a famous landmark with their phone camera and receive a likely landmark name, then access its English-learning content. The target is **25 landmark classes plus one `khac` class, 26 classes in total**. The full list of 25 landmarks is **to be supplied by the team**; the two trial classes in Section 8.3 are not the full release scope.
+Learners photograph a landmark, or scan it live, and get a likely landmark name and its result card. The model is **single-label image classification** over five classes, run in the browser with TensorFlow.js: Cá chép rồng, Cầu Rồng, Cầu Sông Hàn, Công viên APEC and Tượng Quan Âm – Chùa Linh Ứng (`model/metadata.json`, model v4, MobileNetV3Large). It does not detect objects, recognise other places or prove the learner's location. There is no trained “other” (`khac`) class.
 
-This is **multi-class, single-label image classification**: one RGB image produces a probability vector and exactly one top-1 class. The application can decline to accept that class. It does not draw object-detection boxes, identify every landmark in a scene, recognise arbitrary objects or establish the learner's physical location. `khac` represents images outside the supported landmark classes, not another destination.
+Entry: Home → Camera. The app checks GPS first (`components/location-status.js`). If GPS works and finds no supported place nearby, the camera button is replaced by “Xem địa danh được hỗ trợ” and general practice. If GPS is denied or unavailable, the camera still opens and the result is image-only. Manual place selection is always available.
 
-The target uses image classification as the primary recognition mechanism and treats GPS as optional nearby-place context. In v19, the interface offers capture and live scan after finding a supported nearby place. When GPS is denied, unavailable or finds no supported place, learners can select a place manually. The model runs locally and uses its trained classes.
+### 5.5.2 Acceptance
 
-### 5.5.2 Functional Acceptance Criteria
-
-| ID | Requirement | Priority | Acceptance criteria |
+| ID | Requirement | Status | What the build does (acceptance) |
 | :---- | :---- | :---- | :---- |
-| C-01 | Landmark image classification. | Could | The release classifier targets 25 landmarks plus khac. Each image returns one top-1 label and its softmax score, indexed by the paired labels.txt. Classification works without GPS permission. Partial experimental models are explicitly labelled with their actual class coverage. |
-| C-02 | Manual location selection and retry. | Could | Retake and manual browsing are available for uncertain, khac, model-loading failure or denied/unavailable camera access. Browsing does not imply successful recognition. GPS denial does not disable classification. |
-| C-03 | Camera capture. | Could | Explain camera use before requesting permission. Provide live preview, framing guide, capture, retake, close and a flash toggle where supported. Show processing and permission/error states in Vietnamese and English. If GPS is offered, show it as optional context. Do not upload or retain footage by default. |
-| C-04 | Confidence rejection and stable predictions. | Could | Apply the decision rules in Section 5.5.3. Initially reject landmark predictions below 0.7 as uncertain; reject khac at any score. A top-1 minus top-2 margin (provisionally 20 percentage points, as used in the team's v3 test) may be added as a second uncertainty condition; calibrate the threshold and margin together on validation data. For live recognition, smooth predictions over consecutive frames before accepting a landmark. Record and validate the smoothing window/rule per release. Display only real prediction scores, describe them as model confidence rather than verified correctness, and never auto-open a lesson for a rejected result. |
-| C-05 | Supported-location and model-release management. | Could | Edit cultural content without changing application code. A new recognition class requires training data, retraining/fine-tuning, evaluation and a versioned model/labels release; editing the location database alone does not teach the classifier. Validate label count/order, preprocessing and label-to-location mapping before enabling a release. Disabled or unverified locations do not open lessons. Licensed references, including any optional Street View use, retain attribution and usage restrictions. |
-| C-06 | Location lesson. | Could | After identification, a lesson shows the photo, Vietnamese and English names, short introduction, historical background, 3–5 interesting facts, vocabulary, pronunciation guidance, example sentences and conversation questions, organised as Discover, Learn English and Practice, with a progress indicator. |
-| C-07 | Contextual vocabulary. | Could | Word and phrase cards show the English definition, Vietnamese translation, example sentence and pronunciation help. |
-| C-08 | AI conversation about the location. | Could | The AI acts as a friendly tutor, asks about the location, encourages the learner to explain local culture, corrects important mistakes, suggests more natural expressions and adapts to the learner's level. It separates verified cultural information from generated language examples, and says so when verified information is insufficient. |
-| C-09 | Demo Mode. | Could | Demonstrate the journey without paid recognition services using manual selection, labelled sample data or an actual available local model. Distinguish simulated output from real inference and state the model's actual class coverage/version. Do not present the two-class trial or the existing Teachable Machine model as a trained 26-class release. |
+| C-01 | Landmark image classification. | Shipped (5 classes) | Each image or live frame returns the top label and its score, indexed by the labels in `model/metadata.json`. Classification works without GPS permission. The 25-landmark release with `khac` is Roadmap. |
+| C-02 | Manual selection and retry. | Shipped | Retake and manual place selection are offered for uncertain results, failed model loading and denied or unavailable camera. Manual selection never claims recognition. |
+| C-03 | Camera capture. | Shipped | Camera use is explained before the permission prompt, which is requested within the tap. Live preview, capture, retake, close and a flash toggle where the device supports it. Errors (blocked, in use, no HTTPS) offer “Thử lại”. Footage is not uploaded or stored. |
+| C-04 | Confidence rules. | Shipped | A landmark is accepted only with score ≥ 0.85 and a lead of at least 0.20 over the second class. Live scan also needs 800 ms of stable predictions (`lib/camera/config.js`). The app shows real scores, called model confidence. A rejected result never opens a lesson by itself. |
+| C-05 | Content and release management. | Shipped | Place facts and sources live in `assets/data/locations.js` and `assets/data/locations-danang.js`. Lessons come only from the local authoring tool after owner approval (Section 5.7). A new class needs new training data, retraining and a new model release in `model/`. |
+| C-06 | Location lesson. | Chưa mở | The result card shows the place's facts and sources. Its learning ways show “Chưa mở” with the reason, because the published catalog has no lesson yet (Section 5.7). |
 
-### 5.5.3 Recognition Decisions and Interface States
+### 5.5.3 Recognition Outcomes
 
-| Model/application result | Learner-facing behaviour | Lesson access |
+| Situation | Learner sees | Lesson access |
 | --- | --- | --- |
-| Top-1 is a supported landmark, score ≥0.7 and live-frame stability rule passes | Show the proposed landmark, actual model confidence and an action to start its lesson | Offer only the enabled location's teacher-verified content |
-| Top-1 landmark score <0.7, or live result is not stable yet | “Không chắc chắn” / “Not sure”; ask for another view or offer manual selection | Do not open a lesson automatically |
-| Top-1 is khac, including at high confidence | “Không thuộc địa điểm được hỗ trợ” / “Not a supported landmark”; offer retake or manual selection | No recognised-landmark lesson |
-| Label is unmapped, location disabled/unverified, or model/labels contract is invalid | Explain that recognition/content is unavailable; offer retry/manual browsing as appropriate | Do not guess a class mapping or open unverified content |
-| Camera denied/unavailable, model failed to load or inference failed | A specific recoverable error and next step, without fabricated prediction scores | Manual browsing remains available |
+| Accepted landmark that agrees with GPS | The landmark, its model confidence and its result card | Result card |
+| Score or lead below the rules, or live result not yet stable | “Không chắc chắn / Not sure”, with retake or manual selection | None until the learner confirms a place |
+| No GPS, or GPS finds no supported place in range after a photo | The image result marked as needing confirmation; the learner confirms or picks the place (`lib/camera/matching.js`, cases D and F) | After confirmation |
+| Camera denied, model failed to load or inference failed | A specific error and next step, with no invented score | Manual selection |
 
-**0.7 is a proposed starting threshold**, not a calibrated correctness guarantee. A softmax score is relative to the model's known classes; it is not proof that an unfamiliar image belongs to one of them. Live-frame smoothing may average probability vectors over a rolling window, but the window length, sampling interval, stability test and allowable delay remain **to be measured and specified**. A still photo uses the single-image rule; it must not claim multi-frame validation.
+The 0.85 threshold and 0.20 margin were chosen on 41 evaluation images, 36 of them with AI-assisted labels awaiting team confirmation ([v4 evaluation](docs/camera-v4-diagnosis.md)). They are not a calibrated guarantee. Place content stays labelled unverified until a teacher checks it (R-04).
 
-**v19 decision rules.** Model v4 uses a 0.85 threshold and a 20-point top-1/top-2 margin for photos and live scan. Live scan also requires 800 ms of stable predictions and offers confirmation or “Not this place”. Still photos are cross-checked with GPS and disagreements require confirmation. The five classes are listed in Section 8.3. The `khac` case in the target table requires a future model. The test photos used to select the threshold are documented in the [v4 evaluation](docs/camera-v4-diagnosis.md).
+## **5.6 Conversation, Feedback and Practice Features**
 
-The target flow distinguishes permission, model loading, capture, processing, supported and uncertain outcomes, `khac`, and recoverable errors. Instructions follow the interface language (X-03). The v19 trial can show lessons with an unverified label. Teacher verification remains a release requirement (R-04).
+**Live roleplay rules (R-03, R-04).** The server reads the character's persona, the scenario's facts, level and target words. Replies are English, one or two short sentences, then one simple question. The character stays in character, uses only the scenario facts, never asks for names, age, school, contact details or location, and turns off-topic requests back to the lesson. The server screens the learner's input and the full reply for contact details and personal questions, and discards client-sent history before calling a provider (Section 9).
 
-## **5.6 Conversation and Feedback Behaviour (R-03, R-04, R-08, R-10, X-04)**
+**Directions roleplay exercise (R-08, R-10, E-05).** A written subject–verb agreement exercise on a fictional bridge checks `have` and `has`. A recognised mistake is saved with its correction to Tutor. The Radar Grammar row links to it, and retrying updates its review status.
 
-**Testing-build acceptance (R-03, R-08, X-04).** Check scripted practice independently of live AI. In live mode, the mic transcribes locally and lets the learner review or edit the text before sending. If the learner denies mic access or the model cannot load, typing remains available. Test a successful in-character reply and the fallback to scripted practice when live service fails or reaches quota. In Tutor, a failed AI explanation leaves the existing practice tip available. Verify structured feedback and error capture separately before claiming the full loop. See Sections 8.2 and 9 for data flow and eligibility.
+**Kiểm tra câu (sentence check, R-08).** In Tutor, Directions roleplay and the landmark Speak step, the learner types an English sentence and taps “Kiểm tra câu”. Before the first check the learner must agree that the sentence goes to LanguageTool (Germany). No request is sent before consent. The `grammar-check` function sends the text to the public LanguageTool API (en-US) and returns each error's position, message and up to three suggestions. The app underlines each error. Tapping one opens a sheet with the suggestion and a short Vietnamese explanation from the AI tutor; without AI, LanguageTool's own message is shown. Each match that maps to a grammar category and has a suggested fix is saved to Tutor as a grammar item (closed grammar categories, Section 6; `recordGrammarErrors()` in `lib/grammar-check.js`). Limits (`supabase/functions/_shared/grammar-check.ts`, migration 0014): 300 characters per sentence, 20 checks per account and 200 per project per UTC day, 20 per minute project-wide, 8-second provider timeout. When a limit is reached, the box shows “Chưa mở” with the reason.
 
-**Directions Roleplay exercise (R-08, R-10, E-05).** A written subject–verb agreement exercise uses a fictional bridge. It checks `have` and `has` and saves a recognised mistake with the sentence and correction in the local Tutor queue. The Radar grammar row links to the item, and retrying updates its review status. Practice grammar feedback uses fixed rules. A live Tutor explanation for a saved item uses a separate AI request when the item has scenario context.
+**Ngữ pháp theo chủ đề (grammar by topic).** Roleplay menu → Luyện tập → “Ngữ pháp theo chủ đề”. The learner picks a level (A1–B2), then one of 23 topics (`content/grammar/index.json`: 11 at A1, 5 at A2, 3 at B1, 4 at B2) taken from the CEFR-J Grammar Profile. Each topic has a short self-written rule, five English–Vietnamese example sentences from Tatoeba with their author and a play button, and five exercises (fill the gap, order the words) built from Tatoeba sentences. A wrong answer is saved to Tutor. A score of 80% or more marks the topic learned (`components/grammar-practice.js`).
 
-**Speaking activities on existing screens.** Hometown Story opens from the Roleplay menu and the Home place card. It offers a 60-second timer, recording and local replay. Online feedback offers one main suggestion and up to two rewrites whose quoted originals must appear in the transcript. Trainee Guide opens from a recognised or manually confirmed place with a sample. It reads that place's script using browser speech synthesis and offers up to 30 seconds of practice. Read-aloud feedback reports word match. Both activities offer self-practice and require the server eligibility flag, the Profile audio-upload setting and explicit consent for the clip before sending audio (Section 9). A CEFR estimate requires a validated rubric and sufficient evidence.
+**Ôn tập 5 phút (daily review, T-06).** Home and the notification bell offer up to five due words per day (`data/pron-review.js`). The learner listens and self-rates each word, and SM-2 schedules the next review. Cards sync to `srs_cards` when a cloud session exists; the newer review wins. Learners can add their own words with “+ Thêm vào ôn tập” on a dictionary result or “Thêm từ của bạn” in Tutor, up to 500 per account (`components/user-words.js`). A learner-added card keeps the meaning, IPA, an NGSL level tag when one exists, and `source = 'user'`. Learners edit or delete their words in the review screen.
 
-**Daily review and reminders.** Home offers up to five due words from actual Tutor practice. The notification bell links to review when words are due. Learners listen and self-rate each word. SM-2 schedules the next review within that account's browser storage. Profile → Settings offers opt-in Web Push and a reminder time in the device time zone. Setup requires a compatible browser, a synced session, notification permission, VAPID configuration and a recent server dispatch. The unavailable state explains why reminders cannot be enabled.
+**Hometown Story and Trainee Guide.** Hometown Story opens from the Roleplay menu and the Home place card: a 60-second timer, recording and local replay. Online feedback gives one main suggestion and up to two rewrites whose quoted originals must appear in the transcript. Trainee Guide opens from a recognised or confirmed place that has a guide script: the script is read by browser speech synthesis, and the learner practises for up to 30 seconds; feedback is word match against the script. Both send audio only with the server eligibility flag, the Profile voice-upload setting and consent for that clip (Section 9). Neither estimates a CEFR level.
 
-**Daily review (T-06).** Home's study area and the notification sheet offer a short review of saved pronunciation words that are due. Self-rating each word schedules the next review using SM-2. The device schedule belongs to the active account. Test the due, complete and empty states and a switch between accounts on one browser.
+**Nhắc học (reminders).** Profile → Settings lets the learner opt in, pick a time in the device's time zone and turn reminders off. The browser asks for notification permission only after opt-in. A cron job calls the `reminders` function every five minutes, and the notification opens Home with fixed text. The setting shows “Chưa mở” with the reason when the browser lacks Web Push, the session is not synced, VAPID is missing or the server has not confirmed a recent cron run.
 
-**Learning reminders.** Profile settings let the learner opt in, choose a time in the device's time zone and turn notifications off. Ask browser permission only after the learner opts in. Use a generic notification that opens Home. Unsupported devices or an unavailable scheduler display a reason. Confirm receipt on an actual subscribed device before marking production delivery verified.
+**Nguồn & giấy phép (Sources & licences).** Profile → Settings lists every external source with its author, licence and link (`assets/data/learning/sources.json`): CEFR-J Grammar Profile, Tatoeba, NGSL, the Free Dictionary API (Wiktionary data), LanguageTool and CMUdict.
 
-- Each character uses its persona, the learner's estimated CEFR level, the scenario's verified fact sheet and target vocabulary.
-- Reply length and complexity follow the learner's CEFR band (Section 2.3): 1–3 short sentences at A1–B1 and longer connected replies at B2–C1. Replies end with a question so the learner has something to answer. Session length follows R-03.
-- Landmark facts, dates, names and history come only from the fact sheet. If the sheet does not cover a question, the character says it is not sure. Production exposes only scenarios whose teacher-controlled verified flag is true.
-- Characters stay on topic, use language appropriate for under-18 learners and politely steer unrelated requests back to the scenario while remaining in character.
-- Pronunciation below the initial threshold in Section 7.2 and sentences with grammar issues create error items automatically. Each item retains its category, word or sentence and source session; no learner action is required.
-- Low-confidence speech recognition shows a retry message such as “Didn't catch that, try again” and contributes no score to the learner's record. Feedback never blames learners for recognition errors.
-- Grammar feedback, error classification and session summaries must have validated structured fields before being stored. The persistent Tutor shares learner-level and recent-error context across screens (Section 4.3).
-- Friendly feedback and recording states follow Appendix C.7; all proposed timing and scoring targets still require measurement.
+**Feedback tone.** Feedback follows Appendix C.7. Low-confidence speech recognition asks for another try and records no score. Feedback never blames the learner for a recognition error.
 
 ## **5.7 Leveled Cultural Curriculum (R-13)**
 
@@ -323,17 +281,19 @@ The first curriculum module is Đà Nẵng. Its draft lesson plan is `Giáo án 
 - **Intake rule.** A lesson becomes a scenario only after: (1) each fact has been matched to its source and copied into the fact sheet with that source; (2) time-sensitive facts carry an “as of” date (R-04); (3) the lesson has been reframed as a conversation in which the learner explains, recommends or interprets for a visitor (Objective O3); (4) it has R-02 vocabulary and a pronunciation focus whose category is a Section 6 id, linked where possible to the matching unit of the pronunciation lesson plan; and (5) a teacher has set its verified flag.
 - **App activities.** Classroom activities that the app cannot deliver, such as tasting food, are replaced with an app interaction: describing a photo, roleplay with an AI character or a Tutor drill.
 - **Sensitive topics.** War, colonial history and administrative or political decisions are presented factually and neutrally as background to culture. Activities ask learners to describe and explain, not to judge political decisions.
-- **Level selection.** Placement (X-02) and the estimated band (E-04) choose the default level; learners can open other levels.
+- **Level selection.** Learners choose the level themselves. Placement (X-02) is Roadmap. E-04 is a practice estimate independent of lesson access, placement and the admin-set Connect level.
+- **Status.** The 29 scenarios in R-01, including 19 from this curriculum and the camera landmarks, are shipped and labelled unverified. No scenario has its verified flag set.
 - **One place, many ways to learn (owner, 01/12/2026).** Learners reach a landmark through the Camera, not a map:
-  1. They take a photo of the landmark. If the image model is not sure, or GPS is off or finds no supported place in range, they pick the place by hand (case F asks them to confirm; it no longer rejects).
+  1. They take a photo of the landmark. If the image model is not sure, or GPS is off or finds no supported place in range, they confirm or pick the place by hand (case F asks them to confirm; it no longer rejects).
   2. The result card shows the place's facts and sources first.
   3. Below the facts, the card offers the ways to learn that place: Read & listen, Speak, Quiz and Trainee guide. Each one opens its step of the landmark lesson at `#learn/<id>`.
   4. A place with no published lesson still shows its facts. Its learning buttons show "Chưa mở" with the reason.
-  - Lessons come from the local authoring tool and are published only after the owner approves them. The first lesson is Ngũ Hành Sơn (`marble-mountains`), on the Ma Nhai cliff inscriptions, at A2 and B1. Layout is mobile only (360–430 px). Spec: [docs/landmark-learning-spec.md](docs/landmark-learning-spec.md).
+  - Lessons come from the local authoring tool (`npm run authoring`) and are published only after the owner approves them. The first lesson is Ngũ Hành Sơn (`marble-mountains`), on the Ma Nhai cliff inscriptions, at A2 and B1. Layout is mobile only (360–430 px). Spec: [docs/landmark-learning-spec.md](docs/landmark-learning-spec.md).
+  - **Chưa mở:** the published catalog (`assets/data/landmark-learning.v1.json`) lists nine landmarks and no lesson, so every learning way on the result card shows “Chưa mở” with the reason. Reason: the Ma Nhai lesson is still a draft fixture awaiting owner approval. The app loads a fixture catalog only on localhost (`data/landmark-catalog.js`). Trainee guide opens wherever the place has a guide script (Section 5.6).
 
 ## **5.8 Da Nang Directions and Speaking Transfer**
 
-The first slice is for a Da Nang high school learner practising at A2. A2 describes task difficulty. The task uses a clearly labelled fictional map near the Dragon Bridge, with no live directions, GPS or verified claims about streets. Real routes or cultural facts need R-04 verification before being used for a school study. This slice connects R-03, T-03, E-05 and X-03 and has a separate acceptance boundary from the full Must MVP.
+The first slice is for a Da Nang high school learner practising at A2. A2 describes task difficulty. The task uses a clearly labelled fictional map near the Dragon Bridge, with no live directions, GPS or verified claims about streets. Real routes or cultural facts need R-04 verification before being used for a school study. The slice is shipped (Roleplay menu → Luyện tập nói, `#practice/directions`) and connects R-03, T-03, E-05 and X-03.
 
 | Behaviour | Slice acceptance criteria |
 | :---- | :---- |
@@ -344,45 +304,28 @@ The first slice is for a Da Nang high school learner practising at A2. A2 descri
 | Data and progress | Keep the versioned map order, listener choices, drill state and delayed unlock time on the device. Keep the recording in memory for replay in the current task. Stop capture when the tab is hidden. Release the clip when leaving or completing the assessment. The optional word-match check sends up to the first six seconds after upload consent and compares them with a sample sentence. Listener task outcomes and the optional word-match result stay separate from Radar and XP. |
 | Interface | Vietnamese and English controls and explanations, with English for the practice prompt and model words. The map and listener form are keyboard accessible and usable on a 360px viewport. |
 
-The local prototype does not satisfy the broader requirements for automatic error capture (R-10), timed automated scoring (T-04), four-axis assessment (E-01), real AI conversation (R-03) or the launch count (R-01). Those requirements keep their existing priority and acceptance criteria.
+Listener results stay on the device and never feed Radar, XP or automatic error capture.
 
 ## **5.9 Local Guide Connect (R-14 to R-18)**
 
-Local Guide Connect is designed to let a visiting tourist find a Da Nang student for English practice about an approved landmark. Slogan: "Learn Locally. Connect Globally." The pilot uses Supabase for real records and eligibility. The request and response functions are in the repository and the public request flow remains closed (Section 8.3). Unavailable actions show **"Chưa mở / Not open yet"** with the reason. Guests first see onboarding. Connect requires an account and internet access. Chat and payments are outside scope. Priority is Could. Contract details for developers are in `docs/connect-plan.md`.
+Local Guide Connect lets tourists meet a local learner for English practice at an approved public landmark. **Status: Not open on the hosted app.** The local 1:1 implementation starts with the server switch closed. Connect requires an account and internet access. The first pilot uses appointment cards. Chat, contact exchange and payments are outside the first pilot. See [the Connect plan](docs/connect-plan.md).
 
-**Roles (R-14).** The role comes from the server profile (`profiles.role` = `student` or `tourist`, `verification_status`, `level`, `age_group`); no local flag grants anything. A learner picks Student or Tourist once in Profile, which the database allows only while unverified. There are no schools, invite codes or teacher accounts (owner decision 27/11/2026). **Admins** are global: an admin account is created by the project owner in the Supabase dashboard and promoted with server-set `app_metadata.role = 'admin'` (never `user_metadata`); there is no admin signup anywhere. Admins work only from a local admin console that is never deployed, sign in with email and password plus TOTP MFA, and see nothing until the session is at `aal2`. An admin verifies learners (verification, level, age group), creates and closes supervised group sessions at approved places (the creating admin is the supervisor), reviews connection requests and blocks, and resolves reports. Security lives in the database: RLS and admin RPCs refuse anyone who is not an admin on an `aal2` session, even through the public API, and every admin action writes an append-only audit row. The public app has no admin, school or teacher screens.
+**Roles and admission (R-14).** The server owns both roles. Students open Connect from Profile and keep the existing navigation. Tourists use Discover, Connections and Profile in English. Both roles link an email, confirm it by OTP, declare that they are 18 or older, and wait for an admin to approve that declaration in the local MFA console. Email OTP confirms the email address. An admin approval records a self-declaration and does not establish identity or independently establish age. The console shows “Admin đã duyệt khai báo 18+”. Students need A2 or above, set by the admin at approval time. The new private approval record is independent of the AI metadata. Admin actions are audited and the console stays local.
 
-- **Student:** tabs Học/Home, Nhập vai/Roleplay (existing popup menu), Kết nối/Connect, Hồ sơ/Profile. Tutor and Radar stay reachable from Home shortcuts.
-- **Tourist:** tabs Khám phá/Discover, Kết nối/Connections, Hồ sơ/Profile. A tourist never sees lessons, the Tutor or learning progress; any view outside the tourist set redirects to Discover. A student opening a tourist view is redirected to Connect.
+**Journey (R-15).** A student adds one-hour time slots at approved places. A tourist chooses a place and time and sends an optional English note of at most 300 characters. The student sees the request before the availability section and can accept or decline it. The accepted card shows the display name, public place and time. A learner can review up to three self-selected English sentences from their own notes using Tutor. After the scheduled end, either party can rate the meeting or report that the other person did not show up.
 
-**Journey (R-15).** Tourist: Discover (approved places, large image cards) → place detail → list of matched students → send request → track, cancel, block or report on Connections. Student: Connect shows the safety status, availability per approved place and time slot, and incoming requests to accept or decline. The interface keeps four ideas apart: viewing a public place, finding users, sending a request, and being eligible to meet offline.
+**Server rules (R-16 and R-17).** The server requires confirmed email and rejects anonymous users on both sides. It checks the two approvals, role, A2 minimum, blocks, approved place and slot at request and acceptance. Participants see no profiles, requests or cards from a blocked pair. One-hour appointments fit between 07:00 and 19:00 Vietnam time. Store timestamps as timestamptz and display Vietnam time. The server allows five active pending requests and ten successful requests per tourist per Vietnam calendar day, and three active accepted appointments per learner. It applies the limits transactionally and returns the existing result for a retry with the same request key. Reporting and blocking remain available to participants when the pilot closes. Admin moderation is separate from participant access.
 
-**Safety rule (R-16).** A connection is allowed only when: the place is approved AND the tourist is eligible AND the student is eligible AND supervision or approval exists where required. Missing or unverifiable data counts as **not allowed**. Hiding a button is not protection: every action re-runs the check at the moment it happens, including accepting a request that was sent earlier.
+**Discovery and privacy (R-18).** The guide list shows public display name, admin-set level, selected interests and the available time. The pilot orders by available time. Distance remains unavailable until there is a suitable coarse data source. There are no participant coordinates or contact fields. The best-effort contact filter rejects common patterns in the optional note. Participants can report content it misses. Notes expire from participant reads and are scrubbed 30 days after the scheduled meeting ends. Reports are kept beyond that cutoff for moderation. Push uses the browser subscription from practice reminders and a separate Connect preference. Lock-screen notifications contain only a generic new-request notice.
 
-- **Approved places** are the existing location list only; none is added.
-- **Account status:** *eligible* = adult and verified (students also need level A2 or higher). *Awaiting approval* = student under 18, verified; the adults-only pilot (Section 9, migration 0007) has no approval path for minors, so they cannot connect until guardian consent and an approval flow exist. *Not eligible* = everything else (unverified, age unknown, tourist under 18).
-- **Under 18 (R-17).** A student under 18 never has a one-to-one connection. If minors are admitted later, only a supervised group session that matches the place and whose supervisor is an admin may include them, and such a student appears to tourists only as "supervised group session". In this pilot every request involving a student under 18 is refused (`student-awaiting-approval`). A tourist under 18 is not eligible.
-- **Supervision (R-17).** A group session is valid only while the admin who created it is still an admin; demoting the admin stops new accepts in their sessions (`session-invalid`).
-- **One-to-one** needs an eligible student with availability at that place. **Blocking** by either side stops the connection. **Minimum level** is A2.
-- **Reason codes:** `location-not-approved`, `tourist-not-eligible`, `student-not-eligible`, `student-awaiting-approval`, `minor-one-to-one-blocked`, `session-invalid`, `not-available`, `blocked`, `level-below-minimum`, `unverifiable`. Any error during the check returns `unverifiable` (not allowed). Reasons are shown in plain language.
-
-**Matching (R-18).** Ranked by 3 × shared interests + 2 × availability at the place + 1 × nearby area; ties by id. Only pairs that pass the safety rule appear. Ranking never favours the highest English level. Distance is an approximate label (under 2 km, 2–5 km, over 5 km) from the district centre, never coordinates.
-
-**Privacy.** No exact location, phone number or email is stored or shown. Verification, level and age group are set by an admin on the server and shown read-only. **Chưa mở (pilot v1):** tourist connections (tourist identity verification is not built; group sessions are visible to admins only, so a place shows "Kết nối với du khách: Chưa mở"), one-to-one meetings, students under 18, and guardian consent (needs the email phase). Profile lists blocked users; block and report write `public.blocks` / `public.reports`.
-
-| Behaviour | Slice acceptance criteria |
-| :---- | :---- |
-| Roles and navigation | Default role is Student; Profile switches role with a Demo label. Each role shows only its tab set (R-14); a tourist reaching a lesson, Tutor or progress view is redirected to Discover. Works at 360px, in Vietnamese and English, by keyboard |
-| Approved places only | Discover and place detail list only approved places with existing name, description and image; an unapproved id shows a notice and returns to Discover (R-16) |
-| Safety rule at action time | Every send and every accept re-runs the check. Changing the role, place or verification after sending cannot bypass it: an accept after the student's or tourist's eligibility changed is blocked with a reason (R-16) |
-| Under 18 | One-to-one is blocked for any student under 18; in the pilot every request with a student under 18 is refused; a tourist under 18 cannot connect (R-17) |
-| Admin | Admin actions exist only in the local admin console, never in the deployed site or service worker cache. The database refuses anon users, learners, admins without `aal2`, demoted admins and signed-out sessions on every admin read and RPC; each admin action leaves one audit row that nobody can update or delete (R-14, R-17) |
-| Reasons | Each blocked action shows a plain-language reason mapped from the reason codes; missing data is treated as not allowed |
-| Matching | Results contain no blocked or ineligible person, are ordered by the R-18 score then id, and show name, level, shared interests, approximate distance and a status label |
-| Privacy and labels | No coordinates, phone or email anywhere; no simulated toggle or sample person exists; anything not built shows "Chưa mở" with a reason; blocked users can be listed and requests cancelled (via `connect-respond`), blocked or reported |
-| Tests | Truth-table tests cover each reason code at least once, minor one-to-one always blocked, role change cannot send requests as student, accept re-checks, and stable match order |
-
-This slice does not provide real identity verification, messaging, scheduling, payments, moderation staff or server enforcement; see Section 9 and Section 12.
+| Acceptance | Expected behaviour |
+| --- | --- |
+| AC-1 | Tourist sends an eligible request. Opted-in learner receives generic push. Both parties see the appointment card after acceptance. |
+| AC-2 | Server rejects anonymous, unconfirmed, known under-18 or unapproved accounts, and blocked pairs. Participant errors avoid disclosing a block. |
+| AC-3 | Server rejects common phone, email and link patterns. Report is available for content the filter misses. |
+| AC-4 | All three quota limits are atomic and have distinct UI messages. |
+| AC-5 | Admin sees reports and no-shows. Closing the pilot stops new activity and leaves reporting and blocking available. |
+| AC-6 | Local PostgreSQL and 360/390 px browser checks cover the workflow. Test two accounts on hosted Supabase before opening. |
 
 # **6\. Vietnamese-Learner Pronunciation Error Taxonomy**
 
@@ -440,9 +383,11 @@ The four criteria follow the qualitative aspects of spoken language described in
 
 ## **7.2 Score Calculation**
 
-**Testing-build pronunciation score.** Tutor sends a consented recording for transcription, then compares the recognised words with the exercise text. Completeness is 100 × matched words ÷ reference words. The score is 100 × matched words ÷ (reference words + extra words). Both are rounded. Unclear results, including attempts matching under half the reference, receive no score. A valid result can update the overall Pronunciation criterion and an existing review item's attempts. It gives no phoneme-level diagnosis. Recognition may normalise a mispronunciation, so the score measures word recognition against the reference and requires independent validation (Section 7.4).
+Section 7.1 and the four-criterion rules below describe the assessment method EchoLạc is working towards (E-01, Roadmap). The shipped numerical score covers read-aloud word match. The free-speaking estimate uses the separate rubric in Section 7.3.
 
-**MVP scoring target.** The rules below describe the intended four-criterion assessment once the required signals are available.
+**Shipped pronunciation score (`lib/pron/`, `supabase/functions/_shared/pronounce.ts`).** Tutor sends a consented recording for transcription, then compares the recognised words with the exercise text. Completeness is 100 × matched words ÷ reference words. The score is 100 × matched words ÷ (reference words + extra words). Both are rounded. Unclear results, including attempts matching under half the reference, receive no score. A valid result can update the overall Pronunciation criterion and an existing review item's attempts. It gives no phoneme-level diagnosis. Recognition may normalise a mispronunciation, so the score measures word recognition against the reference and requires independent validation (Section 7.4).
+
+**Target scoring method (E-01, Roadmap).** The rules below describe the intended four-criterion assessment once the required signals are available.
 
 * Each criterion is scored 0–100% per session as the average of its sub-criteria.
 
@@ -452,19 +397,17 @@ The four criteria follow the qualitative aspects of spoken language described in
 
 * The initial pronunciation error-capture threshold is **60/100** (`PRON_THRESHOLD`): a word below this threshold creates an error item under R-10.
 
+* `TUTOR_WEIGHT`, `PRON_THRESHOLD` and the mastery values live in `lib/pron/constants.js`. The shipped build already uses `TUTOR_WEIGHT` to blend each valid read-aloud score into the Pronunciation criterion (`lib/pron/score.js`).
+
 * These weights and thresholds are pilot starting assumptions, not validated findings. Recalibrate them using teacher-rated evidence (Section 7.4). Mastery uses the separate rule in T-05.
 
-## **7.3 Indicative CEFR Mapping**
+## **7.3 Indicative CEFR for Free Speaking (E-04)**
 
-| Average score | Indicative band | Description |
-| :---- | :---- | :---- |
-| 0–39% | A1 | Can handle very simple, rehearsed exchanges |
-| 40–59% | A2 | Can manage short social exchanges on familiar topics |
-| 60–74% | B1 | Can describe experiences and places with reasonable fluency |
-| 75–89% | B2 | Can interact with fluency and spontaneity on a range of topics |
-| 90–100% | C1 | Can explain and interpret cultural topics fluently and precisely, sustaining extended talk |
+The 60-second Hometown Story and 30-second Trainee Guide free-speaking attempts use an original A1–C1 rubric in the existing voice-practice feedback call. It covers task fulfilment, coherence, vocabulary and structure range, accuracy, and continuity visible in the transcript. Word count and timing-derived words per minute are descriptive only. Read-aloud uses the word-match path in Section 7.2.
 
-*These cut-off points are initial assumptions. They must be calibrated against teacher ratings during the pilot and should never be presented to learners as an official certificate. C2 is outside this version. The B2 and C1 bands have the least evidence: automatic scores may not separate them reliably, so they need validation with advanced learners (Section 7.4) before being shown with the same confidence as lower bands.*
+The server returns a one- or two-level range including the median criterion band. A sample needs at least 30 words, the existing speech-recognition quality check, medium or high AI confidence, and an exact excerpt for each criterion. Invalid estimates are omitted while valid practice feedback is preserved. Each displayed estimate includes “Ước lượng của AI, chưa được giáo viên kiểm định. Không phải chứng chỉ.” Details show the five excerpts for the current result only. Profile and Radar display the median of each endpoint over the latest three eligible attempts and show how many more are needed until then. The estimate serves practice feedback and does not determine lesson access, placement or Connect eligibility.
+
+See the [decision and rubric notes](docs/cefr-estimate-options.md) and the [CEFR Companion Volume](https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4). Teacher validation remains planned under Section 7.4.
 
 ## **7.4 Validity Check**
 
@@ -480,97 +423,75 @@ To show the judges that the AI scoring is trustworthy, the team should run a sim
 
 <a id="technology"></a>
 
-# **8\. Technology Direction**
+# **8\. Technology**
 
 ## **8.1 Platform Decision**
 
-**Recommendation: responsive web application (installable as a Progressive Web App) for the competition prototype and pilot.** The project concept describes a web-based platform, while an earlier draft mentioned a dedicated mobile app. A web app is recommended for this phase because it runs on students’ phones and school computers without app-store approval, modern browsers support microphone and camera access, and the team ships one codebase. A native mobile app can be considered after the pilot if needed.
+EchoLạc is a responsive web app, installable as a Progressive Web App. It runs on students' phones and school computers without app-store approval, and browsers give it microphone and camera access. Native apps are outside this version (Section 3).
 
-## **8.2 Target Architecture**
+## **8.2 Current Stack**
 
-The following target choices consolidate the specific stack previously recorded in AGENTS.md. They describe the intended implementation, not services already connected. Model identifiers are project configuration targets; verify provider availability before integration and report any necessary change explicitly. They do not choose the coding agent's model.
+These are the services and libraries the v26 code uses. How to configure them is in [README.md](README.md).
 
-| Layer | Choice |
+| Layer | What runs |
 | :-- | :-- |
-| App | Next.js (App Router) + TypeScript (strict) + Tailwind CSS, PWA manifest + service worker |
-| Charts | Recharts (radar E-02, progress lines E-06) |
-| Auth + DB + storage | Supabase: Postgres with row-level security; anonymous sign-in in the testing stage (X-01); no audio storage |
-| LLM | Claude API: `claude-haiku-5-5` for live character turns (latency), `claude-sonnet-5-5` for grammar feedback, error classification, tutor explanations and session summaries |
-| Speech | Azure AI Speech for ASR with word timings, pronunciation assessment at phoneme and word level, and neural TTS (en-GB, en-US, en-IN, en-AU) |
-| Recording | Browser MediaRecorder API, push-to-talk |
-| Spaced repetition | `ts-fsrs` (T-06) |
-| i18n | `next-intl`, messages in `messages/vi.json` and `messages/en.json` |
-| Validation | `zod` at every trust boundary: request bodies, LLM JSON output, speech-service responses |
-| Tests | Vitest for `lib/`; Playwright smoke test of the loop |
+| App | Static HTML, CSS and plain JavaScript with no framework. Scripts load with `defer` in `index.html`. The CSP has no `'unsafe-inline'`; markup uses `data-click`/`data-style` (`lib/dom-actions.js`). PWA: `manifest.webmanifest`, `sw.js` and `lib/pwa.js`. |
+| Build and hosting | `node scripts/build-site.cjs` copies the allowlisted public files (`scripts/site.cjs`) into `dist/` and writes `config.js` and `_headers`. Cloudflare Workers static assets serves `dist/` (`wrangler.jsonc`) and rebuilds on every push to `main`. Netlify credits ran out on 1 December 2026, so `echolac.netlify.app` stays at v24 and is no longer deployed. |
+| Accounts and data | Supabase: anonymous sign-in, email one-time codes, Postgres with row-level security, local-first sync from `lt:` browser storage (`lib/cloud/`). The browser holds only the publishable key. Optional Cloudflare Turnstile before anonymous sign-in. |
+| Server functions | Supabase Edge Functions: `converse`, `pronounce`, `voice-practice`, `grammar-check`, `reminders`, `connect-request`, `connect-respond`. Request bodies and provider JSON are checked with `zod` before use. |
+| Live roleplay and AI tutor | `converse` calls Groq Chat Completions with `openai/gpt-oss-20b` (low reasoning effort, 1,024-token limit) and falls back to Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it` (1,024 tokens) when Groq fails and Cloudflare is configured; 15-second timeout per provider (`supabase/functions/_shared/ai.ts`). The full reply is validated before the app shows it. |
+| Speech-to-text on the device | `onnx-community/whisper-tiny.en` (q8) in a Web Worker through Transformers.js 3.7.6 (`lib/asr-worker.js`). About 65 MB on first use, then cached. Audio never leaves the device. |
+| Cloud speech scoring | `pronounce` and `voice-practice` send consented 16 kHz mono WAV to Groq `whisper-large-v3-turbo`. The app scores words as in Section 7.2. |
+| Text-to-speech | Pre-rendered Kokoro-82M clips for lesson samples and fixed lines (`assets/audio/`), British and American. Browser speech synthesis plays everything else. |
+| Sentence check | `grammar-check` calls the public LanguageTool API. |
+| Dictionary | Free Dictionary API (`api.dictionaryapi.dev`, Wiktionary data) from `lib/dictionary.js`. |
+| Camera | TensorFlow.js in the browser, model v4 in `model/` (Section 5.5). |
+| Spaced repetition | SM-2 in `data/pron-review.js`, synced to `srs_cards`. |
+| Reminders | Web Push with VAPID keys. A `pg_cron` job (`echolac-learning-reminders`, every 5 minutes) calls `reminders/dispatch` through `pg_net`. |
+| Local-only tools | Connect admin page (`npm run admin`, `admin/`) and lesson authoring tool (`npm run authoring`). Neither is built or deployed. |
+| Tests | `npm run check` (syntax, asset paths, 300-line limit), `npm test` (Node test runner, `tests/`), `npm run test:e2e` (Playwright at 360 px). |
 
-**Testing-stage build path (decision 22 November 2026).** Until a budget and a larger pilot exist, the build follows these choices instead of the matching target rows above. They are free, need no payment card and are sized for a few testers:
-
-| Layer | Testing-stage choice |
-| :-- | :-- |
-| App | Existing static HTML/CSS/JavaScript prototype plus a PWA manifest and service worker; Next.js migration is postponed |
-| Auth + DB | Supabase anonymous sign-in, Postgres tables with row-level security, local-first sync from `lt:` storage; publishable key only in the browser |
-| Pronunciation scoring | Supabase Edge Function `pronounce` calls Groq Speech-to-Text with `whisper-large-v3-turbo` after explicit upload consent. It verifies the session and checks the server eligibility flag (Section 9), accepts 16 kHz mono 16-bit WAV up to 15 s, and reserves quota before calling Groq. The app computes word-level scores as specified in Section 7.2. The earlier on-device wav2vec2 scorer was removed from the default path on 28 November after testers reported recognition failures. |
-| Model audio (T-04) | Pre-rendered Kokoro-82M clips for lesson samples and fixed lines, served as static files. Browser speech synthesis provides fallback playback and reads dynamic replies. |
-| ASR (live Roleplay) | `onnx-community/whisper-tiny.en` (q8) runs in a Web Worker via Transformers.js and WebAssembly. Microphone audio stays on the device. The learner reviews the transcript in the input field and submits it as text. The model and runtime may need an initial download. |
-| Spaced repetition | Daily review uses SM-2 for up to five due Tutor words, with an account-scoped browser schedule. The `srs_cards` table is outside the current review path. `ts-fsrs` remains the target for T-06. |
-| LLM | Supabase Edge Function `converse` tries Groq Chat Completions (`openai/gpt-oss-20b`, low reasoning effort), then Cloudflare Workers AI (`@cf/google/gemma-4-26b-a4b-it`) when configured. Live roleplay and Tutor explanations require an online, authenticated session and the eligibility flag (Section 9). The network request uses the scenario and screened current input. The server validates the complete reply before returning it. On quota exhaustion or service failure, Roleplay offers scripted practice and Tutor retains the local tip. |
-| Speaking activities | Supabase Edge Function `voice-practice` uses Groq `whisper-large-v3-turbo` to transcribe eligible recordings. Story edits use the configured LLM path and are checked against the transcript. Guide read-aloud mode compares the transcript to the place's script with the shared word matcher. |
-
-The camera target uses **MobileNetV3Large image classification with TensorFlow.js inference in the browser**, specified in Section 8.5. Browser MediaDevices supplies camera frames; Geolocation is optional supplementary context, not a prerequisite for recognition. Map or Street View references, if used, must respect licensing, attribution and caching terms. An open phoneme-recognition model remains a research alternative for speech, separate from the landmark classifier.
+Applied Supabase migrations are 0001–0010, 0012, 0013 (reminder cron, applied in production without a file) and 0014. `0011_reviewed_adult.sql` is in the repository and is **not** applied.
 
 <a id="current-prototype-status"></a>
 
 ## **8.3 Current Prototype Status**
 
-**Release evidence, 30 November 2026.** The [deployment handoff](docs/handoff-codex.md) records HTTP 200 from the [public site](https://echolac.netlify.app/) and its `echolac-v19` service worker at 02:33 ICT, and a successful Groq live roleplay response. The documentation review checked the repository at `1ee09d9`, a reminder server fix after the v19 release commit `ff7a5ee`. The public URL could not be reached from the review environment, so hosted observations below are attributed to the handoff.
+**Release evidence, 1 December 2026** ([handoff](docs/handoff-codex.md), top section). The Cloudflare site served `sw.js` with `echolac-v26`. `/index.html` redirected to `/`, and the page, scripts and `config.js` carried the CSP header. Chrome offered to install EchoLạc. Locally, `npm.cmd run check` passed and `npm.cmd test` passed 229 cases. Playwright passed 34 cases; the admin case passed when run again with CDN access.
 
-| Area | Build and release evidence | Verification still needed |
+| Area | Evidence | Still to verify |
 | --- | --- | --- |
-| Web, PWA and navigation | Static Netlify build. The PWA precaches the application shell and fetches larger resources as needed. Home opens Tutor, Radar and camera. Roleplay opens the cultural journey, Da Nang quiz, directions activities and Hometown Story. Profile offers settings and account controls. | Installation and offline use on target phones. |
-| Accounts and sync | Profile and review items sync through Supabase. XP, streaks, lesson progress and the daily review schedule stay in account-scoped browser storage. Email OTP links to or recovers the same Supabase account. The handoff reports Gmail SMTP configured following the earlier Resend test restriction. | Public OTP receipt, account recovery on another device and the exact fields restored. |
-| Live Roleplay and Tutor | Handoff records success through `converse` v5 and Groq `openai/gpt-oss-20b`. Roleplay can transcribe locally with Whisper tiny.en q8 after a first download of about 65 MB. Tutor can request a text explanation for a saved item with scenario context. | Actual mic-to-text on phones, subtitle updates while a reply arrives, fallback and live Tutor explanations. |
-| Read-aloud and other speaking activities | Handoff records deployment of `pronounce` v3 and `voice-practice` v1. Tutor uses Groq Whisper word match. Directions offers optional word match on the first six seconds. Hometown Story and Trainee Guide offer local practice and eligible cloud feedback. | Successful scored and feedback attempts on a phone, latency and comparison against independent teacher ratings. |
-| Directions review and Radar | One scripted written correction can go to Tutor and be tracked from Radar. Tutor read-aloud can populate the word-match axis. Radar draws when any axis has a score, leaves unscored skills blank and omits the CEFR estimate. | Spoken-turn error capture and validated four-skill assessment. |
-| Daily review and reminders | Due words and SM-2 scheduling are implemented locally. The handoff reports `0012` and reminder configuration on production. The recorded cron 403 prompted the server fix at `1ee09d9`. | HTTP 200 from scheduled dispatch after the fix, successful push delivery, rescheduling and opt-out on a phone. |
-| Camera | TensorFlow.js model v4 runs in the browser for Cầu Rồng, Cầu Sông Hàn, Công viên APEC, Tượng Quan Âm and Cá chép rồng. It uses 0.85 confidence and a 20-point margin. The current flow uses real GPS and camera/model results. The camera action depends on a supported nearby place, with manual place selection available. | Phone permissions and performance, independently labelled and out-of-class photos. The five-class model has no trained “other” class. The threshold was chosen on 41 evaluation images, 36 with AI-assisted labels awaiting confirmation. [Evaluation notes](docs/camera-v4-diagnosis.md) |
-| Cultural curriculum (R-13) | The library contains 29 scenarios, including four added for camera landmarks. Source entries are present for 19 scenarios. All 29 are marked unverified. | Teacher review and accuracy of place facts before a school study. |
-| Local Guide Connect | The public pilot is closed. The learner entry is in Profile, while tourists can browse Discover and see the Connections status. Admin tools run on localhost and require MFA. | Verified tourists and actual supervised group sessions. |
+| Hosting and PWA | Cloudflare Workers v26 live; install prompt seen in Chrome. | Install and offline use on target phones. |
+| Accounts and sync | Profile, place, voice settings, consent, error items and review cards sync through Supabase. Gmail SMTP is configured for one-time codes. | Code delivery to a real inbox and sign-in on a second device. |
+| Live roleplay and AI tutor | A live `converse` reply through Groq returned HTTP 200 on 30 November. | Mic-to-text on phones, subtitles while a reply arrives, fallback and Tutor explanations. |
+| Read-aloud and speaking activities | `pronounce` and `voice-practice` are deployed. | Scored attempts on a phone, latency, comparison with teacher ratings. |
+| Sentence check and grammar by topic | `grammar-check` deployed, migration 0014 applied (as 0014a and 0014b in production). Playwright on Cloudflare at 390 px: A2 “Comparative + than” showed the rule, five sourced examples and five exercises. | A real check with an eligible adult account (“She go to school yesterday.” should underline “go” and suggest “went”). |
+| Learner-added words | Playwright added “lantern” from the Tutor dictionary. | The same word on a second device. |
+| Daily review and reminders | Chrome on Windows showed a reminder at the scheduled time, and turning reminders off worked. | The `learning_reminders` row, cron responses and delivery on a phone. |
+| Camera and landmarks | Model v4 runs in the browser. Manual selection opened Ngũ Hành Sơn on Cloudflare. | Phone permissions and speed, out-of-range GPS on a real phone, independently labelled test photos. |
+| Discover photos | Place photos come from Wikimedia Commons with author and licence, plus four photos the owner supplied and accepted the rights risk for. | Rights records for the owner-supplied photos. |
+| Cultural curriculum | 29 scenarios, 19 with source entries, all unverified. The published landmark catalog has nine landmarks and no lesson. | Teacher review of facts; owner approval of the Ma Nhai lesson. |
+| Local Guide Connect | Closed. Tourists can browse Discover and Connections. The admin page runs on localhost with MFA. | The local 1:1 pilot awaits hosted verification and release. |
 
-The repository syntax and asset checks passed, and 191 automated tests passed at this review. Playwright at 360 px passed eight learner and tourist cases. The local admin smoke case failed in an environment without CDN access. Use the [release checklist](docs/test-checklist.md) for hosted and device checks. Pilot approval, independent teacher ratings and traceable notes on each student's contribution remain open.
-
-### Camera Experiment Reported by the Owner
-
-The owner provided the following experiment status for this revision. It is **user-reported evidence, not an independently reproduced result** and not the same artifact as the Teachable Machine bundle inspected above.
-
-| Item | Reported status | Interpretation / missing evidence |
-| --- | --- | --- |
-| Classes | 2: Cầu Rồng and Hội An | Does not cover the planned 25 landmarks plus khac; a trained khac class has not been reported |
-| Dataset | 26 training images and 23 validation images | Very small sample; class counts, session-based split and near-duplicate audit still need documentation |
-| Validation accuracy | Approximately 83% | Preliminary figure on the 23-image validation set; insufficient to establish field accuracy, per-class quality, reliable unknown rejection or 26-class performance |
-| Pipeline | Training through prediction has run end to end | Notebook, training logs, classification report, confusion matrix and matched export/labels artifacts have not been supplied for verification in this revision |
-| Web deployment | Owner describes SavedModel → tensorflowjs_converter → browser inference on Netlify as the current deployment route | Does not establish that the new MobileNetV3Large artifact has replaced the repository model or has been tested on the hosted site and target phones |
-
-**Teachable Machine v3, reported 14 November 2026.** The team reports that model v3 is more accurate than v2 on a batch test, and that the uncertain-result rate fell after adding a rule requiring the top-1 class to exceed the top-2 class by at least 20 percentage points. On 36 test images, 32 were correct (88.9%; the 95% Wilson interval is roughly 75–96% at this sample size). Two of the four errors confused Cầu Rồng with the Han River Swing Bridge. EchoLạc reproduced this result from the supplied `landmarks.keras` and test set (labels assigned by Claude from the images, pending team confirmation): 32/36 top-1, with all four errors on Cầu Rồng photos taken from far away or the air; Grad-CAM shows the model reading river-and-skyline context instead of the arches. See `docs/camera-v3-diagnosis.md`. The training set and session split were not supplied, so train/test leakage is unchecked.
-
-No full 26-class training, independent field-test result, phone latency/memory measurement or final release package is claimed. Attach the actual artifacts and reports before changing these entries to verified implementation or measured findings.
+<a id="non-functional"></a>
 
 ## **8.4 Non-Functional Requirements**
 
 | Area | Requirement |
 | :---- | :---- |
-| Response time | AI voice reply starts within about 3 seconds of the learner finishing a turn; pronunciation score within about 3 seconds. |
-| Connectivity | First installation, anonymous account enrollment and cloud synchronization require internet. After successful service-worker installation, the static shell is available offline and changes stay local until reconnection. Large images/models and lesson resources are not all precached; remote scoring always needs internet. Full offline learning remains deferred. |
-| Devices | Works on recent Android and iOS phone browsers and on desktop Chrome/Edge; usable on a 360px-wide screen. |
-| Cost control | Testing uses free plans. Per UTC day, `converse` reserves up to 40 turns per eligible account and 100 project-wide (migrations 0004 and 0006). `pronounce` reserves up to 30 attempts per eligible account and 150 project-wide (migration 0010). A reserved attempt counts even if the provider fails. The deployed reply budget reported on 29 November was 180 tokens. The local Gemma fix uses 1,024 for Cloudflare (Section 8.3). Provider quotas are separate from these app limits. |
-| Accessibility | Subtitles, adjustable speech rate, touch targets ≥44px, text contrast ≥4.5:1, readable font sizes and reduced-motion support. Detailed visual and interaction requirements are in Appendix C. |
-| Interface states | Relevant screens provide loading, empty and error states. Recording always visibly distinguishes idle, listening, processing and scored. |
-| Camera performance | Measure cold model-download/load time, warm inference latency, live sampling rate and peak memory on named target phones/browsers, with model version and network conditions. Acceptance budgets remain to be set; the speech-response target above is not a measured camera result. |
+| Response time | Target: AI reply starts within about 3 seconds of the learner sending a turn; pronunciation score within about 3 seconds. Neither is measured yet. |
+| Connectivity | Account creation, sync and every cloud service need internet. After the service worker installs, the app shell works offline and changes stay local until reconnection. Scenes, models and lesson resources load on demand and are not guaranteed offline. |
+| Devices | Recent Android and iOS phone browsers and desktop Chrome/Edge; usable at 360 px wide. |
+| Cost control | Free plans only. Daily limits per UTC day, reserved before any provider call, and counted even if the provider fails: `converse` 40 turns per account and 100 per project (migration 0006); `pronounce` 30 attempts per account and 150 per project (migration 0010); `voice-practice` takes one `pronounce` unit per 15 seconds of audio and one `converse` unit for written feedback; `grammar-check` 20 per account, 200 per project and 20 per minute project-wide (migration 0014). Provider quotas are separate. When the project ceiling is reached, the app reports “busy”, not “out of turns”. |
+| Accessibility | Subtitles, adjustable speech rate, touch targets ≥ 44 px, text contrast ≥ 4.5:1, readable font sizes, reduced-motion support. Details in Appendix C. |
+| Interface states | Screens provide loading, empty, error and “Chưa mở” states. Recording shows idle, listening, processing and scored. |
+| Camera performance | Model load time, inference latency and memory on target phones are not yet measured. |
 
 <a id="camera-model"></a>
 
 ## **8.5 Camera Model, Data, Training and Deployment Specification**
 
-This specification implements the intended behaviour of R-11 and C-01–C-09. Architecture and training values below are the owner's proposed configuration. They are not a validated optimum or evidence of a completed 26-class release. Section 8.3 records the smaller reported trial and the separate repository integration.
+**Status.** The shipped model v4 uses the 8.5.1 backbone and input size (MobileNetV3Large, 224×224, per `model/metadata.json`) with five classes, exported to TensorFlow.js in `model/` by `model v3/diagnosis/export_tfjs.py`. Sections 8.5.2–8.5.6 are the plan for the Roadmap release of 25 landmarks plus `khac` (C-01). Training values are the owner's proposed configuration, not a validated optimum.
 
 ### 8.5.1 Architecture and Input/Output Contract
 
@@ -619,7 +540,7 @@ The initial sample workflow monitored val_accuracy; the revised proposal uses **
 
 ### 8.5.5 Browser Deployment and Versioned Artifacts
 
-The current web delivery target remains static hosting on **Netlify with HTTPS**. Export the trained model to SavedModel, then use `tensorflowjs_converter` to produce a TensorFlow.js model.json and weight files for **on-device browser inference**. Record the export signature, runtime/converter versions and output format; a converted GraphModel must be loaded through the matching graph-model API rather than the existing Teachable Machine-specific loader. Conversion must check supported operations, and a successful conversion alone does not prove prediction parity or phone compatibility. [TensorFlow.js conversion guide](https://www.tensorflow.org/js/guide/conversion).
+The web delivery target is static hosting with HTTPS, currently **Cloudflare Workers static assets** (Section 8.2). Export the trained model to SavedModel, then use `tensorflowjs_converter` to produce a TensorFlow.js model.json and weight files for **on-device browser inference**. Record the export signature, runtime/converter versions and output format; a converted GraphModel must be loaded through the matching graph-model API. Conversion must check supported operations, and a successful conversion alone does not prove prediction parity or phone compatibility. [TensorFlow.js conversion guide](https://www.tensorflow.org/js/guide/conversion).
 
 Each release is an inseparable versioned package: **model + all weights + labels.txt + metadata**. Metadata records the input contract, output class count/order, class-to-location mapping, confidence threshold, smoothing settings, dataset/split version, metrics and checksums. A two-class experimental package must declare K=2; the final package must declare K=26 including khac. Do not label one as the other.
 
@@ -639,19 +560,21 @@ Adding a recognition class requires labelled data, classifier retraining/fine-tu
 
 Most primary users are under 18, and the product records their voices, so privacy and safety must be designed in from the start.
 
-> **Testing policy (26 November 2026): adults only.** Signup uses a self-reported birth date and shows an agreement checkbox for under-18 accounts. Migration `0007` automatically sets `app_metadata.echolac_verified_adult` without checking the date. Live dialogue, cloud pronunciation and cloud speaking feedback check this flag. Age verification and verifiable guardian approval still require a server-enforced flow before extending testing to minors. R-17 governs supervised Local Guide Connect sessions separately.
+> **Testing policy (26 November 2026): adults only.** Signup uses a self-reported birth date and shows an agreement checkbox for under-18 accounts. Migration `0007` automatically sets `app_metadata.echolac_verified_adult` without checking the date. Live dialogue, the AI tutor, cloud pronunciation, cloud speaking feedback and the sentence check (`grammar-check`) check this flag. Age verification and verifiable guardian approval still require a server-enforced flow before extending testing to minors. R-17 governs the adult-only 1:1 Connect pilot separately.
 
-**Eligibility proposal.** The 30 November decision retained the `0007` flag. Draft migration `0011_reviewed_adult` is unapplied. A future server approval flow requires a separate decision.
+**Eligibility decision (30 November 2026).** The `0007` flag stays. Draft migration `0011_reviewed_adult.sql` is in the repository and must not be applied. A future server approval flow requires a separate owner decision.
 
 **Vietnam pilot review.** Personal Data Protection Law 91/2025/QH15 and Decree 356/2025/NĐ-CP took effect on 1 January 2026. Before using real learner data, have the school and project owner confirm controller and processor responsibilities, age and representative approval, withdrawal and retention procedures, and the applicability of processing and cross-border transfer impact assessments. Review Articles 20, 21 and 24 of the Law and Articles 18 and 19 of the Decree for the intended data flow. Record the pilot approval and the teacher assessment protocol before collecting recordings. [Law 91/2025/QH15](https://vanban.chinhphu.vn/?docid=214590&pageid=27160) · [Decree 356/2025/NĐ-CP](https://vanban.chinhphu.vn/?classid=1&docid=216387&pageid=27160)
 
 * **Consent:** obtain approval from the school and consent from parents or guardians before students take part in the pilot, in line with Vietnam’s personal data protection regulations.
 
-* **Data minimisation.** Roleplay transcription runs on the device and the learner submits reviewed text. Cloud scoring sends audio through an EchoLạc Edge Function to Groq after revocable consent in Profile. Hometown Story and Trainee Guide also ask for consent for each clip. EchoLạc does not store or log raw recordings. Groq processes uploads under its own terms. Research recordings require a separately approved flow and consent.
+* **Data minimisation.** Roleplay transcription runs on the device and the learner submits reviewed text. Cloud scoring sends audio through an EchoLạc Edge Function to Groq after revocable consent in Profile. Hometown Story and Trainee Guide also ask for consent for each clip. EchoLạc does not store or log raw recordings. Groq processes uploads under its own terms. The sentence check sends only the typed sentence to LanguageTool (Germany), after the learner accepts a one-time notice; the function does not log the text. Dictionary lookups send the looked-up word to the Free Dictionary API. Research recordings require a separately approved flow and consent.
+
+* **Speaking estimate (E-04).** The screened transcript goes through the existing consented feedback call. The current result can show brief exact excerpts in memory. Account sync stores the range, criterion bands, confidence, rubric version and timestamp. Estimate records exclude transcript, excerpts and audio.
 
 * **No advertising or data sale:** learner data is used only to provide the service and, with consent, for anonymised research analysis. Do not include advertising or analytics SDKs.
 
-* **Camera and location.** Explain each permission before requesting it. Run inference in the browser and keep camera images and precise coordinates on the device. In v19, a denied GPS request leaves the manual selection path available. The target is to allow camera classification without GPS (Section 5.5). Reusing learner photographs as training data requires separate contribution or research consent and documentation of image rights and any identifiable people.
+* **Camera and location.** Explain each permission before requesting it. Run inference in the browser and keep camera images and precise coordinates on the device. A denied or unavailable GPS request still allows camera classification (image-only, confirmed by the learner) and manual selection (Section 5.5). Reusing learner photographs as training data requires separate contribution or research consent and documentation of image rights and any identifiable people.
 
 * **Web Push.** The learner explicitly opts in. The server stores the browser subscription, local time, time zone and language. Turning off reminders removes the subscription, and the scheduler removes expired endpoints. The notification opens Home and carries fixed reminder copy.
 
@@ -659,13 +582,13 @@ Most primary users are under 18, and the product records their voices, so privac
 
 * **Anonymised reporting:** results presented at the competition use aggregated or anonymised data only.
 
-* **Access control:** row-level security applies to every learner-data table. Learners, including anonymous accounts, read and write only their own rows. There is no teacher or class access in this version (X-05). Global admins (R-14) read only the Local Guide Connect tables, through RLS that requires an MFA (`aal2`) session; learner progress tables have no admin access.
+* **Access control:** row-level security applies to every learner-data table. Learners, including anonymous accounts, read and write only their own rows. There is no teacher or class access (Section 3). Global admins (R-14) read only the Local Guide Connect tables, through RLS that requires an MFA (`aal2`) session; learner progress tables have no admin access.
 
-* **Local Guide Connect (R-14 to R-18).** Role, verification, level and age group are server-controlled. Tourist identity verification and guardian approval are pending, and the public request flow stays closed (Section 8.3). Before opening it, require verified identity and age, appropriate guardian approval, R-16 checks at both request and acceptance, and an admin audit log and moderation. Protect exact location and contact details. Students under 18 are ineligible for one-to-one contact.
+* **Local Guide Connect (R-14 to R-18).** Both parties confirm email ownership by OTP and need a separate admin-approved 18+ declaration before joining. The server rechecks both parties and the approved public place at request and acceptance. Keep contact details out of the pilot. Reports and blocks stay available with the pilot closed.
 
 * **Microphone explanation:** before the browser permission prompt, show a short Vietnamese/English explanation of why audio access is needed.
 
-* **Service access and cost:** private service credentials stay on the server. In the testing stage the browser receives only the Supabase publishable key (or legacy anon key), with RLS enabled; it never receives a service-role key. In the target speech architecture it receives short-lived speech tokens. Server-side AI-minute and monthly-spend limits follow Section 8.4 when those services are implemented; they are not evidence of controls already deployed.
+* **Service access and cost:** private service credentials stay on the server. The browser receives only the Supabase publishable key (or legacy anon key), with RLS enabled, and the optional public Turnstile and VAPID keys; it never receives a service-role key. Daily usage limits are enforced on the server (Section 8.4).
 
 # **10\. Success Metrics and Pilot Evaluation Plan**
 
@@ -722,95 +645,95 @@ Phase 2 funding options are future directions requiring a later scope decision. 
 | Speech recognition misreads accented speech and blames the learner for its own error | Unfair scores; learner frustration | Use pronunciation assessment against the expected text where possible; flag low-confidence results instead of scoring them; validate with teacher ratings |
 | Automatic detection mislabels stress, rhythm or connected-speech errors, or flags acceptable accent and dialect variants as errors | Wrong feedback; learners practise the wrong thing or lose trust | Give every Section 6 category a detection confidence; low-confidence categories give a labelled reference score and tips only, never error items or radar points; accept listed accent variants; measure per-category agreement with teacher labels (Section 7.4) before raising a category's confidence |
 | Pronunciation lesson content contains wrong IPA, false minimal pairs or unsuitable explanations | Learners practise wrong models | Generate IPA from CMUdict, check minimal pairs automatically, and keep every unit unverified until an English teacher reviews it with the checklist in `docs/giao-an-phat-am.md` |
-| Free remote scoring (Hugging Face ZeroGPU) runs out of daily quota, sleeps or changes terms; its endpoint is public in the testing stage | Learners on weak phones get no score; strangers could use the quota | Try on-device scoring first; fall back to self-check without a score and say why; keep the scoring interface swappable; add authentication and rate limits, or a paid CPU Space, before a wider pilot |
+| Free providers (Groq, Cloudflare Workers AI, public LanguageTool API) hit their limits, change terms or go down | No live reply, score or sentence check | Per-account and project daily limits (Section 8.4); scripted practice, self-check and “Chưa mở” states when a service fails; the LanguageTool public API is non-commercial only (Section 14) |
+| Hosting credits run out | Site cannot be deployed | Netlify ran out on 1 December 2026; the site moved to Cloudflare Workers static assets, built from the same `scripts/build-site.cjs` |
 | AI gives wrong facts about landmarks or history | Learners repeat misinformation to tourists | Ground every scenario in a teacher-verified fact sheet; instruct the AI to stay within it |
 | Curriculum source material mixes outdated and current facts or contains errors (for example, wrong compass directions, or pre- and post-2025 administrative data) | Learners study wrong or outdated facts | Match each fact to its source, add “as of” dates and require teacher verification before release (R-04, R-13) |
 | Scores for advanced learners (B2–C1) are less reliable than for lower bands | Misleading level estimates for advanced learners | Present bands as estimates; include advanced learners in the validity study (Section 7.4) |
 | Camera recognition identifies the wrong landmark | Learner studies the wrong content | Apply provisional confidence rejection and measured frame-stability rules; show the proposed label and let learners retake or browse manually. GPS is optional context, never proof that the image is correctly classified |
-| Small or leaking image dataset inflates validation accuracy | Misleading claims; poor field performance | Separate capture sessions and near-duplicate groups, report per-class support and evaluate on fresh independent field images. Treat the reported 83% on 23 validation images as preliminary |
+| Small or leaking image dataset inflates validation accuracy | Misleading claims; poor field performance | Separate capture sessions and near-duplicate groups, report per-class support and evaluate on fresh independent field images. Treat the v4 threshold, chosen on 41 images, as provisional |
 | Closed-set softmax confidently assigns an unsupported image to a landmark | Wrong lessons even when the displayed score is high. Measured on 14 November 2026: 5 of 10 CC-licensed photos of the Cá chép hoá Rồng statue beside Dragon Bridge were accepted as the Lady Buddha (scores 0.79–0.97) even under the 0.75 + margin rule. Model v4 (16 November 2026) adds that statue as a class and recognises all 5 distinct photos, but unrelated places still have no khac class | Train a diverse khac class (including look-alike statues and the other Han River bridges near supported places), calibrate rejection using validation data and measure unknown false-acceptance rate. Neither khac nor a fixed threshold guarantees rejection of every unfamiliar image |
 | A broad location has many visually different scenes, such as Hội An Ancient Town | Low recall or confusion with similar places | Collect varied views and occlusions, inspect per-class confusion and document the recognisable coverage; avoid extrapolating from distinctive structures to every scene |
 | Conversion, preprocessing or model/labels versions do not match | Silent class swaps, wrong confidence or failed inference | Version artifacts together, validate input range and label order, use the correct TensorFlow.js loader and run fixed-fixture parity tests after conversion/quantization |
 | Model is slow or memory-heavy on phones | Camera stalls or model fails to load | Measure the complete download, cold loading, warm latency and peak memory on target devices; adjust sampling and export settings only with measured accuracy/performance evidence |
 | Location catalogue grows without retraining the classifier | New destinations appear selectable but cannot be recognised | Separate content management from recognition coverage; retrain and publish a paired model/labels release for new classes. Keep embedding retrieval as a future research option |
 | Reference imagery is used outside its licence | Legal and attribution problems | Use supported APIs and permitted references; do not scrape or permanently copy Street View imagery; use team-owned photographs where possible |
-| Local Guide Connect puts a minor in contact with an adult stranger (R-14 to R-18) | Child-safety harm; pilot and school approval withdrawn | Under-18 students: supervised group sessions only, never one-to-one; adult-and-verified rule for tourists; check re-run at every action; missing data means not allowed; server enforcement, real verification and moderation required before real use (Section 9) |
+| Local Guide Connect puts a minor in contact with an adult stranger (R-14 to R-18) | Child-safety harm; pilot and school approval withdrawn | Adults-only pilot with admin-approved age declarations and confirmed email on both sides, server rechecks before sending or accepting, and persistent moderation access (Section 9). Self-declaration alone leaves residual age risk. |
 | An unbuilt check is mistaken for a real one | False sense of safety; unsafe real-world meetings | No simulated checks in the app; eligibility comes only from the server; unbuilt parts (tourist verification, guardian consent, one-to-one) show "Chưa mở" and stay off |
 | Matching or place detail leaks exact location or contact details | Privacy harm to students | Distance as approximate band only; no coordinates, phone or email stored or shown; approved places only |
 | AI response delay breaks the conversation | Poor experience | Stream replies; show subtitles as soon as text arrives; choose fast models |
 | API costs exceed budget | Service limits during pilot | Daily usage caps; cache TTS for fixed sentences such as vocabulary audio |
-| Privacy concerns about recording minors | Pilot not approved | Consent process, short audio retention, anonymised reporting (Section 9\) |
-| Learners lose motivation after the first week | Weak pilot data | Short sessions, streaks, unlockable characters, teacher encouragement |
-| Scope too large for the deadline | Unfinished demo | Focus the demo on the full loop with 2–3 polished scenarios (Section 3\) |
+| Privacy concerns about recording minors | Pilot not approved | Consent process, no stored recordings, anonymised reporting (Section 9\) |
+| Learners lose motivation after the first week | Weak pilot data | Short sessions, streaks, 5-minute daily review, opt-in reminders, teacher encouragement |
 
 <a id="roadmap"></a>
 
 # **13\. Roadmap**
 
+## 13.1 Phases
+
 | Phase | Timing | Deliverables |
 | :---- | :---- | :---- |
-| 0 – Proposal | By 28 Oct 2026 | This PRD submitted |
-| 0 – Pitch | 30 Oct 2026 | Idea pitch with demo or clickable prototype of the full loop |
-| Testing-stage directions slice | Before full service integration | Working learner/listener flow, one targeted follow-up, immediate and day-7 maps. Study readiness and automated feedback have separate gates in §10.3. |
-| 1 – MVP | \[Team to set\] | All Must requirements; 8 scenarios; working radar chart |
-| 2 – Pilot | \[Team to set\] | 4-week pilot at Phan Chau Trinh High School; scoring validity study |
-| 3 – Extension | After pilot | Should and Could features; remaining A1–C1 curriculum scenarios (R-13); tourism-worker scenarios; teacher dashboard |
+| Proposal and pitch | 28 and 30 October 2026 | Done |
+| Testing build | November–December 2026 | The v26 build in Section 8.3 |
+| Pilot | \[Team to set\] | 4-week pilot at Phan Chau Trinh High School and scoring validity study (Sections 7.4 and 10) |
+| Extension | After the pilot | Items in Section 13.2, chosen by pilot evidence |
 
-## Camera Extension Track (Could; Proposed Gates)
+## 13.2 Not Built Yet
 
-This track elaborates the existing optional camera feature; it does not displace the Must learning loop or claim completion from a written plan.
+These items are intended and have no code yet. Each moves into Section 5 when it ships.
 
-| Gate | Deliverable / exit evidence | Current status |
-| --- | --- | --- |
-| Small pipeline experiment | Record the actual classes, dataset counts, training configuration and predictions | Owner reports a 2-class trial; reproducible artifacts still needed (Section 8.3) |
-| Dataset and class contract | Confirm 25 landmarks plus khac, session-separated datasets, labels order and licensed image sources | Planned; full class list and dataset coverage not supplied |
-| Model and independent evaluation | Train the intended class coverage, publish class-level reports and freeze threshold/smoothing before the independent field test | Planned; no full 26-class result claimed |
-| Browser/phone release | Deploy matching TensorFlow.js artifacts and labels on Netlify, then verify conversion parity, permission/error flows, resource budgets and real-phone behaviour | Five-class MobileNetV3Large integration exists in the repository (Section 8.3). Full coverage and phone acceptance remain pending. |
-| Optional later export research | Evaluate TFLite/LiteRT or Core ML only if a later mobile phase is approved | Future option; native-app development is outside this version |
+| ID | Item | Depends on |
+| :---- | :---- | :---- |
+| R-08 | Grammar feedback on each spoken roleplay turn, with an end-of-session summary | Validated structured feedback |
+| R-10 | Automatic error items from spoken roleplay: words under the 60/100 pronunciation threshold (`PRON_THRESHOLD`) and sentences with grammar errors | Turn-level scoring |
+| T-02 | Phoneme-level breakdown by the Section 6 categories, with the faulty sound highlighted | A recogniser that reports sounds; Whisper reports words only |
+| E-01 | Fluency, Vocabulary and Grammar scores using Section 7 | Validated rubric (Section 7.4) |
+| E-02 | Previous-period overlay on the radar | E-01 |
+| E-03 | Tap an axis to see its sub-criteria and the six Section 6 groups | T-02 |
+| E-06 | Line chart of each criterion over time | E-01 |
+| X-02 | A 2–3 minute speaking placement task that sets the default lesson level | Validated rubric |
+| X-04 | A persistent AI tutor panel on every tab that knows the learner's recent errors | Owner decision on scope |
+| C-01 | Release classifier for 25 landmarks plus a `khac` class (Section 8.5) | Team class list and dataset |
+| C-07, C-08 | Landmark vocabulary cards and a live AI conversation about the place | A published landmark lesson; live mode limited to approved facts |
+| R-13 | More Đà Nẵng curriculum lessons and teacher verification of all facts | A named teacher reviewer |
+| Connect | Adult-only one-to-one pilot (Section 5.9) | Hosted verification, moderation and release approval |
+| Age | Server-checked age and guardian approval before minors use cloud services (Section 9) | Owner decision |
+| Offline | Full offline learning | Precaching budget |
+
+## 13.3 Removed Requirements
+
+These IDs are retired. Do not reuse them.
+
+| ID | Was | Why removed |
+| :---- | :---- | :---- |
+| R-12 | Learner avatar in scenarios | Never built; no plan |
+| X-05 | Teacher dashboard (already “Won't”) | Schools, classes and teacher accounts were removed in migration 0008; the exclusion now sits in Section 3 |
+| C-09 | Camera Demo Mode with simulated output | The build has no demo data and no `?demo` mode |
+
+Also removed, without IDs: the unbuilt target stack (Next.js, Tailwind, Recharts, Claude API, Azure AI Speech, `ts-fsrs`, `next-intl`); the on-device wav2vec2 scorer (removed in v21); Hugging Face ZeroGPU scoring; streak rewards that unlock characters; the owner-reported two-class camera trial and model v3 history (kept in `docs/camera-v3-diagnosis.md`).
 
 # **14\. Open Questions**
 
-1. ~~Final product name.~~ Resolved: **EchoLạc** (Section 1.4).
-
-2. Current prototype status and what will be demonstrated on 30 October.
-
-3. Team members and their roles (front end, back end, AI, content, research).
-
-4. The competition’s official report template, if one exists, so this document can be adapted to it.
-
-5. Whether the pilot school has approved the study, and how many students can participate.
-
-6. Budget available for AI and speech API usage during development and the pilot.
-
-7. Who will verify the cultural fact sheets for each scenario.
-
-8. The exact 25-landmark class list, the stable labels.txt order and the mapping from each class to an enabled, verified lesson.
-
-9. The khac training/validation allocation, independent field-test size and capture-session provenance for the existing 26/23-image trial.
-
-10. The training notebook/logs and matched MobileNetV3Large model/labels artifacts needed to reproduce the reported approximately 83% validation accuracy.
-
-11. The intended rotation range (±5% of a full turn versus ±5°), exact augmentation settings and whether stage-2 fine-tuning was actually run in the trial.
-
-12. The release confidence threshold, live-smoothing window/interval/stability rule, evaluation tolerances and acceptable unknown false-acceptance rate.
-
-13. Target phone/browser versions, model download/load/latency/memory budgets and evidence that the new artifact is running on the hosted Netlify site.
-
-14. Which Đà Nẵng curriculum lessons enter the first release, and who verifies facts that the source notes cannot confirm (Section 5.7).
-
-15. How B2–C1 learners will be recruited for the scoring validity study (Section 7.4).
-
-16. Which English teacher reviews the pronunciation lesson plan (`docs/giao-an-phat-am.md`) and sets each unit's verified flag, and which reference accent the review uses (the data is American CMUdict; R-06 also offers British, Indian and Australian voices).
-
-17. The per-category detection accuracy required before a Section 6 category may label error items or count towards scores, and the size of the teacher-labelled sample used to measure it (Section 7.4).
-
-18. Which dialect features (Section 6) Đà Nẵng pilot students actually show, so pronunciation units can be prioritised for that group.
-
-19. Budget for reliable remote scoring before a wider pilot (for example Hugging Face PRO at about 9 USD per month, or a school machine), and who holds the account.
+1. Team members and their roles (front end, back end, AI, content, research).
+2. The competition's official report template, if one exists.
+3. Whether the pilot school has approved the study, and how many students can take part.
+4. Budget for AI and speech services beyond free plans during the pilot.
+5. Who verifies the cultural fact sheets, and who approves the Ngũ Hành Sơn · Ma Nhai lesson for publication.
+6. Which Đà Nẵng curriculum lessons enter the first release (Section 5.7).
+7. The exact 25-landmark class list, the stable label order and the mapping from each class to a verified lesson.
+8. The `khac` dataset, independent field-test size and the final threshold, margin and live-stability rule.
+9. Target phone and browser versions, and model load, latency and memory budgets.
+10. How B2–C1 learners will be recruited for the scoring validity study (Section 7.4).
+11. Which English teacher reviews the pronunciation lesson plan (`docs/giao-an-phat-am.md`), and which reference accent the review uses.
+12. The per-category detection accuracy required before a Section 6 category may label error items or count towards scores.
+13. Which dialect features (Section 6) Đà Nẵng pilot students actually show.
+14. Whether to keep the public LanguageTool API, whose terms allow non-commercial use only, if EchoLạc's use changes.
+15. Which address is the long-term home after Netlify's deploy lock ends on 26 December 2026.
 
 # **Appendix A. Pitch Slide Outline (30 October 2026\)**
 
-A suggested 12-slide structure for a 5–7 minute pitch. Adjust to the time limit set by the organisers.
+Historical: the outline used for the 30 October 2026 pitch. It describes the pitch, not the current build.
 
 | \# | Slide | Key message |
 | :---- | :---- | :---- |
@@ -901,6 +824,7 @@ Colour, scenery, frame and ambient effect transition together over **400 ms**. I
 | `sapa` | Sa Pa | Rice terraces | `#3B5320` | rice green `#7FA637` + cloud white | green / white terrace bands | Clouds drifting sideways |
 | `dalat` | Đà Lạt | Pine hills | `#2F4A40` | cherry pink `#D46A93` + pine `#2F6B4F` | pink dots on pine | Falling petals + light mist |
 | `hcm` | TP. Hồ Chí Minh | Skyline, Bitexco, blinking windows | `#2B1F4A` | neon orange `#FF7A2F` + neon purple `#B05CFF` | neon dashes | Blinking city lights |
+| `nhatrang` | Nha Trang | Tháp Trầm Hương and Nhà thờ Núi scenes | `#14506B` | `#2A9BC0` + `#8E6BB8` | not specified | not specified |
 | `other` | Nơi khác | EchoLạc emblem (bird + globe, `assets/logo.svg`) in logo bronze `#6B3F1D` at ~10% opacity on the cream ground, where other places show their scene | `#726958` | taupe `#9C8466` + logo gold `#C98A1B` | none | none |
 
 Theme acceptance:
@@ -916,7 +840,7 @@ Theme acceptance:
    - **Toggle:** Quê hương / Điểm đến (`role="radiogroup"`, arrow keys). The subtitle changes with it.
    - **Place grid:** 10 cards (`<button aria-pressed>`; same grid in Settings), each with the place's first scene as its thumbnail (theme icon until scene images exist), its name and "N địa danh · names" for the supported landmarks, at most 2 lines. A ring and a tick mark the choice; tapping previews the theme, with a "Giao diện: …" line below.
    - **Landmark line art:** the five camera landmarks use owner-drawn line icons (`assets/landmarks/<location id>.png`), tinted with the theme's navy, on the recognition sheet and place lists.
-   - **Icon set:** all interface icons follow the owner-drawn black line style (calligraphic, tapered strokes), tinted by the theme: 24 navigation/UI icons (`assets/icons/ui/`), 23 lesson illustrations (`assets/icons/lesson/`, replacing the glossy 3D set where a drawing exists) and 10 place icons for the place picker (`assets/icons/place/`). Names not yet drawn keep the previous icon. The 25 painted 2.5D scenes (`assets/scenes/<place>/`) are the page background when a place is chosen.
+   - **Icon set:** all interface icons follow the owner-drawn black line style (calligraphic, tapered strokes), tinted by the theme: 24 navigation/UI icons (`assets/icons/ui/`), 23 lesson illustrations (`assets/icons/lesson/`, replacing the glossy 3D set where a drawing exists) and 10 place icons for the place picker (`assets/icons/place/`). Names not yet drawn keep the previous icon. The 26 painted 2.5D scenes (`assets/scenes/<place>/`) are the page background when a place is chosen.
    - **Navigation:** Back returns to step 1 with everything kept. **Bỏ qua** uses the default theme. **Bắt đầu hành trình**, enabled only once a place is picked, saves and opens Home.
 3. **Saved data:** `{ placeType: 'hometown' | 'destination', placeId, themeId }` on the learner account. The theme persists after reload. A preview is saved only when the learner presses a step-2 button.
 - A progress indicator (`steps(n)`, "Bước 1/2" / "Bước 2/2") sits at the top of both steps.
@@ -932,26 +856,22 @@ Theme acceptance:
 
 | Reference pattern | EchoLạc screen |
 | :-- | :-- |
-| Full-width bottom bar (Figma "Home", 390×844): icon + label per tab, a short navy bar marks the current tab, white 94% with blur | **Student:** Home, Roleplay and Profile. Profile links to the closed Connect pilot. Tutor and Radar open from Home. **Tourist:** Discover, Connections and Profile. The Roleplay menu opens the Da Nang quiz, the directions speaking slice, Directions Roleplay, the cultural landmark journey and Hometown Story. The close button, outside tap and Escape dismiss the menu. |
+| Full-width bottom bar (Figma "Home", 390×844): icon + label per tab, a short navy bar marks the current tab, white 94% with blur | **Student:** Home, Roleplay and Profile. Profile links to the closed Connect pilot. Tutor and Radar open from Home. **Tourist:** Discover, Connections and Profile. The Roleplay menu opens Luyện tập (Da Nang quiz and grammar by topic), the directions speaking slice, Directions Roleplay, the cultural landmark journey and Hometown Story. The close button, outside tap and Escape dismiss the menu. |
 | Auth form: label above the field, icon at the start, inline green check, terms checkbox, gradient CTA enabled once the form is valid | Onboarding step 1 (C.4) starts without email. Returning learners can continue the local account or enter an email linked in Profile to request a sign-in code (X-01). See Section 8.3 for delivery status. |
 | "Welcome!" success screen with a check badge and 3 feature rows | Not used. Onboarding goes straight from step 2 to Home |
-| Home (Figma file 4gfregjNxYiakVtWeSTKiD, "Screens & Motion"): floating cards over the place scene: initials avatar + bell; "Chuỗi học" card (streak days · XP); location pill naming the scene on screen; 4 round shortcuts (Roleplay, AI Tutor, Camera, Error map) | Home has no full-width "Luyện tập: Đà Nẵng" or "Luyện nói: Chỉ đường ở Đà Nẵng" buttons and no "Tiếp tục bài học" or "Nhiệm vụ hôm nay" cards. "Nhiệm vụ hôm nay / Today's mission" (today's "Practise this" recommendation from the learner's weakest skill) appears in the Notifications panel opened from the bell. The streak row, calendar and 2×2 ring cards follow below. Cards: radius 28, white 92% + blur 10, soft navy shadow |
-| Journey path: winding line, numbered nodes, padlocked locked nodes, "Your Progress" summary card | **Landmark journey**: scenarios as stops across Da Nang and Hoi An; streaks unlock new stops (T-07). A compact **Tiếp tục/Continue** card with a progress bar (today's minutes toward the 15-minute goal) and a play button sits beside the next unlocked node and opens that lesson |
-| Search bar + filter chips + image cards with a duration badge | Scenario library, filtered by landmark / food / hospitality / difficulty (R-01) |
+| Home (Figma file 4gfregjNxYiakVtWeSTKiD, "Screens & Motion"): floating cards over the place scene: initials avatar + bell; "Chuỗi học" card (streak days · XP); location pill naming the scene on screen; 4 round shortcuts (Roleplay, AI Tutor, Camera, Error map) | Home has no full-width practice buttons. A compact **Tiếp tục · <lesson>** card (next open journey stop, today's minutes toward the 15-minute goal) sits above the streak card (`resumeHtml()` in `components/journey.js`). "Nhiệm vụ hôm nay / Today's mission" appears in the Notifications panel opened from the bell: review open Tutor items, or try the next journey scenario (`todayMission()` in `components/play-menu.js`). The bell also offers the daily review when words are due. The streak row, calendar and the 5-minute review entry follow below. Cards: radius 28, white 92% + blur 10, soft navy shadow |
+| Journey path: winding line, numbered nodes, padlocked locked nodes, "Your Progress" summary card | **Landmark journey** (Roleplay → Nhập vai văn hoá): scenarios as stops across Da Nang and Hoi An. A stop opens once the stop before it is completed (T-07) |
+| Search bar + filter chips + image cards with a duration badge | Scenario library, searchable and filtered by Địa danh / Ẩm thực & chợ / Đón khách (R-01). The level filter button is not active yet |
 | Course details: header card with progress, "Continue Learning" card, expandable unit list | Scenario detail + vocabulary prep list: word, IPA, play button, Vietnamese meaning (R-02) |
 | Lesson screen: media header, summary card with tags, soft full-width CTA | Scenario intro: landmark photo, short fact summary, vocab tags, "Start talking" |
-| AI chat: bot avatar + white bubble on the left, taupe bubble on the right, suggestion chips, 2×2 quick-start cards, disclaimer line | Roleplay conversation and the AI Tutor panel. Large push-to-talk mic as the main input, with text input as a fallback. Subtitle toggle, "Help me" chip (R-09), small amber dot on a user bubble that has grammar feedback (R-08) |
-| Profile: 2×2 stat tiles with coloured icon badges; achievements list (earned = green tint, locked = muted) | Profile: streak, minutes practised, sessions, items mastered; achievements tied to milestones |
+| AI chat: bot avatar + white bubble on the left, taupe bubble on the right, suggestion chips, 2×2 quick-start cards, disclaimer line | Roleplay conversation. Mic as the main input in live mode, with the transcript editable before sending and a text field as fallback. Subtitle toggle and "Gợi ý / Help me" (R-09) |
+| Profile: 2×2 stat tiles with coloured icon badges; achievements list (earned = green tint, locked = muted) | Profile: stats and achievements, then Settings (language, accent, speech rate, subtitles, place, reminders, install, Sources & licences, reset) and Account (sync status, email, voice consent, sign out) |
 | Leaderboard podium | Not used (Won't in PRD §3) |
 
 The references have no screens for **Tutor** or **Radar**. Build them in the same visual language:
 
-- **Tutor card:** the word in large type, IPA beneath it with the faulty phoneme highlighted in `lantern`, a "Listen" button, a large record button, and an animated 0–100 score ring. The AI explanation appears as a chat bubble below.
-- **Radar:** a white card holding the chart.
-  - Current scores: taupe polygon at 18% fill. Previous period: dashed outline.
-  - Tapping an axis opens a bottom sheet with that axis's sub-criteria (E-03).
-  - Each weak criterion gets its own "Practise this" button (E-05).
-  - The CEFR estimate chip is a future state gated by Sections 7.3–7.4.
+- **Tutor card:** the word in large type with its IPA, a "Listen" button, a large record button and a 0–100 word-match score with missing and extra words. The AI explanation appears below when requested. Highlighting a faulty phoneme waits for T-02 (Roadmap).
+- **Radar:** a white card holding the chart of current scores, then one row per criterion with its score or an empty value and a "Luyện ngay / Practise this" button (E-05), then session and minute totals. A separate E-04 card shows the latest speaking estimate with the unvalidated label, or how many more eligible attempts are needed.
 
 ## C.7 Friendly UX
 
@@ -962,4 +882,4 @@ The references have no screens for **Tutor** or **Radar**. Build them in the sam
 - Motion is gentle (150–250 ms, ease-out). Milestones get a short lantern-glow celebration. Honour `prefers-reduced-motion`.
 - Completed journey stops have a static, theme-coloured halo and soft shadow around the icon. The completion check and text remain visible, and open and locked stops do not receive this halo.
 - Touch targets are at least 44px. Text contrast meets WCAG AA. Every icon-only button has an `aria-label` in both languages.
-- Illustrations: glossy 3D-style icons like those in the references, showing local subjects (lantern, Dragon Bridge, bowl of mì Quảng, Japanese Covered Bridge). Landmark photos must be licensed, with attribution stored in the scenario's content file.
+- Illustrations: the owner-drawn line icons in Appendix C.4, showing local subjects (lantern, Dragon Bridge, bowl of mì Quảng, Japanese Covered Bridge). Landmark photos must be licensed, with attribution stored next to the image (`referenceImages` in `assets/data/locations*.js`) and listed on Sources & licences where it is a shared source.

@@ -1,5 +1,16 @@
 # Đánh giá cách chấm nói và ước lượng CEFR trong EchoLạc
 
+## Quyết định ngày 02/12/2026
+
+Triển khai E-04 cho Kể chuyện quê hương 60 giây và Hướng dẫn viên tập sự 30 giây ở chế độ tự nói. Dùng thẻ ước lượng kèm nhãn bắt buộc, mở “Vì sao?” để xem năm tiêu chí và câu trích. Chấm đọc mẫu giữ luồng đối chiếu từ. Đối chứng giáo viên thực hiện sau.
+
+Rubric 2026-12-02-v1 có năm tiêu chí A1–C1. Nó tham chiếu mô tả sản sinh lời nói và độc thoại, đồng thời giới hạn độ liền mạch vào tín hiệu bản chép lời. Tốc độ chỉ hiển thị nếu timestamp đủ dữ liệu. Điểm dùng để phản hồi luyện tập. [Rubric và validator](../supabase/functions/_shared/voice-cefr.ts) · [CEFR Companion Volume, tr. 62–63 và 134](https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4)
+
+Giữ số lượt xử lý và quota của voice-practice. Đầu ra dài hơn được cấp thêm dung lượng trong cùng lượt góp ý. Hàng đợi đồng bộ hiện có lưu bản tóm tắt theo tài khoản vào srs_cards với tiền tố cefr:. Chỉ lưu cấp của từng tiêu chí, khoảng, độ chắc chắn, phiên bản và thời điểm. Hồ sơ và Radar lấy trung vị từng đầu khoảng của ba bài hợp lệ mới nhất. Bản ghi âm, bản chép và trích dẫn không đi vào lịch sử CEFR.
+
+**Trạng thái:** đã triển khai và kiểm thử cục bộ với dữ liệu giả lập. Cập nhật Edge Function và triển khai frontend cùng Kết nối sau khi được chủ dự án cho phép. Phần khảo sát kỹ thuật bên dưới ghi lại hiện trạng trước quyết định này.
+
+
 **30/11/2026 · Đề xuất kỹ thuật và sư phạm.** Xem [PRD §7](../EchoLac_PRD.md#assessment) và [giáo án mẫu A1–C1](giao-an-noi-cefr-que-huong.md).
 
 ## 0. Quyết định

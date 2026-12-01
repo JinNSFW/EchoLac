@@ -22,6 +22,7 @@ VIEWS.profile = {
         <div class="row between small muted mt-24"><span>Level ${lv}</span><span>${toNext} ${V('XP để lên cấp', 'XP to next level')}</span></div>
         <div class="track mt-8"><i data-w="${pct}%"></i></div>`}
       </div>
+      ${tourist ? '' : latestVoiceCefrCard()}
       ${tourist ? '' : `<div class="section-title reveal"><span>${V('Thống kê', 'Your Stats')}</span></div>
       <div class="grid2 stat-panel reveal">
         ${[['g-gold', 'bolt', fmt(S.xp), V('Tổng XP', 'Total XP')], ['g-orange', 'cal', `${streakNow()} ${V('ngày', 'days')}`, V('Chuỗi hiện tại', 'Current streak')], ['g-blue', 'book', S.sessions, V('Phiên đã luyện', 'Sessions done')], ['g-green', 'trend', mastered, V('Từ thành thạo', 'Words mastered')]]

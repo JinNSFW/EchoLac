@@ -2,7 +2,7 @@
 // Admin console markup (Vietnamese only). Every value from the database or the user goes through esc().
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LEVELS = { A1: 'A1', A2: 'A2', B1: 'B1', B2: 'B2', C1: 'C1' };
-const VERIFY = { unverified: 'Chưa xác minh', verified: 'Đã xác minh', rejected: 'Từ chối' };
+const VERIFY = { unverified: 'Hồ sơ chờ duyệt', verified: 'Hồ sơ đã duyệt', rejected: 'Từ chối' };
 const AGE = { adult: 'Từ 18 tuổi', minor: 'Dưới 18 tuổi' };
 const ROLE = { student: 'Học sinh', tourist: 'Du khách' };
 const STATUS = { pending: 'Đang chờ', accepted: 'Đã chấp nhận', declined: 'Đã từ chối', cancelled: 'Đã huỷ', blocked: 'Đã chặn',
@@ -47,17 +47,21 @@ function verifyView(msg) {
 const tabsView = active => `<nav class="tabs" role="tablist">${TABS.map(([k, v]) =>
   `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === active}">${v}</button>`).join('')}</nav>`;
 
-function learnersView({ profiles }) {
+function learnersView({ profiles, pilot }) {
+  const declarations = new Map((pilot?.reviews || []).map(r => [r.id, r.approved === true]));
   const row = r => `<tr data-id="${esc(r.id)}"><td>${esc(r.display_name || '—')} ${short(r.id)}</td><td>${label(ROLE, r.role)}</td>
-    <td><select name="verification" aria-label="Xác minh">${opts(VERIFY, r.verification_status)}</select></td>
+    <td><select name="verification" aria-label="Trạng thái hồ sơ">${opts(VERIFY, r.verification_status)}</select></td>
     <td><select name="level" aria-label="Trình độ">${opts(LEVELS, r.level, true)}</select></td>
     <td><select name="age" aria-label="Nhóm tuổi">${opts(AGE, r.age_group, true)}</select></td>
-    <td><button type="button" data-act="save-learner">Lưu</button></td></tr>`;
-  const head = ['Tên', 'Vai trò', 'Xác minh', 'Trình độ', 'Nhóm tuổi', ''];
+    <td><button type="button" data-act="save-learner">Lưu</button>
+    ${declarations.has(r.id) ? `<button type="button" data-act="connect-review" data-approve="${!declarations.get(r.id)}">${declarations.get(r.id) ? 'Thu hồi duyệt 18+' : 'Duyệt khai báo 18+'}</button>` : ''}</td></tr>`;
+  const head = ['Tên', 'Vai trò', 'Hồ sơ', 'Trình độ', 'Nhóm tuổi', ''];
   const pending = profiles.filter(p => p.verification_status !== 'verified'), done = profiles.filter(p => p.verification_status === 'verified');
-  return `<h2>Chờ xác minh (${pending.length})</h2>${table(head, pending.map(row), 'Không có ai chờ.')}
-    <h2>Đã xác minh (${done.length})</h2>${table(head, done.map(row), 'Chưa có ai.')}
-    <p class="muted">Đã xác minh cần nhóm tuổi. Học sinh cần trình độ từ A2 để kết nối.</p>`;
+  return `${pilot ? `<h2>Thí điểm Kết nối 1–1</h2><p>${pilot.enabled ? 'Đang mở' : 'Đang đóng'}</p>
+    <button type="button" data-act="connect-enable" data-enable="${!pilot.enabled}">${pilot.enabled ? 'Đóng thí điểm' : 'Mở thí điểm'}</button>
+    <p class="muted">Duyệt lời tự khai 18+. Lưu nhóm tuổi, trạng thái hồ sơ và trình độ học viên từ A2 trước khi duyệt Kết nối.</p>` : ''}
+    <h2>Hồ sơ chờ duyệt (${pending.length})</h2>${table(head, pending.map(row), 'Không có ai chờ.')}
+    <h2>Hồ sơ đã duyệt (${done.length})</h2>${table(head, done.map(row), 'Chưa có ai.')}`;
 }
 
 function sessionsView({ sessions, places }) {
@@ -74,15 +78,17 @@ function sessionsView({ sessions, places }) {
     <h2>Các buổi (${sessions.length})</h2>${table(['Địa điểm', 'Bắt đầu', 'Kết thúc', 'Sức chứa', 'Trạng thái', ''], sessions.map(row), 'Chưa có buổi nào.')}`;
 }
 
-function requestsView({ requests, reports, blocks, people }) {
-  const req = r => `<tr><td>${when(r.created_at)}</td><td>${who(people, r.tourist_id)}</td><td>${who(people, r.student_id)}</td>
+function requestsView({ requests, reports, blocks, people, bookingDetails = {} }) {
+  const bookedAt = id => bookingDetails[id]?.starts_at ? esc(new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(bookingDetails[id].starts_at))) : '—';
+  const reportNote = id => bookingDetails[id]?.reported_message ? `<details><summary>Lời nhắn được báo cáo</summary><p class="wrap">${esc(bookingDetails[id].reported_message)}</p></details>` : '';
+  const req = r => `<tr><td>${when(r.created_at)}</td><td>${bookedAt(r.id)}</td><td>${who(people, r.tourist_id)}</td><td>${who(people, r.student_id)}</td>
     <td>${esc(r.location_id)}</td><td>${esc(r.mode)}</td><td>${label(STATUS, r.status)}</td></tr>`;
   const rep = r => `<tr data-id="${esc(r.id)}"><td>${when(r.created_at)}</td><td>${who(people, r.reporter_id)}</td><td>${who(people, r.reported_id)}</td>
-    <td>${esc(r.reason)}</td><td>${label(STATUS, r.status)}</td><td>${r.status === 'closed' ? '' : `${r.status === 'open'
+    <td>${r.reason === 'no-show' ? 'Báo vắng mặt' : esc(r.reason)}${reportNote(r.request_id)}</td><td>${bookedAt(r.request_id)}</td><td>${label(STATUS, r.status)}</td><td>${r.status === 'closed' ? '' : `${r.status === 'open'
       ? '<button type="button" data-act="report" data-status="reviewed">Đã xem</button> ' : ''}<button type="button" data-act="report" data-status="closed">Đóng</button>`}</td></tr>`;
   const blk = b => `<tr><td>${when(b.created_at)}</td><td>${who(people, b.blocker_id)}</td><td>${who(people, b.blocked_id)}</td></tr>`;
-  return `<h2>Báo cáo (${reports.length})</h2>${table(['Lúc', 'Người báo', 'Bị báo', 'Lý do', 'Trạng thái', ''], reports.map(rep), 'Không có báo cáo.')}
-    <h2>Yêu cầu kết nối (${requests.length})</h2>${table(['Lúc', 'Du khách', 'Học sinh', 'Địa điểm', 'Hình thức', 'Trạng thái'], requests.map(req), 'Không có yêu cầu.')}
+  return `<h2>Báo cáo (${reports.length})</h2>${table(['Lúc', 'Người báo', 'Bị báo', 'Lý do', 'Giờ hẹn VN', 'Trạng thái', ''], reports.map(rep), 'Không có báo cáo.')}
+    <h2>Yêu cầu kết nối (${requests.length})</h2>${table(['Lúc', 'Giờ hẹn VN', 'Du khách', 'Học sinh', 'Địa điểm', 'Hình thức', 'Trạng thái'], requests.map(req), 'Không có yêu cầu.')}
     <h2>Chặn (${blocks.length})</h2>${table(['Lúc', 'Người chặn', 'Bị chặn'], blocks.map(blk), 'Không có.')}`;
 }
 

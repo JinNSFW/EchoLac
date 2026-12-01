@@ -56,3 +56,54 @@
 
 @media (max-width: 380px) { .c-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .c-body { padding: 10px 12px 12px; } }
 @media (prefers-reduced-motion: reduce) { .c-place, .c-slot { transition: none; } }
+
+.c-actions .btn, .c-form .btn, .c-form input, .c-form select, .c-review select,
+.c-slot-line .btn, .c-availability summary, #connect-guides .btn, .c-gate .btn, .c-list > .btn,
+[data-click="toggleConnectPush"], [data-click="submitConnectSafety"] { min-height: 44px; }
+.c-form, .c-form label, .c-review, .c-review label { display: grid; gap: 8px; }
+.c-availability { margin-top: 20px; }
+.c-availability summary { cursor: pointer; padding-block: 10px; }
+.c-slot-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 8px; }
+.c-message { overflow-wrap: anywhere; }
+
+/* Date tile + ticket: the shared shape of a slot, a request and an appointment. White text only on --navy-2. */
+.c-ticket { display: flex; gap: 14px; align-items: flex-start; width: 100%; }
+.c-ticket-body { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.c-ticket-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.c-ticket-head b, .c-ticket-body > b { font-size: 16px; font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+.c-date { flex: none; width: 62px; padding: 8px 0 9px; border-radius: 16px; display: grid; justify-items: center; gap: 1px;
+  background: var(--navy-2); color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--navy) 22%, transparent); }
+.c-date b { font-size: 24px; font-weight: 700; }
+.c-date small { font-size: 12px; font-weight: 600; color: color-mix(in srgb, #fff 82%, var(--navy-2)); }
+.c-date small:first-child { text-transform: capitalize; }
+.c-message { width: 100%; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--card-blue) 40%, white); color: var(--navy); }
+.c-req .c-tags { margin-top: 2px; }
+.c-actions { width: 100%; }
+.c-actions .btn:not(.white) { flex: 1 1 auto; }
+.c-safety { color: var(--muted); }
+.c-safety .ico { opacity: .8; }
+
+.c-group { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 17px; font-weight: 700; color: var(--navy); }
+.c-group .tag { font-variant-numeric: tabular-nums; }
+.c-approved { display: flex; align-items: center; gap: 6px; color: color-mix(in srgb, var(--success) 60%, var(--navy)); font-weight: 600; }
+.c-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.c-back:focus-visible, .c-safety:focus-visible, .c-find .btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+.c-gate { display: flex; gap: 12px; align-items: flex-start; }
+.c-gate > .ico { flex: none; margin-top: 4px; color: var(--navy); }
+.c-gate h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.c-state { display: grid; gap: 4px; justify-items: start; }
+p.c-state { color: var(--muted); padding: 12px 2px; }
+.c-error:empty { display: none; }
+.c-error { color: var(--danger); font-weight: 600; }
+.c-find h2 { font-size: 19px; font-weight: 700; color: var(--navy); margin-top: 8px; }
+.c-find > p { margin-top: 4px; }
+.c-find .c-note { margin-top: 14px; }
+.c-find > .btn .ico, .c-form .btn .ico { margin-inline-end: 6px; }
+
+.c-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+.c-rules li { display: flex; gap: 8px; align-items: flex-start; }
+.c-rules .ico { flex: none; margin-top: 2px; }
+.sheet .c-ticket { padding: 12px; border-radius: 18px; background: #fff; }
+.c-form label.c-choice { display: flex; align-items: center; min-height: 44px; }

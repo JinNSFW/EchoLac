@@ -1,7 +1,8 @@
 'use strict';
 // tutor screen. Shared pieces live in components/.
 VIEWS.tutor = {
-    render() {
+    render(mode) {
+      if (mode === 'connect-review') return connectTutorReview();
       const open = S.errors.filter(e => e.status === 'open' && !e.reviewed), mastered = S.errors.filter(e => e.status === 'mastered');
       const cats = [...new Set(S.errors.map(e => e.cat))];
       const first = open[0];
@@ -39,8 +40,15 @@ VIEWS.tutor = {
       ${dictCardHtml()}
       ${open.length ? '' : `<a class="btn mt-24 reveal" href="#roleplay">${icon('chat')} ${V('Đi trò chuyện', 'Start a conversation')}</a>`}`;
     },
-    mount() { return pronCardMount(); },
+    mount(mode) { if (mode !== 'connect-review') return pronCardMount(); },
   };
+
+function connectTutorReview() {
+  return `<div class="topbar"><a class="icon-btn" href="#connect" aria-label="${V('Về Kết nối', 'Back to Connect')}">${icon('left')}</a><h1>${V('Ôn lại sau buổi gặp', 'Review your meeting')}</h1></div>
+  <div class="c-list"><p>${V('Chọn tối đa ba câu tiếng Anh từ nhật ký của bạn. Bỏ tên và thông tin liên hệ trước khi gửi kiểm tra.', 'Choose up to three English sentences from your notes. Remove names and contact details before checking.')}</p>
+  ${[1,2,3].map(n => `<section class="card"><label for="connect-review-${n}">${V('Câu', 'Sentence')} ${n}</label>
+    <textarea class="gc-text" id="connect-review-${n}" lang="en" rows="2" maxlength="300"></textarea>${gcBoxHtml(`connect-${n}`, `#connect-review-${n}`)}</section>`).join('')}</div>`;
+}
 // 'Thêm từ của bạn' reuses the dictionary card: its result carries the '+ Thêm vào ôn tập' button (components/dict-lookup.js).
 function tutorAddWord(ev) {
   ev.preventDefault();

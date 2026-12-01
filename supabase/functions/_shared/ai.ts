@@ -57,17 +57,17 @@ export async function* parseSSE(body: ReadableStream<Uint8Array>): AsyncGenerato
   }
 }
 
-async function readStream(body: ReadableStream<Uint8Array>): Promise<string> {
+async function readStream(body: ReadableStream<Uint8Array>, maxChars: number): Promise<string> {
   let text = '';
   for await (const delta of parseSSE(body)) {
     text += delta;
-    if (text.length > LIMITS.turnChars) throw new Error('Oversized provider answer');
+    if (text.length > maxChars) throw new Error('Oversized provider answer');
   }
   return text;
 }
 
-async function readAnswer(res: Response, stream: boolean): Promise<unknown> {
-  if (stream) return res.body ? readStream(res.body) : null;
+async function readAnswer(res: Response, stream: boolean, maxChars: number): Promise<unknown> {
+  if (stream) return res.body ? readStream(res.body, maxChars) : null;
   const json = await res.json();
   const choice = json?.choices?.[0];
   if (choice?.finish_reason && choice.finish_reason !== 'stop') return null;
@@ -79,7 +79,7 @@ const skip = (name: string, reason: string) => console.warn(`provider ${name} sk
 
 // Tries providers in order. Only complete, validated answers reach the caller.
 export async function openChat(messages: Message[], env: Env, fetchFn: Fetch, maxTokens: number,
-  validate: (text: string) => boolean): Promise<Answer | null> {
+  validate: (text: string) => boolean, maxChars = LIMITS.turnChars): Promise<Answer | null> {
   for (const p of PROVIDERS) {
     const url = p.url(env), key = p.key(env);
     if (!url || !key) { skip(p.name, 'not configured'); continue; }
@@ -87,12 +87,12 @@ export async function openChat(messages: Message[], env: Env, fetchFn: Fetch, ma
       const res = await fetchFn(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: p.model, messages, stream: p.stream, max_tokens: p.maxTokens ?? maxTokens, temperature: 0.7, ...p.extra }),
+        body: JSON.stringify({ model: p.model, messages, stream: p.stream, max_tokens: Math.max(p.maxTokens ?? 0, maxTokens), temperature: 0.7, ...p.extra }),
         signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) { skip(p.name, 'http ' + res.status); await res.body?.cancel(); continue; }
-      const content = await readAnswer(res, p.stream);
-      if (typeof content !== 'string' || content.length > LIMITS.turnChars) {
+      const content = await readAnswer(res, p.stream, maxChars);
+      if (typeof content !== 'string' || content.length > maxChars) {
         skip(p.name, typeof content === 'string' ? 'length ' + content.length : 'incomplete'); continue;
       }
       const text = content.trim();

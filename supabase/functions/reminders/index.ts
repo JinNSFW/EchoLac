@@ -12,8 +12,9 @@ Deno.serve(req => reminders(req, {
   serviceKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
   vapidPublic,
   fetch,
-  async send(subscription, locale) {
-    await webpush.sendNotification(subscription, JSON.stringify({ kind: 'practice-reminder', locale }), {
+  connectPush: true,
+  async send(subscription, locale, kind = 'practice-reminder') {
+    await webpush.sendNotification(subscription, JSON.stringify({ kind, locale }), {
       TTL: 300, urgency: 'low', timeout: 8000,
     });
   },

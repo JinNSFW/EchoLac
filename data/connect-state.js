@@ -4,7 +4,7 @@
 // Nothing here is saved on the device, and no local value ever grants eligibility.
 
 const CONNECT_VIEWS = ['connect', 'discover', 'spot', 'connections', 'profile'];
-const connectBlank = status => ({ status, me: null, locations: [], availability: [], requests: [], blocks: [], people: {} });
+const connectBlank = status => ({ status, me: null, locations: [], availability: [], requests: [], blocks: [], people: {}, pilot: null });
 S.connect = connectBlank('idle'); // idle = loading; then ready | signed-out | offline | error
 // Last server role, kept only to pick the tab set while offline or loading. Never used for eligibility.
 let connectHint = ['student', 'tourist'].includes(store.get('connect-role', null)) ? store.get('connect-role', null) : null;
@@ -27,15 +27,26 @@ async function fetchConnect() {
   const next = connectBlank('ready');
   next.me = cxRows(await c.from('profiles').select('id,display_name,level,role,age_group,verification_status').eq('id', uid).maybeSingle());
   if (!next.me) return connectBlank('error'); // profile not on the server yet
+  const pilot = await c.rpc('connect_read', {});
+  if (pilot.error && !['PGRST202', '42883'].includes(pilot.error.code)) throw pilot.error;
+  if (pilot.data?.gate) next.pilot = pilot.data;
+  if (next.pilot && next.pilot.gate !== 'ready') {
+    const { data } = await c.rpc('connect_safety', { p_action: 'list' });
+    next.pilot.safety = Array.isArray(data) ? data : [];
+  }
+  if (next.pilot?.gate === 'ready' && next.me.role === 'student') {
+    const { data } = await c.rpc('connect_push', {});
+    next.pilot.push = data || null;
+  }
   const [locs, avail, reqs, blocks] = (await Promise.all([
     c.from('locations').select('id,name_vi,name_en').eq('approved', true),
-    c.from('availability').select('location_id,slot').eq('user_id', uid),
-    c.from('connection_requests').select('*').order('created_at', { ascending: false }),
+    next.pilot ? { data: [] } : c.from('availability').select('location_id,slot').eq('user_id', uid),
+    next.pilot ? { data: next.pilot.bookings } : c.from('connection_requests').select('*').order('created_at', { ascending: false }),
     c.from('blocks').select('blocked_id').eq('blocker_id', uid),
   ])).map(cxRows);
   Object.assign(next, { locations: locs || [], availability: avail || [], requests: reqs || [], blocks: (blocks || []).map(b => b.blocked_id) });
   // safe_profiles returns verified adults only, so minors are never named to anyone.
-  const ids = [...new Set([...next.requests.flatMap(r => [r.tourist_id, r.student_id]), ...next.blocks])].filter(id => id && id !== uid);
+  const ids = next.pilot ? [] : [...new Set([...next.requests.flatMap(r => [r.tourist_id, r.student_id]), ...next.blocks])].filter(id => id && id !== uid);
   if (ids.length) for (const p of cxRows(await c.rpc('safe_profiles', { p_ids: ids })) || []) next.people[p.id] = p;
   return next;
 }
@@ -46,16 +57,17 @@ function loadConnect(force = false) {
   const account = S.user;
   const run = (connectLoading || Promise.resolve()).catch(() => {}).then(async () => {
     const role = connectRole();
+    const previous = S.connect;
     const next = await fetchConnect().catch(() => connectBlank(navigator.onLine === false ? 'offline' : 'error'));
     if (S.user !== account || (account?.learningId && !learningSessionCurrent())) return S.connect;
     S.connect = next;
     if (S.connect.me) { connectHint = connectRole(); store.set('connect-role', connectHint); }
-    if (S.user && (connectRole() !== role || CONNECT_VIEWS.includes(currentView()))) rerender();
+    if (S.user && (connectRole() !== role || (CONNECT_VIEWS.includes(currentView()) && JSON.stringify(previous) !== JSON.stringify(next)))) rerender();
     return S.connect;
   }).finally(() => { if (connectLoading === run) connectLoading = null; });
   return (connectLoading = run);
 }
-const connectMount = () => { if (S.connect.status === 'idle' && !connectLoading) loadConnect(); };
+const connectMount = () => { if (!connectLoading) loadConnect(); };
 
 // One server write, then a fresh read. Never touches local state directly.
 async function connectAct(task) {
@@ -86,6 +98,7 @@ function toggleAvailability(l, s) {
 // Edge Function connect-respond re-checks every rule on the server; reasons come back from there.
 async function respondConnect(requestId, decision) {
   if (!['accepted', 'declined', 'cancelled'].includes(decision)) return { ok: false, reasons: ['unverifiable'] };
+  if (S.connect.pilot) return writeConnect('respond', { id: requestId, decision });
   const r = await connectAct(async c => {
     const { data, error } = await c.functions.invoke('connect-respond', { body: { request_id: requestId, decision } });
     if (data) return data;
@@ -99,8 +112,31 @@ async function respondConnect(requestId, decision) {
   return r.ok && r.data?.ok === true ? { ok: true, reasons: [] } : { ok: false, reasons: reasons.length ? reasons : ['unverifiable'], why: r.why };
 }
 
+async function writeConnect(action, data) {
+  try {
+    const { c, why } = await connectClient();
+    if (!c) return { ok: false, reasons: ['unverifiable'], why };
+    const result = cxRows(await c.rpc('connect_write', { p_action: action, p_data: data }));
+    if (result?.ok || result?.reason === 'pilot-closed') await loadConnect(true);
+    return { ok: result?.ok === true, reasons: [result?.reason || 'unverifiable'] };
+  } catch { return { ok: false, reasons: ['unverifiable'] }; }
+}
+
+async function setConnectPush(enabled) {
+  const r = await connectAct(c => c.rpc('connect_push', { p_enabled: enabled }).then(cxRows));
+  return r.ok && r.data?.enabled === enabled;
+}
+
+async function connectSafety(action, requestId, reason = null) {
+  const r = await connectAct(c => c.rpc('connect_safety', { p_action: action, p_request: requestId, p_reason: reason }).then(cxRows));
+  return r.ok && r.data?.ok === true;
+}
+
 const blockPerson = id => connectAct(c => c.from('blocks').insert({ blocked_id: id }).then(cxRows));
 const reportPerson = (id, requestId, reason) => connectAct(c => c.from('reports')
   .insert({ reported_id: id || null, request_id: requestId || null, reason: String(reason).slice(0, 500) }).then(cxRows));
 
 document.addEventListener('DOMContentLoaded', () => loadConnect());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && CONNECT_VIEWS.includes(currentView())) connectMount();
+});

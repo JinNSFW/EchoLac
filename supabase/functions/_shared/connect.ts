@@ -91,6 +91,8 @@ const audit = (db: Db, uid: string, action: string, target: string, details: Rec
   db('audit_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ actor_id: uid, action, target_id: target, details }) });
 
 const one = <T>(rows: unknown): T | null => (Array.isArray(rows) && rows.length ? rows[0] as T : null);
+const pairBlocks = (db: Db, tourist: string, student: string) =>
+  db(`blocks?select=blocker_id,blocked_id&or=(and(blocker_id.eq.${tourist},blocked_id.eq.${student}),and(blocker_id.eq.${student},blocked_id.eq.${tourist}))`);
 
 // Loads every row canConnect needs, fresh from the database.
 async function facts(db: Db, a: { touristId: string; studentId: string | null; locationId: string; mode: string; sessionId: string | null }, now: number): Promise<ConnectInput> {
@@ -99,7 +101,7 @@ async function facts(db: Db, a: { touristId: string; studentId: string | null; l
     db(`locations?select=id,approved&id=eq.${a.locationId}`),
     a.sessionId ? db(`group_sessions?select=id,location_id,created_by,status,ends_at,capacity&id=eq.${a.sessionId}`) : [],
     a.sessionId ? db(`connection_requests?select=tourist_id&session_id=eq.${a.sessionId}&status=eq.accepted`) : [],
-    s ? db(`blocks?select=blocker_id,blocked_id&or=(and(blocker_id.eq.${t},blocked_id.eq.${s}),and(blocker_id.eq.${s},blocked_id.eq.${t}))`) : [],
+    s ? pairBlocks(db, t, s) : [],
   ]);
   const session = one<NonNullable<ConnectInput['session']>>(sessions);
   const ids = [t, s].filter(Boolean);
@@ -165,10 +167,14 @@ export const connectRequest = (req: Request, d: Deps) => handle<RequestBody>(req
 // Accepting re-runs canConnect on fresh rows. The update only applies if the status is still the one read.
 type ResponseBody = { request_id: string; decision: 'accepted' | 'declined' | 'cancelled' };
 export const connectRespond = (req: Request, d: Deps) => handle<ResponseBody>(req, d, respondSchema(d.z), body => body.decision === 'accepted', async (db, uid, body, now) => {
-  const r = one<Row>(await db(`connection_requests?select=${ROW}&id=eq.${body.request_id}`));
+  const r = one<Row>(await db(`connection_requests?select=${ROW}&id=eq.${body.request_id}&mode=eq.supervised-group`));
   const cancel = body.decision === 'cancelled';
   const isTourist = !!r && r.tourist_id === uid, isStudent = !!r?.student_id && r.student_id === uid;
   const no = (reason: string) => ({ ok: false, reasons: [reason] });
+  if (r?.student_id && (isTourist || isStudent) && body.decision !== 'accepted') {
+    const blocks = await pairBlocks(db, r.tourist_id, r.student_id);
+    if (!Array.isArray(blocks) || blocks.length) return reply(404, false, ['not-found']);
+  }
   let verdict = !r ? no('not-found')
     : !(cancel ? isTourist || (isStudent && r.status === 'accepted') : isStudent) ? no('wrong-party')
     : !(r.status === 'pending' || (cancel && r.status === 'accepted')) ? no('not-pending')

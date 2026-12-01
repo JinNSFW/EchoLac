@@ -57,16 +57,11 @@ Mỗi RPC admin là SECURITY DEFINER, `search_path = ''`, gọi `private.is_admi
 
 **Tài khoản email:** bật provider Email chỉ để admin đăng nhập. Vì đăng nhập ẩn danh vẫn cần cho học viên, Supabase có thể vẫn cho tự đăng ký email qua API; tài khoản như vậy không có quyền gì thêm (quyền admin chỉ đến từ `app_metadata` do chủ dự án đặt bằng SQL). Không có màn đăng ký admin trong app nào.
 
-### Edge Function kết nối (giai đoạn 2, connect-plan §2)
-`connect-request` và `connect-respond` là đường ghi duy nhất vào `connection_requests`. Logic ở `supabase/functions/_shared/connect.ts` và `connect-policy.ts` (client chỉ giữ gợi ý trạng thái tài khoản trong `lib/connect/policy.js`; test `tests/connect-server.test.cjs`).
-1. Cần 0003 và 0005 đã chạy. Không cần secret nào ngoài `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` mà Supabase tự cấp cho Edge Function.
-2. Deploy (từ thư mục gốc, đã `supabase link`): `supabase functions deploy connect-request` rồi `supabase functions deploy connect-respond`. CLI tự đóng gói `_shared/`. Giữ mặc định **Verify JWT** bật. Nếu deploy bằng connector/Dashboard, gửi kèm `../_shared/connect.ts` và `../_shared/connect-policy.ts`.
-3. Kiểm tra sau deploy: gọi không có token → 401 `["auth"]`; gọi bằng token của du khách → 403 `["tourist-not-eligible"]` (v1 chưa xác minh được du khách); mỗi lần gọi có thêm một hàng `connect_request`/`connect_respond` trong `audit_log`.
-4. Hợp đồng: POST JSON, header `Authorization: Bearer <JWT người dùng>`, luôn trả `{ ok, reasons, request }`.
-   - `connect-request` nhận `{ location_id, session_id, student_id? }`; người gọi là du khách; tạo hàng `pending`, `mode = 'supervised-group'`. Du khách chỉ nhận `tourist-not-eligible`, `location-not-approved`, `session-invalid`, `session-full` hoặc `duplicate-request`: lý do phía học sinh (chưa đủ điều kiện, chờ phê duyệt, chặn, trình độ) gộp thành `session-invalid`; `audit_log` giữ lý do đầy đủ.
-   - `connect-respond` nhận `{ request_id, decision }`: `accepted`/`declined` chỉ học sinh của yêu cầu, chỉ khi `pending`; `cancelled`: du khách khi `pending` hoặc `accepted`, học sinh khi `accepted`. `accepted` chạy lại `canConnect` trên dữ liệu mới, gồm cả kiểm tra còn chỗ.
-   - Mã lỗi: 400 `request`, 401 `auth`, 403 mã lý do hoặc `wrong-party`, 404 `not-found`, 409 `duplicate-request`/`not-pending`, 429 `rate-limited` (20 lần/giờ/người, đếm từ `audit_log`), 503 `unverifiable` (lỗi DB, luôn từ chối).
-5. Giới hạn v1: tắt gặp 1-1 (`one-to-one-disabled`); du khách chưa được admin xác minh thì mọi yêu cầu bị từ chối; yêu cầu không có `student_id` chưa ai chấp nhận được; trình độ học sinh giữ nguyên từ lúc xác minh, chỉ admin (`admin_set_learner`) hoặc service role đổi được. Người giám sát buổi là admin đã tạo buổi: hàm kiểm tra gọi `rpc/is_admin_account` (chỉ service role) và trigger kiểm tra lại; admin bị hạ quyền thì buổi của họ không nhận chấp nhận mới (`session-invalid`).
+### Kết nối 1–1 và Edge Function cũ
+
+Luồng 1–1 dùng connect_read, connect_write và connect_safety. Admin dùng connect_admin từ console cục bộ, với MFA. Các Edge Function connect-request và connect-respond thuộc luồng buổi nhóm cũ, đã đóng với yêu cầu mới và thao tác chấp nhận.
+
+Khi được chủ dự án cho phép, đối chiếu lịch sử migration thật, giữ nguyên 0011 chưa áp và áp 0015–0018 theo thứ tự. Migration mặc định đóng pilot. Cập nhật Edge Function reminders với Verify JWT bật để cron sẵn có gửi thông báo Kết nối và xóa lời nhắn hết hạn. Không cần nhà cung cấp hoặc quyền trình duyệt mới. Kiểm thử với hai tài khoản đã được phép, kiểm tra MFA của admin và kiểm tra service worker trên thiết bị mục tiêu trước khi đề nghị mở pilot. Xem [kế hoạch Kết nối](connect-plan.md).
 
 Trong lượt Codex 22/11/2026, 0002 và bản kiểm tra mở rộng chỉ được chạy trên PostgreSQL
 nhúng trong bộ nhớ, chưa áp dụng trên project thật. Kết quả thật của 0001 trong bàn giao

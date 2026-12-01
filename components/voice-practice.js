@@ -56,6 +56,7 @@ function voicePracticeHtml(spec, place, seconds) {
     <p class="small muted mt-16">${V('Chỉ kể về nơi công cộng hoặc kỷ niệm chung. Tránh nói tên đầy đủ, trường học, địa chỉ hoặc thông tin liên hệ. Ghi âm để nghe lại được giữ tạm trên máy này.', 'Talk about a public place or a general memory. Avoid full names, schools, addresses and contact details. Recordings for playback are held temporarily on this device.')}</p>
     <p class="mt-16"><strong data-voice-time role="timer" aria-label="${V('Thời gian còn lại', 'Time remaining')}">${voicePracticeClock(seconds)}</strong></p>
     <p class="small muted mt-8" data-voice-status role="status"></p>
+    <p class="small mt-8" data-voice-cefr-goal role="status" hidden></p>
     <button class="btn mt-8" type="button" data-voice-record>${icon('mic')} ${V('Ghi âm', 'Record')}</button>
     <button class="btn white mt-8" type="button" data-voice-timer>${V('Bấm giờ, không ghi âm', 'Start timer without recording')}</button>
     <audio class="mt-8" data-voice-audio hidden controls controlslist="nodownload noremoteplayback" disableremoteplayback preload="none" aria-label="${V('Nghe lại lượt nói', 'Replay this attempt')}"></audio>
@@ -65,7 +66,7 @@ function voicePracticeHtml(spec, place, seconds) {
     </fieldset>
     <div class="mt-16" data-voice-cloud hidden>
       ${place ? `<label class="row"><input type="checkbox" data-voice-reading> ${V('Tôi đã đọc bài mẫu trong bản ghi này.', 'I read the sample in this recording.')}</label>` : ''}
-      <label class="row"><input type="checkbox" data-voice-consent> ${V('Tôi đồng ý gửi bản ghi lần này tới Groq để chuyển thành chữ. Với bài nói tự do, phần chữ đã kiểm tra sẽ được gửi tới dịch vụ AI để góp ý.', 'I agree to send this recording to Groq for transcription. For free speaking, the screened transcript goes to the AI service for feedback.')}</label>
+      <label class="row"><input type="checkbox" data-voice-consent> ${V('Tôi đồng ý gửi lượt ghi này tới Groq để chép lời. Với bài tự nói, AI dùng phần chữ đã kiểm tra để góp ý và có thể lưu ước lượng chưa kiểm định vào tài khoản.', 'I agree to send this recording to Groq for transcription. For free speaking, AI uses the screened transcript for feedback and may save an unvalidated estimate to my account.')}</label>
       <button class="btn soft mt-8" type="button" data-voice-send disabled>${V('Gửi để nhận góp ý', 'Send for feedback')}</button>
     </div>
     <div class="mt-8" data-voice-result aria-live="polite"></div>
@@ -101,6 +102,7 @@ function bindVoicePractice(root, mode, spec, seconds, placeId) {
   const listen = el('listen'), reading = el('reading');
   const controller = new AbortController(), { signal } = controller;
   let countdown, speaking = false, timed = false, eligible = false, sending = false, state = 'idle';
+  let cefrAttempt;
   const message = text => { el('status').textContent = text; };
   const halt = () => clearInterval(countdown);
   const setTime = value => { time.textContent = voicePracticeClock(value); };
@@ -151,6 +153,7 @@ function bindVoicePractice(root, mode, spec, seconds, placeId) {
     audio.pause();
     stopAudio();
     recorder.reset();
+    cefrAttempt = undefined;
     result.textContent = '';
     consent.checked = false;
     if (reading) reading.checked = false;
@@ -210,12 +213,18 @@ function bindVoicePractice(root, mode, spec, seconds, placeId) {
     updateCloud();
     record.disabled = timer.disabled = true;
     result.textContent = V('Đang nhận góp ý…', 'Getting feedback…');
+    const readSample = reading?.checked === true, owner = learningOwner, session = learningId;
+    if (!readSample && !cefrAttempt && globalThis.crypto?.randomUUID) cefrAttempt = 'cefr:' + globalThis.crypto.randomUUID();
     try {
-      const feedback = await voicePracticeFeedback(mode, recorder.clip, reading?.checked === true, signal, placeId);
-      if (!signal.aborted) showVoicePracticeFeedback(result, spec, feedback);
+      const feedback = await voicePracticeFeedback(mode, recorder.clip, readSample, signal, placeId);
+      if (!signal.aborted && owner === learningOwner && session === learningId && learningSessionCurrent()) {
+        showVoicePracticeFeedback(result, spec, feedback);
+        if (!readSample && !isTouristUI() && cefrAttempt && feedback.cefr) void saveVoiceCefr(cefrAttempt, feedback.cefr, owner, session);
+      }
     } catch (error) {
-      if (!signal.aborted) result.textContent = error?.reason === 'empty'
-        ? V('Chưa nghe rõ lời nói. Hãy thử ghi lại ở nơi yên tĩnh.', 'Speech was unclear. Try recording again in a quiet place.')
+      if (!signal.aborted) result.textContent = error?.reason === 'empty' && !readSample
+        ? V('Chưa đủ dữ liệu để ước lượng. Hãy thử ghi lại ở nơi yên tĩnh.', 'Not enough data for an estimate. Try recording again in a quiet place.')
+        : error?.reason === 'empty' ? V('Chưa nghe rõ lời nói. Hãy thử ghi lại ở nơi yên tĩnh.', 'Speech was unclear. Try recording again in a quiet place.')
         : V('Góp ý trực tuyến chưa mở lúc này. Bạn vẫn có thể nghe lại và tự kiểm tra.', 'Online feedback is unavailable right now. You can still listen back and check your attempt.');
     } finally {
       if (!signal.aborted) {
@@ -231,12 +240,16 @@ function bindVoicePractice(root, mode, spec, seconds, placeId) {
     () => {},
   );
   const keydown = event => {
-    if (event.key === 'Escape') { event.preventDefault(); closeSheet(); }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (root.classList.contains('voice-cefr-detail-open')) closeVoiceCefrDetails(root);
+      else closeSheet();
+    }
     if (event.key !== 'Tab') return;
     const focusable = [...root.querySelectorAll('button, summary, input, audio[controls]')]
       .filter(node => !node.disabled && !node.closest('[hidden]') && node.getClientRects().length);
     const first = focusable[0], last = focusable.at(-1);
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === root.querySelector('h2'))) {
+    if (event.shiftKey && (document.activeElement === first || document.activeElement?.matches('#voice-title, #voice-cefr-detail-title'))) {
       event.preventDefault(); last?.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
       event.preventDefault(); first?.focus();
@@ -244,6 +257,12 @@ function bindVoicePractice(root, mode, spec, seconds, placeId) {
   };
   el('close').onclick = closeSheet;
   root.addEventListener('keydown', keydown);
+  window.addEventListener('storage', event => {
+    if ((event.key === null || event.key === 'lt:user' || event.key === 'lt:cloud-owner') && !learningSessionCurrent()) {
+      result.textContent = '';
+      closeSheet();
+    }
+  }, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) closeSheet(); }, { signal });
   return () => {
     controller.abort();
@@ -266,11 +285,11 @@ function showVoicePracticeFeedback(target, spec, data) {
   const sections = ['opening', 'detail', 'closing'];
   const strong = sections.indexOf(data.strength), next = sections.indexOf(data.next);
   if (strong < 0 || next < 0 || typeof data.quote !== 'string' || typeof data.try !== 'string') throw asrFail('unavailable');
-  target.innerHTML = `<h3>${V('Góp ý từ bản chép lời', 'Feedback from the transcript')}</h3>
+  target.innerHTML = `<div data-cefr-feedback><h3>${V('Góp ý từ bản chép lời', 'Feedback from the transcript')}</h3>
     <p class="mt-8">${V(...spec.check[strong])} <q lang="en">${esc(data.quote)}</q></p>
     <p class="mt-8">${V(...spec.next[next])}</p>
     <p class="mt-8">${V('Thử câu này', 'Try this sentence')} <q lang="en">${esc(data.try)}</q></p>
     ${Array.isArray(data.revisions) && data.revisions.length ? `<ul class="mt-8">
       ${data.revisions.slice(0, 2).map(({ from, to }) => `<li><del lang="en">${esc(from)}</del> → <q lang="en">${esc(to)}</q></li>`).join('')}
-    </ul>` : ''}`;
+    </ul>` : ''}</div>${voiceCefrResultHtml(data)}`;
 }

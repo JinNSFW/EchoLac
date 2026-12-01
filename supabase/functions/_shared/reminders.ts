@@ -4,7 +4,8 @@ type Dependencies = {
   serviceKey: string;
   vapidPublic: string;
   fetch: typeof fetch;
-  send: (sub: Subscription, locale: string) => Promise<void>;
+  send: (sub: Subscription, locale: string, kind?: 'connect-request') => Promise<void>;
+  connectPush?: boolean;
 };
 
 const pushHosts = new Set(['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com']);
@@ -75,13 +76,19 @@ const subscriptionPath = (endpoint: string, userId?: string) => '/rest/v1/learni
   new URLSearchParams({ endpoint: 'eq.' + endpoint, ...(userId ? { user_id: 'eq.' + userId } : {}) });
 
 async function dispatch(d: Dependencies) {
+  if (d.connectPush) await rpc(d, 'scrub_connect_messages').catch(() => {
+    console.error('[EchoLac] scrub_connect_messages failed');
+  });
   if (!d.vapidPublic) return fail('setup', 503);
   const rows = await rpc(d, 'claim_learning_reminders');
   if (!Array.isArray(rows)) return fail('db', 503);
-  const delivered = await Promise.all(rows.map(async row => {
+  const connect = d.connectPush ? await rpc(d, 'claim_connect_push').catch(() => []) : [];
+  const pending = Array.isArray(connect) ? connect : [];
+  const batch = [...rows, ...pending];
+  const delivered = await Promise.all(batch.map(async (row, index) => {
     if (!validPushEndpoint(row?.endpoint)) return false;
     try {
-      await d.send({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth_secret } }, row.locale);
+      await d.send({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth_secret } }, row.locale, index >= rows.length ? 'connect-request' : undefined);
       return true;
     } catch (err) {
       const status = (err as { statusCode?: number })?.statusCode;
@@ -91,7 +98,7 @@ async function dispatch(d: Dependencies) {
       return false;
     }
   }));
-  return json({ claimed: rows.length, sent: delivered.filter(Boolean).length });
+  return json({ claimed: batch.length, sent: delivered.filter(Boolean).length });
 }
 
 export async function reminders(req: Request, d: Dependencies): Promise<Response> {

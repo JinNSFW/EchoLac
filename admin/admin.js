@@ -68,11 +68,17 @@ async function load() {
     sb.from('group_sessions').select('id,location_id,starts_at,ends_at,capacity,status').order('starts_at', { ascending: false }).limit(200),
     sb.from('locations').select('id,name_vi').eq('approved', true).order('name_vi'),
     sb.from('connection_requests').select('id,tourist_id,student_id,location_id,mode,status,created_at').order('created_at', { ascending: false }).limit(200),
-    sb.from('reports').select('id,reporter_id,reported_id,reason,status,created_at').order('created_at', { ascending: false }).limit(200),
+    sb.from('reports').select('id,reporter_id,reported_id,request_id,reason,status,created_at').order('created_at', { ascending: false }).limit(200),
     sb.from('blocks').select('blocker_id,blocked_id,created_at').order('created_at', { ascending: false }).limit(200),
     sb.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(200),
   ]).then(list => list.map(rows));
-  return { profiles, sessions, places, requests, reports, blocks, audit, people: Object.fromEntries(profiles.map(p => [p.id, p])) };
+  const pilot = await sb.rpc('connect_admin', { p_action: 'status' });
+  if (pilot.error && !['PGRST202', '42883'].includes(pilot.error.code)) throw pilot.error;
+  const bookings = pilot.data ? await sb.rpc('connect_admin_bookings') : {};
+  if (bookings.error && !['PGRST202', '42883'].includes(bookings.error.code)) throw bookings.error;
+  return { profiles, sessions, places, requests, reports, blocks, audit, pilot: pilot.data,
+    bookingDetails: Object.fromEntries((bookings.data || []).map(r => [r.id, r])),
+    people: Object.fromEntries(profiles.map(p => [p.id, p])) };
 }
 
 async function main(msg) {
@@ -110,11 +116,17 @@ app.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]');
   if (t) { tab = t.dataset.tab; return data ? show(tabsView(tab) + '<div class="note"></div>' + VIEWS[tab](data)) : gate(); }
   const b = e.target.closest('[data-act]'), id = b?.closest('[data-id]')?.dataset.id;
+  if (b?.dataset.act === 'connect-enable') {
+    b.disabled = true;
+    return act('connect_admin', { p_action: 'enable', p_value: b.dataset.enable === 'true' }, 'Đã cập nhật đợt thí điểm Kết nối.');
+  }
   if (!b || !id) return;
   b.disabled = true;
   const row = b.closest('tr'), val = n => row.querySelector(`[name="${n}"]`).value || null;
   if (b.dataset.act === 'save-learner') {
     act('admin_set_learner', { p_user: id, p_verification: val('verification'), p_level: val('level'), p_age_group: val('age') }, 'Đã lưu.');
+  } else if (b.dataset.act === 'connect-review') {
+    act('connect_admin', { p_action: 'review', p_user: id, p_value: b.dataset.approve === 'true' }, 'Đã cập nhật duyệt 18+ cho Kết nối.');
   } else if (b.dataset.act === 'close-session' && confirm('Đóng buổi này và huỷ các yêu cầu đang mở?')) {
     act('admin_close_session', { p_session: id }, 'Đã đóng buổi.');
   } else if (b.dataset.act === 'report') {
