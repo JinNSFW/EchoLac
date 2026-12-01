@@ -5,11 +5,11 @@
 function setRadio(group, v) {
   group.querySelectorAll('[role="radio"]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
 }
-function radioKeys(e) {
+function radioKeys(e, group) { // dom-actions passes the radiogroup as el; e.currentTarget is document
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (!d) return;
   e.preventDefault();
-  const r = [...e.currentTarget.querySelectorAll('[role="radio"]')], i = r.indexOf(document.activeElement);
+  const r = [...group.querySelectorAll('[role="radio"]')], i = r.indexOf(document.activeElement);
   const next = r[(Math.max(i, 0) + d + r.length) % r.length];
   next.focus(); next.click();
 }
@@ -24,11 +24,11 @@ function applyTouristRole() {
 }
 function pickType(t) { F.placeType = t; setRadio($('.seg[role="radiogroup"]'), t); $('#place-sub').textContent = placeSub(t); }
 const markCards = id => document.querySelectorAll('.place').forEach(b => { const on = b.dataset.place === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-const burstFrom = ev => { const r = ev?.currentTarget?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const burstFrom = el => { const r = el?.getBoundingClientRect?.(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 // Step 2: live preview only; nothing is saved until "Bắt đầu hành trình"
-function previewPlace(id, ev) {
+function previewPlace(id, ev, el) {
   F.placeId = id; markCards(id);
-  applyTheme(id, burstFrom(ev));
+  applyTheme(id, burstFrom(el));
   $('#theme-note').innerHTML = themeNote(id);
   $('#start').disabled = false;
 }
@@ -41,10 +41,10 @@ function finishOnboarding(placeId) {
 function startJourney() { return F.placeId && finishOnboarding(F.placeId); }
 function skipPlace() { applyTheme('other'); finishOnboarding('other'); }
 // Profile → Settings: change place later, saved at once
-function pickPlace(id, ev) {
+function pickPlace(id, ev, el) {
   Object.assign(S.user, { placeId: id, themeId: id, placeType: S.user.placeType || 'hometown' });
   S.place = id; save();
   if (typeof syncProfileChange === 'function') syncProfileChange();
-  applyTheme(id, burstFrom(ev));
+  applyTheme(id, burstFrom(el));
   const y = scrollY; route(); scrollTo(0, y); document.querySelectorAll('.reveal').forEach(show);
 }

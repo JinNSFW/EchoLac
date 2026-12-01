@@ -116,14 +116,15 @@ test('reminder settings request permission only on opt-in, update a schedule, an
   });
   const run = source => vm.runInContext(source, ctx);
   vm.runInContext(read('lib/learning-reminders.js'), ctx);
-  ctx.event = { currentTarget: controls.form, preventDefault() {} };
+  ctx.event = { currentTarget: null, preventDefault() {} }; // dom-actions: currentTarget is document, the form is the 2nd arg
+  ctx.reminderForm = controls.form;
   await run('mountPracticeReminder()');
   assert.equal(promptCount, 0);
-  await run('togglePracticeReminder(event)');
+  await run('togglePracticeReminder(event, reminderForm)');
   assert.equal(promptCount, 1);
   assert.equal(values.get('learning-reminder').time, '19:00');
   controls['#reminder-time'].value = '21:15';
-  await run('togglePracticeReminder(event)');
+  await run('togglePracticeReminder(event, reminderForm)');
   assert.equal(subscribeCount, 1);
   assert.equal(requests.at(-1).time, '21:15');
   assert.ok(requests.at(-1).zone);
