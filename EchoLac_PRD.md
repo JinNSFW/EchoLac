@@ -10,7 +10,7 @@
 | :---- | :---- |
 | Document version | 2.0 (describes the v26 build) |
 | Date | 26 October 2026 (original draft) |
-| Last revised | 1 December 2026: the PRD now describes the product that exists in `echolac-v26`. Features that are built but closed say **Chưa mở** with the reason. Planned work sits in Section 13. Requirements with no build and no plan were deleted (Section 13.3). |
+| Last revised | 2 December 2026 (`echolac-v29`): Local Guide Connect 1:1 deployed with the pilot closed (migrations 0015–0018) and the E-04 AI CEFR estimate shipped. 1 December 2026: the PRD now describes the product that exists in `echolac-v26`. Features that are built but closed say **Chưa mở** with the reason. Planned work sits in Section 13. Requirements with no build and no plan were deleted (Section 13.3). |
 | Previous revisions | 30 November 2026 (v19 speaking activities, daily review, reminders). 27 November 2026 (Local Guide Connect moves verification to global admins, migration 0008). 26 November 2026 (Local Guide Connect, role navigation). 24 November 2026 (Da Nang directions slice). |
 | Live build | [echolac.dlgamer6585.workers.dev](https://echolac.dlgamer6585.workers.dev/), service worker `echolac-v26` |
 | Context | National-level science and engineering research competition (submission 28 October 2026, pitch 30 October 2026) |
@@ -30,7 +30,7 @@ This Product Requirements Document is the source of truth for **what EchoLạc d
 - **Chưa mở**: built, but closed in the product, with the reason shown to the user and written here.
 - **Roadmap**: approved or intended, not built. Listed only in Section 13 and described elsewhere only as plans.
 
-When this document and the code disagree, trust the code and fix this document. File paths in parentheses point agents to the code that holds a number. A1–C1 describes lesson difficulty. E-04 shows an unvalidated AI estimate for eligible free-speaking samples in the local build.
+When this document and the code disagree, trust the code and fix this document. File paths in parentheses point agents to the code that holds a number. A1–C1 describes lesson difficulty. E-04 shows an unvalidated AI estimate for eligible free-speaking samples.
 
 
 # **1\. Purpose and Context**
@@ -128,7 +128,7 @@ The proposed research contribution is to test whether practice selected from a l
 | Status | Features |
 | :---- | :---- |
 | Shipped | 29 scenario cards (A1–C1, all unverified); vocabulary preparation; scripted roleplay; live AI roleplay with on-device speech-to-text; speech-rate, accent and subtitle settings; Tutor queue with word-match pronunciation scoring and AI explanations; sentence check (“Kiểm tra câu”); grammar by topic (A1–B2); 5-minute daily review with learner-added words; Error Radar with “Practise this”; Da Nang quiz and directions slice; Hometown Story and Trainee Guide; camera recognition of five Da Nang landmarks with manual selection; landmark result card; place themes; anonymous accounts with email OTP; cloud sync; Web Push reminders; Sources & licences page; installable PWA. |
-| Chưa mở | Local Guide Connect requests (Section 5.9); published landmark lessons, including Ngũ Hành Sơn · Ma Nhai (Section 5.7). |
+| Chưa mở | Local Guide Connect 1:1, deployed with the pilot switch closed (Section 5.9); published landmark lessons, including Ngũ Hành Sơn · Ma Nhai (Section 5.7). |
 | Roadmap | Listed in Section 13.2. |
 | Won't (this version) | Native iOS/Android apps; live human tutors; payments; leaderboards between strangers; languages other than English; schools, classes, teacher accounts and a teacher dashboard (removed in migration 0008); advertising or analytics SDKs. |
 
@@ -211,7 +211,7 @@ Each table lists only Shipped and Chưa mở requirements. Roadmap parts of a re
 | :---- | :---- | :---- | :---- |
 | E-01 | Four-criteria assessment. | Shipped (Pronunciation only) | Radar lists Fluency, Vocabulary, Grammar and Pronunciation. Only Pronunciation has a score: the read-aloud word match, labelled “Độ khớp từ khi đọc”. The other three stay empty until a validated scoring method exists (Roadmap). |
 | E-02 | Radar chart. | Shipped | The chart draws when at least one criterion has a score. With no score, Radar shows “Chưa có điểm kỹ năng” (`pages/radar.js`). The previous-period overlay is Roadmap. |
-| E-04 | Estimated CEFR band for free speaking. | Shipped · ước lượng AI chưa kiểm định (local, hosted release pending) | The two free-speaking activities show eligible estimates and evidence. Profile and Radar aggregate the last three eligible samples (Section 7.3). |
+| E-04 | Estimated CEFR band for free speaking. | Shipped · ước lượng AI chưa kiểm định | The two free-speaking activities show eligible estimates and evidence. Profile and Radar aggregate the last three eligible samples (Section 7.3). |
 | E-05 | Practise from the radar. | Shipped | Each criterion has a “Luyện ngay / Practise this” button. The Grammar row links to the saved directions sentence when one exists. |
 | E-06 | Progress totals. | Shipped | Radar shows practice sessions and minutes spoken. A line chart over time is Roadmap. |
 
@@ -308,7 +308,7 @@ Listener results stay on the device and never feed Radar, XP or automatic error 
 
 ## **5.9 Local Guide Connect (R-14 to R-18)**
 
-Local Guide Connect lets tourists meet a local learner for English practice at an approved public landmark. **Status: Not open on the hosted app.** The local 1:1 implementation starts with the server switch closed. Connect requires an account and internet access. The first pilot uses appointment cards. Chat, contact exchange and payments are outside the first pilot. See [the Connect plan](docs/connect-plan.md).
+Local Guide Connect lets tourists meet a local learner for English practice at an approved public landmark. **Status: Shipped · Chưa mở.** The 1:1 pilot was deployed on 2 December 2026 (migrations 0015–0018) with the server switch closed. It opens after an MFA admin approves each participant's 18+ declaration, sets the learner's level to A2 or higher and turns the switch on. Connect requires an account and internet access. The first pilot uses appointment cards. Chat, contact exchange and payments are outside the first pilot. See [the Connect plan](docs/connect-plan.md).
 
 **Roles and admission (R-14).** The server owns both roles. Students open Connect from Profile and keep the existing navigation. Tourists use Discover, Connections and Profile in English. Both roles link an email, confirm it by OTP, declare that they are 18 or older, and wait for an admin to approve that declaration in the local MFA console. Email OTP confirms the email address. An admin approval records a self-declaration and does not establish identity or independently establish age. The console shows “Admin đã duyệt khai báo 18+”. Students need A2 or above, set by the admin at approval time. The new private approval record is independent of the AI metadata. Admin actions are audited and the console stays local.
 
@@ -464,14 +464,14 @@ Applied Supabase migrations are 0001–0010, 0012, 0013 (reminder cron, applied 
 | Hosting and PWA | Cloudflare Workers v26 live; install prompt seen in Chrome. | Install and offline use on target phones. |
 | Accounts and sync | Profile, place, voice settings, consent, error items and review cards sync through Supabase. Gmail SMTP is configured for one-time codes. | Code delivery to a real inbox and sign-in on a second device. |
 | Live roleplay and AI tutor | A live `converse` reply through Groq returned HTTP 200 on 30 November. | Mic-to-text on phones, subtitles while a reply arrives, fallback and Tutor explanations. |
-| Read-aloud and speaking activities | `pronounce` and `voice-practice` are deployed. | Scored attempts on a phone, latency, comparison with teacher ratings. |
+| Read-aloud and speaking activities | `pronounce` and `voice-practice` are deployed; `voice-practice` v5 (2 December 2026) adds the E-04 estimate. | Scored attempts on a phone, latency, comparison with teacher ratings. |
 | Sentence check and grammar by topic | `grammar-check` deployed, migration 0014 applied (as 0014a and 0014b in production). Playwright on Cloudflare at 390 px: A2 “Comparative + than” showed the rule, five sourced examples and five exercises. | A real check with an eligible adult account (“She go to school yesterday.” should underline “go” and suggest “went”). |
 | Learner-added words | Playwright added “lantern” from the Tutor dictionary. | The same word on a second device. |
 | Daily review and reminders | Chrome on Windows showed a reminder at the scheduled time, and turning reminders off worked. | The `learning_reminders` row, cron responses and delivery on a phone. |
 | Camera and landmarks | Model v4 runs in the browser. Manual selection opened Ngũ Hành Sơn on Cloudflare. | Phone permissions and speed, out-of-range GPS on a real phone, independently labelled test photos. |
 | Discover photos | Place photos come from Wikimedia Commons with author and licence, plus four photos the owner supplied and accepted the rights risk for. | Rights records for the owner-supplied photos. |
 | Cultural curriculum | 29 scenarios, 19 with source entries, all unverified. The published landmark catalog has nine landmarks and no lesson. | Teacher review of facts; owner approval of the Ma Nhai lesson. |
-| Local Guide Connect | Closed. Tourists can browse Discover and Connections. The admin page runs on localhost with MFA. | The local 1:1 pilot awaits hosted verification and release. |
+| Local Guide Connect | 1:1 pilot deployed 2 December 2026 (migrations 0015–0018, `reminders` v6 for Connect push); switch closed. Tourists can browse Discover and Connections. The admin page runs on localhost with MFA. | Two real accounts on hosted Supabase: request, accept, appointment card, report, block and push on a phone. |
 
 <a id="non-functional"></a>
 
