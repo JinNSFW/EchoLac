@@ -36,10 +36,14 @@
 .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
 
-.dock { position: sticky; bottom: 0; margin: 0 -20px; padding: 14px 20px calc(env(safe-area-inset-bottom) + 18px); background: linear-gradient(0deg, rgba(255,255,255,.98) 70%, rgba(255,255,255,0)); z-index: 6; }
-.dock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dock { position: sticky; bottom: 0; margin: 0 -20px; padding: 18px 20px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(0deg, var(--bg1) 78%, color-mix(in srgb, var(--bg1) 0%, transparent)); z-index: 6; }
+/* Mic stays centred whatever sits either side (help left, Done right; the right slot is empty in live AI mode). */
+.dock-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.dock-row > .side { justify-self: start; }
+.dock-row > #mic { grid-column: 2; }
+.dock-row > #script-next { grid-column: 3; justify-self: end; min-height: 44px; } /* stays right even when the mic is hidden */
 .mic-btn {
-  width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; position: relative;
+  width: 76px; height: 76px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; position: relative;
   background: linear-gradient(145deg, var(--navy-2), var(--navy)); box-shadow: 0 14px 30px color-mix(in srgb, var(--navy) 40%, transparent); transition: transform .2s, background .3s;
 }
 .mic-btn .ico { width: 34px; height: 34px; }
@@ -49,7 +53,21 @@
 .pulse::before, .pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(239,91,42,.45); animation: ripple 1.6s ease-out infinite; }
 .pulse::after { animation-delay: .8s; }
 @keyframes ripple { to { transform: scale(1.6); opacity: 0; } }
-.dock .hint { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+.dock .hint { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; margin: 0 auto 12px; max-width: 42ch; text-wrap: balance; }
+/* Directions have/has check: a task card that belongs to the current turn, not a loose form.
+   Child selectors only, so the nested "Kiểm tra câu" box (.gc) keeps its own styles. */
+.talk-check { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--primary) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent); }
+.talk-check[hidden] { display: none; }
+.talk-check > label { font-size: 14px; font-weight: 700; color: var(--navy); }
+.talk-check-row { display: flex; gap: 8px; min-width: 0; }
+.talk-check-row > input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--navy); background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; outline: 0; }
+.talk-check-row > input::placeholder { color: var(--faint); }
+.talk-check-row > input:focus-visible { border-color: var(--navy); }
+.talk-check-row > .btn { min-height: 48px; flex: none; }
+.talk-check > p { margin: 0; font-size: 14px; font-weight: 600; color: var(--navy); }
+.talk-check > p:empty { display: none; }
+.talk-check > .link { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 -12px; }
+.talk-top .topbar .icon-btn + .icon-btn { margin-left: -4px; }
 .dock .side { width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
 .disclaimer { text-align: center; font-size: 12px; color: var(--faint); margin-top: 8px; }
 .turns { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }

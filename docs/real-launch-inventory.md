@@ -1,5 +1,7 @@
 # Kiểm kê tính năng mô phỏng, demo, mock: đường đi thật bằng dịch vụ miễn phí
 
+> Bản kiểm kê lịch sử ngày 26/11/2026. Xem [PRD §8.3](../EchoLac_PRD.md#current-prototype-status) để biết luồng v19 và [checklist](test-checklist.md) để thử trên bản công khai.
+
 Ngày kiểm kê: 26/11/2026. Chỉ đọc mã nguồn, không chạy ứng dụng. Mọi dòng dẫn theo `file:line` trong kho `d:\Project`.
 
 Nguồn giai đoạn (1–7): 1 tài khoản/vai trò/RLS, 2 quy tắc kết nối phía server, 3 xác minh và đồng ý, 4 hội thoại AI, 5 giọng nói, 6 kiểm thử/kiểm toán, 7 triển khai.

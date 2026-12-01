@@ -24,14 +24,17 @@ function dictResultHtml(res) {
     return `<p class="small"><b>${esc(m.partOfSpeech || '')}</b> ${esc(d.definition || '')}${d.example ? `<br><i class="muted">“${esc(d.example)}”</i>` : ''}</p>`;
   }).join('');
   return `<div class="w">${esc(e.word || '')}</div>${ph ? `<div class="ipa">${esc(ph)}</div>` : ''}${meanings}
-    <button class="btn white sm" data-click="dictSpeak" data-arg="${esc(e.word || '')}">${icon('volume', 'sm')} ${V('Nghe', 'Listen')}</button>`;
+    <div class="row mt-8" data-style="gap:8px;flex-wrap:wrap"><button class="btn white sm" data-click="dictSpeak" data-arg="${esc(e.word || '')}">${icon('volume', 'sm')} ${V('Nghe', 'Listen')}</button>
+    ${userWordAddButtonHtml()}</div><p class="small mt-8" id="dict-add-status" role="status"></p>`;
 }
+let dictEntry = null;
 
 async function dictSearch(ev) {
   ev.preventDefault();
   const go = $('#dict-go'), out = $('#dict-out');
   go.disabled = true; out.innerHTML = `<p class="small muted">${V('Đang tra…', 'Looking up…')}</p>`;
   const res = await lookupWord($('#dict-q').value);
+  dictEntry = res.entry || null;
   out.innerHTML = dictResultHtml(res); go.disabled = false;
 }
 function dictSpeak(w) { speak(w); }

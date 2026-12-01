@@ -15,7 +15,8 @@ function pronReviewHomeContent(state) {
   return `<h2 data-style="font-size:17px;font-weight:600">${pronReviewTitle()}</h2>
     <p class="small muted mt-8">${pronReviewStatus(state)}</p>
     ${state.dueCount ? `<button type="button" class="btn sm mt-16" aria-haspopup="dialog" data-click="openPronReview">${label}</button>`
-      : state.savedCount ? '' : `<a class="btn soft sm mt-16" href="#tutor">${V('Mở Gia sư', 'Open Tutor')}</a>`}`;
+      : state.savedCount ? '' : `<a class="btn soft sm mt-16" href="#tutor">${V('Mở Gia sư', 'Open Tutor')}</a>`}
+    <div class="mt-8">${userWordsButtonHtml(userWordList().length)}</div>`;
 }
 
 const pronReviewHomeHtml = () => `<section class="card reveal mt-24" id="pron-review-home">${pronReviewHomeContent(pronReviewSummary())}</section>`;
@@ -59,8 +60,9 @@ function renderPronReview(session) {
   session.word = word;
   const heading = `<div class="row between"><h2 id="pron-review-title" tabindex="-1">${pronReviewTitle()}</h2>
     <button class="icon-btn" type="button" data-click="closePronReview" aria-label="${V('Đóng', 'Close')}">${icon('x', 'sm')}</button></div>`;
+  const mine = userWordsButtonHtml(userWordList().length);
   if (!word) {
-    panel.innerHTML = heading + `<p class="mt-16" role="status">${pronReviewStatus(state)}</p>`;
+    panel.innerHTML = heading + `<p class="mt-16" role="status">${pronReviewStatus(state)}</p>${mine}`;
   } else {
     const labels = [V('Cần ôn lại', 'Again'), V('Hơi khó', 'Hard'), V('Nhớ cách đọc', 'Remembered')];
     panel.innerHTML = heading + `
@@ -69,6 +71,7 @@ function renderPronReview(session) {
         `Word ${state.completed + 1} of ${state.completed + state.dueCount}`)}
       </p>
       <p class="big mt-16" lang="en">${esc(word.word)}</p>
+      ${word.user ? userWordReviewHtml(word.user) : ''}
       <p class="small mt-8">${V('Đọc thành tiếng, nghe mẫu rồi tự đánh giá.', 'Say the word aloud, listen, then rate yourself.')}</p>
       ${word.tip ? `<p class="small muted mt-8">${esc(L(word.tip) || '')}</p>` : ''}
       <button type="button" class="btn soft sm mt-16" data-click="listenPronReview">${icon('volume', 'sm')} ${V('Nghe mẫu', 'Listen')}</button>
@@ -76,7 +79,7 @@ function renderPronReview(session) {
       <div class="row mt-16" data-style="gap:8px;flex-wrap:wrap">${PRON_REVIEW_GRADES.map((grade, i) =>
         `<button type="button" class="btn ${grade === 5 ? '' : 'soft'} sm" data-review-grade="${grade}" data-click="ratePronReview" data-args="[${grade}]">${labels[i]}</button>`).join('')}
       </div>
-      <p class="small mt-8" id="pron-review-save" role="status"></p>`;
+      <p class="small mt-8" id="pron-review-save" role="status"></p>${mine}`;
   }
   panel.querySelector('#pron-review-title')?.focus();
 }
@@ -120,6 +123,7 @@ window.addEventListener('storage', event => {
   if (!session || !panel?.parentElement?.classList.contains('on')) return;
   if (!learningSessionCurrent()) return closePronReview();
   if (session.busy) return;
+  if ($('#uw-back')?.isConnected) return; // "Your words" is open: another tab's change must not replace it mid-edit
   const current = pronReviewSummary().due[0]?.key;
   if (current !== session.word?.key) {
     pronSampleStop();

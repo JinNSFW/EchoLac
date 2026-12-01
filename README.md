@@ -25,17 +25,21 @@ PRD §5.8. Dùng bản đồ mô phỏng để nói bằng tiếng Anh. Có th�
 hoặc bật micro để thu tối đa 30 giây và nghe lại trên thiết bị. Người nghe đánh dấu hướng rẽ,
 mốc và đích, còn chế độ tự luyện bỏ qua điểm. Sau phần luyện ngắn và bản đồ mới, bài kiểm tra
 mở sau 7 ngày. Tiến độ được lưu trên trình duyệt, không đồng bộ.
-Ứng dụng loại bỏ bản ghi khi rời bài, ẩn tab hoặc kết thúc phần đánh giá.
+Khi ẩn tab, app dừng thu và giữ đoạn đã thu để nghe lại trong bài. Rời bài hoặc hoàn tất đánh giá sẽ giải phóng bản ghi.
+Nếu đủ điều kiện và đã đồng ý gửi giọng nói, nút chấm so khớp tối đa 6 giây đầu với câu mẫu qua `pronounce`.
 Nếu PowerShell chặn `npm.ps1`, thay `npm` bằng `npm.cmd` trong các lệnh dưới đây và lệnh khởi động.
 
 ```sh
 npm run check
 npm test
-npm run test:e2e   # Playwright, Chromium 360 px: học viên, du khách, trang admin (lần đầu: npx playwright install chromium)
 ```
 
 `check` kiểm tra cú pháp JavaScript, đường dẫn tài nguyên và giới hạn 300 dòng của
 các tệp ứng dụng.
+
+Để chạy Playwright ở 360 px, cài phụ thuộc và trình duyệt bằng `npm ci` và `npx playwright install chromium`,
+rồi chạy `npm run test:e2e`. Ca trang admin cần tải SDK Supabase từ CDN. Trên PowerShell nếu shim bị chặn,
+dùng `npm.cmd` và `npx.cmd`.
 
 ## Đồng bộ đám mây (Supabase) và PWA
 
@@ -72,8 +76,8 @@ Việc chủ dự án làm (không ghi giá trị bí mật vào repo, chat hay 
       thì đăng nhập ẩn danh của bản cũ sẽ bị từ chối.
 - [ ] Thử trên điện thoại: tạo tài khoản mới, Hồ sơ hiện "Đã đồng bộ".
 
-Tài khoản là **ẩn danh** (PRD X-01): không email, không mật khẩu; đổi máy hoặc xoá dữ liệu
-trình duyệt thì mất liên kết. Cài bảng và RLS xem [docs/supabase-setup.md](docs/supabase-setup.md).
+Tài khoản bắt đầu **ẩn danh** (PRD X-01) và có thể gắn email sau. Nếu chưa gắn email, đổi máy hoặc xoá
+dữ liệu trình duyệt làm mất liên kết. Cài bảng và RLS xem [docs/supabase-setup.md](docs/supabase-setup.md).
 Mã đồng bộ ở `lib/cloud/`: hàng đợi cùng không gian lưu trữ `lt:learning:<owner>:`
 với tiến độ, ghi trên máy trước rồi đẩy lên khi có phiên.
 Chưa đồng ý điều khoản thì không tạo phiên hay gửi dữ liệu lên Supabase. Hồ sơ, nơi đã chọn,
@@ -100,9 +104,12 @@ Tài khoản bắt đầu ẩn danh. **Hồ sơ → Gắn email** gửi mã (`up
 nhập bằng email** (`signInWithOtp` với `shouldCreateUser: false`, rồi `verifyOtp` loại `email`) và kéo hồ sơ
 từ đám mây cùng các lỗi phát âm đã đồng bộ. XP, streak và tiến độ bài học hiện lưu riêng
 trên từng trình duyệt. Mã: `lib/cloud/email.js`, giao diện: `components/email-otp.js`, test: `tests/email-otp.test.cjs`.
-Cấu hình trên dashboard: SMTP qua Resend; mẫu Magic link, Confirm sign up, Change email address gửi
-`{{ .Token }}`; mã 8 số, hết hạn 1 giờ. **Giới hạn:** người gửi `onboarding@resend.dev` chỉ gửi được tới
-chủ tài khoản Resend cho tới khi xác minh một tên miền riêng trong Resend.
+Theo [bàn giao 30/11](docs/handoff-codex.md), production đã cấu hình Gmail SMTP.
+Khi dựng môi trường, dùng `smtp.gmail.com`, cổng `465`, địa chỉ Gmail làm username và sender,
+và mật khẩu ứng dụng do tài khoản gửi cấp trong Supabase Auth → SMTP Settings.
+Các mẫu Magic link, Confirm sign up và Change email address hiển thị `{{ .Token }}`. Cấu hình thử nghiệm
+dùng mã 8 số, hết hạn sau 1 giờ. Kiểm tra giao mã và đăng nhập từ máy thứ hai theo
+[checklist #19–20](docs/test-checklist.md). Kết quả nhận mã thật đang chờ xác nhận.
 
 ### Trang quản trị cục bộ (`admin/`, không bao giờ deploy)
 
@@ -133,8 +140,6 @@ Chủ dự án tạo admin (không có luồng đăng ký admin ở đâu cả):
    **Yêu cầu & báo cáo** (xem yêu cầu và danh sách chặn; đánh dấu báo cáo đã xem/đóng), **Nhật ký** (chỉ đọc `admin_audit_log`).
    Phiên chỉ nằm trong tab (`sessionStorage`); đóng tab là đăng xuất trên máy này.
 
-Nếu bật CAPTCHA của Supabase Auth, đăng nhập mật khẩu cũng cần `captchaToken`; trang quản trị chưa nạp Turnstile
-(script của Cloudflare không ghim SRI được), nên khi đó chưa đăng nhập admin được (xem Giới hạn).
 Thu hồi đồng ý gửi giọng nói có hiệu lực trên máy ngay; bản cloud được cập nhật khi có mạng.
 PWA: `manifest.webmanifest`, `sw.js` (không cache tài nguyên khác domain, `config.js`,
 API, POST hay request âm thanh dạng range), `lib/pwa.js`. Cache chỉ chứa tệp ứng dụng
@@ -145,11 +150,6 @@ lớn vẫn tải theo nhu cầu; chưa tải trước thì không bảo đảm 
 HTTPS hoặc localhost; gợi ý thêm vào Màn hình chính
 có trên iOS. `?test` bỏ qua đăng ký service worker. Khi đổi tệp app, tăng `VERSION` trong `sw.js`.
 
-## AI hội thoại (Roleplay và Gia sư)
-
-Khi online, màn Talk và nút "Hỏi Gia sư AI" dùng Edge Function `supabase/functions/converse`
-cho tài khoản có cờ `echolac_verified_adult: true` trong `app_metadata` do máy chủ quản lý.
-Luồng đăng ký hiện tại chưa xác minh tuổi nên mặc định mở hội thoại theo kịch bản, không thu âm
 ### Soạn và duyệt bài địa danh trên máy
 
 Chạy `npm.cmd run authoring` trên Windows và mở `http://127.0.0.1:4175/`.
@@ -158,8 +158,15 @@ nháp để xem nội dung và nguồn trước khi gửi duyệt. Bài đã đ�
 cần qua **Phát hành → Xuất**, rồi tải lại app để thấy bài trong danh mục người học. Trang soạn chạy
 cục bộ, riêng với trang quản trị Kết nối.
 
-hoặc tạo điểm ở chế độ này. Edge Function kiểm tra lại quyền trước khi đọc nội dung và giới hạn 40 lượt
-mỗi tài khoản, 100 lượt toàn dự án mỗi ngày UTC. Phản hồi của Groq hoặc Cloudflare Workers AI được kiểm tra
+## AI hội thoại (Roleplay và Gia sư)
+
+Khi online, màn Talk và nút "Hỏi Gia sư AI" dùng Edge Function `supabase/functions/converse`
+cho tài khoản có cờ `echolac_verified_adult: true` trong `app_metadata` do máy chủ quản lý.
+Migration `0007` tự gán cờ này, nên cờ chỉ là điều kiện kỹ thuật và tuổi vẫn là tự khai (PRD §9).
+Khi phiên thiếu điều kiện hoặc dịch vụ lỗi, hội thoại theo kịch bản vẫn dùng được. Chế độ kịch bản không chấm điểm.
+Edge Function kiểm tra lại quyền trước khi đọc nội dung và giới hạn 40 lượt mỗi tài khoản, 100 lượt toàn dự án
+mỗi ngày UTC. Groq Chat Completions dùng `openai/gpt-oss-20b`. Cloudflare Workers AI dùng
+`@cf/google/gemma-4-26b-a4b-it` khi có cấu hình và Groq không trả lời được. Phản hồi được kiểm tra
 xong rồi mới hiển thị. Lời học viên có số điện thoại, email, liên kết, `@` hoặc câu hỏi/khai thông tin cá nhân thì bị từ chối (400) trước khi trừ lượt; lịch sử lời nhân vật do trình duyệt gửi không bao giờ chuyển cho nhà cung cấp; cả câu trả lời bị giữ lại nếu hỏi tên, trường, liên lạc hoặc chỗ ở (`converse-safety.ts`). Trần toàn dự án hết thì báo "bận" (503), không phải "hết lượt". Hết lượt hoặc dịch vụ lỗi thì chuyển sang luyện theo kịch bản. Logic ở `supabase/functions/_shared/`,
 test ở `tests/ai-converse.test.cjs` (fetch giả, không gọi mạng). Đổi kịch bản thì chạy
 `node scripts/ai-scenarios.cjs` để sinh lại `_shared/scenarios.json`.
@@ -171,13 +178,15 @@ Chạm micro lần đầu: hộp xác nhận nêu dung lượng (khoảng 65 MB 
 rồi tải với thanh tiến độ MB. Thư viện `@huggingface/transformers@3.7.6` nạp từ jsDelivr bên trong Web Worker
 `lib/asr-worker.js` (không có ở trang chính, chỉ khi chạm micro; `import()` động nên không gắn SRI, CSP chỉ mở
 đúng đường dẫn đã ghim và `'wasm-unsafe-eval'`). Mô hình nằm trong Cache API của trình duyệt (`transformers-cache`),
-lần sau không tải lại. Thu âm tối đa 15 giây (`lib/asr-device.js`, 16 kHz đơn kênh), bản chép hiện trong ô gõ để
+và được dùng lại khi còn đủ tệp. Khi dữ liệu trình duyệt bị dọn có thể cần tải lại. Mã hiện chỉ kiểm tra tên
+cache để quyết định có hiện hộp báo dung lượng. Sau khi tải xong, bấm micro lần nữa để thu tối đa 15 giây
+(`lib/asr-device.js`, 16 kHz đơn kênh). Bản chép hiện trong ô gõ để
 học viên kiểm tra rồi bấm Gửi. Quyền riêng tư: âm thanh không bao giờ rời thiết bị, không lưu, bộ đệm bị xoá ngay
 sau khi chép; micro được nhả khi dừng, khi ẩn tab và khi rời màn. Thiết bị không có Worker/WebAssembly/micro,
 hết bộ nhớ hoặc tải lỗi thì chỉ còn ô gõ kèm thông báo; không bao giờ tự bịa bản chép.
 Máy trạng thái ở `lib/asr-input.js`, test `tests/asr.test.cjs` (bộ chép giả, không tải mô hình).
 
-Việc của chủ dự án (chưa làm; không ghi giá trị khoá vào repo, chat hay log):
+Khi cấu hình môi trường mới (chỉ đặt giá trị bí mật trong kho secret của dịch vụ):
 - [ ] Groq: tạo API key tại console.groq.com; bật **Zero Data Retention** trong Settings → Data Controls.
 - [ ] Cloudflare: lấy Account ID; tạo API token chỉ có quyền **Workers AI** (Read và Edit). Giữ gói Workers Free.
 - [ ] Sau các migration 0001–0005, xác minh `supabase/migrations/0006_ai_privacy.sql`, rồi `0006_audit_fixes.sql` (khoá `display_name` sau xác minh, cấm số/`@`/liên kết trong tên, vô hiệu policy `own_delete` cũ) và `rls_check.sql` trên môi trường thử nghiệm trước khi triển khai bản Edge Function này.
@@ -196,18 +205,27 @@ Bộ chấm wav2vec2 trên máy (~318 MB) không còn nằm trên đường mặ
 - **Đồng ý:** lần đầu hỏi "Gửi bản ghi tới Groq để nhận dạng, không lưu lại"; lưu vào `S.user.voiceConsentAt` qua `setVoiceConsent`, tắt được trong Hồ sơ. Bản ghi không bị lưu, không ghi log (cả âm thanh, câu mẫu, bản chép lẫn khoá).
 - **Mã lỗi:** `auth` 401, `privacy` 403, `request`/`audio` 400, `quota` 429, `empty` 422 (không nghe tiếng), `audio` 422 (Groq từ chối file), `unavailable` 503 (thiếu hoặc sai khoá), `busy` 502/503 (gồm 429 của Groq), `timeout` 504 (Groq quá 10 s).
 - **Hạn mức Groq** (trang rate-limits, ghi là mức cơ bản; xem Settings → Limits của tài khoản): Whisper 20 yêu cầu/phút, 2.000/ngày, 7.200 giây âm thanh/giờ, 28.800 giây/ngày; mỗi yêu cầu tính tối thiểu 10 s. 150 lượt/ngày ≤ 2.250 s, dưới các mức này. Quá 20 yêu cầu/phút → "bận".
-- **Test:** `tests/pronounce.test.cjs` (fetch giả, không gọi Groq). **Chưa kiểm chứng:** chưa gọi Groq thật từ function; độ chính xác chưa đối chiếu với điểm giáo viên (PRD §7.4).
+- **Test:** `tests/pronounce.test.cjs` dùng phản hồi HTTP giả. Bàn giao ghi nhận function v3 đã triển khai. Cần thử ghi âm và trả điểm trên điện thoại, rồi đối chiếu độ chính xác với giáo viên (PRD §7.4).
 
-Việc của chủ dự án (không ghi giá trị khoá vào repo, chat hay log):
+Khi cấu hình môi trường mới:
 - [ ] Áp `supabase/migrations/0010_pron_quota.sql`.
 - [ ] Deploy: `supabase functions deploy pronounce` (giữ xác minh JWT mặc định); hàm cần `pronounce/index.ts` và `_shared/pronounce.ts`. Không cần secret mới (`GROQ_API_KEY` đã có).
+
+### Kiểm tra ngữ pháp (grammar-check, LanguageTool) — chưa triển khai
+
+`supabase/functions/grammar-check` nhận `{text, lang:'en-US'}` (chuỗi ≤ 1000 ký tự) với JWT người dùng, cùng cổng `auth`/`privacy` như `converse`, rồi gửi chữ (form-encoded, `enabledOnly=false`) tới `https://api.languagetool.org/v2/check` từ server. Trả về `{matches:[{offset,length,message,shortMessage,ruleId,category,replacements(≤3)}]}`; không lưu, không ghi log chữ. Hạn mức (migration `0014`): 60 lượt/ngày/tài khoản, 1.000/ngày toàn dự án, 20/phút toàn dự án (giới hạn 20 yêu cầu/phút/IP của gói miễn phí; ≤ 20 KB/yêu cầu). Mã lỗi: `auth` 401, `privacy` 403, `request` 400, `too_long` 413, `quota`/`rate_limited` 429, `busy` 502/503, `timeout` 504. Client `lib/grammar-check.js`: `checkGrammar`, `explainGrammarMatch` (giải thích tiếng Việt qua Tutor `converse`, thiếu AI thì dùng lời của LanguageTool), `recordGrammarErrors` (mục `cat:'grammar'` + `grammarCat` theo PRD §6, chỉ lưu trên máy). Chưa deploy thì client báo "Chưa mở". Test: `tests/grammar-check.test.cjs`.
+
+Khi bật:
+- [ ] Áp `supabase/migrations/0014_grammar_check_quota.sql` (0013 cron đã áp trên production không có tệp).
+- [ ] Deploy: `supabase functions deploy grammar-check` (giữ xác minh JWT mặc định); cần `grammar-check/index.ts` và `_shared/grammar-check.ts`. Không cần secret mới (LanguageTool công khai không dùng khoá; Tutor dùng `GROQ_API_KEY` sẵn có).
 
 ## Triển khai
 
 ### Hoạt động nói và nhắc học
 
-- Cổng tuổi giữ quyết định của chủ dự án: mọi tài khoản mang cờ `echolac_verified_adult` (trigger 0007). Bản nháp `0011_reviewed_adult.sql` của Codex (thu hồi cờ, cần duyệt tay) **không** được áp và không commit. Triển khai `voice-practice` và các Edge Functions có thay đổi liên quan. Bài kể và bài hướng dẫn có đồng hồ, nghe lại và tự kiểm trên máy. Phản hồi đám mây cần cờ người lớn, sự đồng ý gửi riêng từng bản ghi và cấu hình `GROQ_API_KEY`. Lịch ôn 5 phút hiện được lưu theo tài khoản trong trình duyệt.
-- Web Push cần migration `0012_learning_reminders.sql` và Edge Function `reminders`. Đặt `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` ở Supabase. Chỉ khóa công khai được gửi tới trình duyệt. Sau đó bật `pg_cron` và `pg_net`, lưu URL dự án và khóa service role hiện có vào Vault với tên `echolac_project_url` và `echolac_reminder_service_role`. [Hướng dẫn Supabase](https://supabase.com/docs/guides/functions/schedule-functions)
+- **Kể chuyện quê hương** mở từ menu Nhập vai hoặc thẻ quê hương. **Hướng dẫn viên tập sự** mở từ kết quả camera hoặc địa danh đã chọn thủ công có bài mẫu. Hai bài dùng `voice-practice` cho phản hồi online, yêu cầu phiên đủ điều kiện (§9 PRD), cài đặt cho phép gửi giọng, đồng ý riêng từng bản ghi và `GROQ_API_KEY`.
+- **Ôn tập 5 phút** mở từ Trang chủ hoặc chuông khi có từ đến hạn. Tối đa 5 từ mỗi ngày từ hàng đợi thực hành, với lịch SM-2 lưu theo tài khoản trong trình duyệt.
+- **Nhắc học** ở Hồ sơ → Cài đặt. Khi dựng môi trường, áp migration `0012_learning_reminders.sql` và deploy `reminders` với xác minh JWT tại gateway được bật. Đặt `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` ở Supabase. Chỉ khoá công khai được gửi tới trình duyệt. Bật `pg_cron` và `pg_net`, lưu URL dự án và legacy service-role JWT vào Vault với tên `echolac_project_url` và `echolac_reminder_service_role`. Dùng lịch dưới đây nếu môi trường chưa có job tương ứng. [Hướng dẫn Supabase](https://supabase.com/docs/guides/functions/schedule-functions)
 
 ```sql
 select cron.schedule('echolac-learning-reminders', '*/5 * * * *', $job$
@@ -223,6 +241,10 @@ $job$);
 ```
 
 Lịch này gọi hàm tối đa 8.928 lần trong tháng 31 ngày, dùng chung hạn mức Edge Functions của dự án. Hồ sơ hiện “Chưa mở” cho tới khi máy chủ xác nhận cron vừa chạy. Trên iOS/iPadOS, thử thông báo qua bản PWA đã thêm vào Màn hình chính. [Hạn mức Supabase](https://supabase.com/docs/guides/platform/manage-your-usage/edge-function-invocations) · [Hỗ trợ WebKit](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/)
+
+Theo [bàn giao 30/11](docs/handoff-codex.md), production đã đặt VAPID, Vault và lịch cron.
+Sau bản sửa `1ee09d9` cho lỗi 403, bằng chứng còn cần là một lần dispatch theo lịch trả HTTP 200
+với kết quả `claimed`/`sent` và một thông báo đến thiết bị đã đăng ký.
 
 Netlify chạy `node scripts/build-site.cjs`, chép đúng các tệp công khai của ứng dụng
 (trang, script, CSS, ngân hàng câu hỏi Đà Nẵng, giáo án `content/pronunciation/`, `assets/`, `model/`) vào `dist/`, ghi `config.js` từ biến môi trường và tệp `_headers`.
@@ -251,6 +273,9 @@ hoặc kiểm tra quyền camera trên thiết bị thật.
 | `content/` | Tình huống, đoạn hội thoại mẫu và dữ liệu tiến độ mẫu |
 | `content/directions-practice.js`, `data/directions-progress.js` | Ba bản đồ mô phỏng cho bài chỉ đường, đáp án, kết quả người nghe và thời điểm mở lại |
 | `lib/directions-practice.js`, `lib/directions-recording.js` | Điều phối bài chỉ đường, microphone và nghe lại bằng bộ nhớ tạm |
+| `components/voice-practice.js`, `lib/voice-practice.js`, `supabase/functions/voice-practice/` | Hai bài nói 60/30 giây, ghi âm và phản hồi có điều kiện |
+| `components/pron-review.js`, `data/pron-review.js` | Giao diện ôn hằng ngày và lịch theo tài khoản |
+| `lib/learning-reminders.js`, `supabase/functions/reminders/`, `sw.js` | Bật/tắt, lịch server và nhận thông báo đẩy |
 | `content/curriculum/` | Chương trình học Đà Nẵng A1–C1 (PRD R-13): kịch bản lấy từ giáo án, và `landmarks.js` gồm bài riêng cho từng lớp của model camera; có nguồn, chưa được xác minh |
 | `content/pronunciation/` | Dữ liệu giáo án phát âm (PRD §6): 20 bài A1–C1, IPA từ CMUdict; dữ liệu ghi đã được Giáo viên A duyệt ngày 22/11/2026 theo bàn giao. Chưa có giao diện lộ trình phát âm. Tài liệu: `docs/giao-an-phat-am.md` (tạo tự động từ cùng dữ liệu) |
 | `lib/` | Điều hướng, giọng nói, luyện tập và xử lý nhận diện camera |
@@ -271,28 +296,10 @@ Giữ thứ tự import CSS để tránh thay đổi cascade. Mỗi tệp ứng 
 
 ## Giới hạn hiện tại
 
-Migration 0008 đã được áp dụng lên Supabase production theo [bàn giao ngày 27/11](docs/handoff-codex.md). Bàn giao ghi nhận các lần kiểm tra từ chối truy cập khi thiếu quyền hoặc phiên MFA. Kiểm thử Node xác nhận trang quản trị bị loại khỏi bản build công khai. Trạng thái đăng nhập và TOTP trên trình duyệt được theo dõi trong bước smoke test của bàn giao. Trang quản trị chưa hỗ trợ CAPTCHA. Để huỷ các yêu cầu đang mở của một buổi nhóm, admin có thể đóng buổi đó. Trang chưa có thao tác huỷ riêng từng yêu cầu.
-
-Nhập vai theo kịch bản cấp XP hoàn thành bài. Tutor ghi nhận điểm từ bài chấm phát âm
-trên thiết bị khi kết quả đủ tin cậy. Radar chỉ hiển thị điểm đã có. Bài chỉ đường ghi
-giọng thật trên thiết bị và dùng phản hồi của người nghe. Chưa có kết quả pilot.
-Đăng nhập là tài khoản ẩn danh Supabase thật khi có cấu hình. Phát giọng nói dùng trình duyệt;
-nhận diện ảnh dùng model v4 thật (TensorFlow.js), tải thư viện từ CDN khi cần.
-Thông tin địa danh vẫn cần giáo viên xác minh. Không xem số liệu mẫu là kết quả
-nghiên cứu hoặc điểm đo thực tế.
-
-Next.js, TypeScript, Claude và Azure Speech là kiến trúc đích theo
-PRD (Supabase ẩn danh và PWA đã có ở bản tĩnh). Đợt sắp xếp này giữ nguyên prototype; chưa chuyển sang kiến trúc đó.
-Thư mục `app/` là bản Next.js riêng đang bị Git bỏ qua; không thuộc bản triển khai tĩnh.
-Khóa dịch vụ chỉ được đặt phía server theo `.env.example` và `AGENTS.md`.
-
-Đợt 0 chưa được nghiệm thu trên Android/iPhone hoặc kiểm tra trực quan trong lượt này:
-công cụ điều khiển trình duyệt dừng vì không xác định được URL đủ chắc chắn.
-Migration `0002_table_privileges.sql` và bản kiểm tra RLS mở rộng đã được kiểm tra trên
-PostgreSQL nhúng chạy trong bộ nhớ; chưa áp dụng/chạy lại trên project Supabase thật.
-Chủ dự án cần áp dụng migration đó, chạy lại kiểm tra RLS, đặt biến Netlify và kiểm tra
-trên điện thoại trước nghiệm thu. Turnstile mới được kiểm bằng widget giả lập trong
-`tests/captcha.test.cjs`; chưa chạy với Cloudflare và Supabase thật (xem danh sách việc ở trên).
+- Tutor ghi điểm khớp từ từ Groq Whisper khi kết quả đủ tin cậy. Radar hiện điểm đã có. Ba kỹ năng còn lại và ước lượng CEFR đang chờ thang chấm phù hợp. Xem [hiện trạng trong PRD](EchoLac_PRD.md#current-prototype-status).
+- Camera tải model v4 và TensorFlow.js khi cần. Nếu không có địa danh hỗ trợ ở gần, dùng chọn địa điểm thủ công. Nội dung địa danh chờ giáo viên xác minh. Thí điểm Kết nối còn đóng.
+- Bản build công khai chỉ gồm app tĩnh. Next.js, Claude và Azure Speech thuộc phần kiến trúc đích trong PRD. Khoá bí mật của dịch vụ nằm phía server.
+- Xem các bước thử trên web và điện thoại trong [checklist](docs/test-checklist.md) và kết quả các lần kiểm tra trong [bàn giao](docs/handoff-codex.md).
 
 ## Bộ sinh giáo án phát âm
 

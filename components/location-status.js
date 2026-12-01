@@ -10,6 +10,12 @@ const gpsShort = g => (g.gpsStatus === 'unavailable' ? V('Không có GPS · ch�
   : V(`${g.candidates.length} địa danh ở gần`, `${g.candidates.length} places nearby`));
 const GPS_ST = { available: ['Khả dụng', 'Available'], unavailable: ['Không khả dụng', 'Unavailable'], inaccurate: ['Chưa chính xác', 'Inaccurate'] };
 const GPS_MT = { matched: ['Khớp 1 nơi', 'Matched'], multiple: ['Nhiều ứng viên', 'Multiple candidates'], none: ['Không có địa danh hỗ trợ', 'No supported location'] };
+function cameraGpsLabel(g) {
+  if (g.gpsStatus === 'unavailable') return V('Vị trí GPS chưa khả dụng', 'GPS location unavailable');
+  if (g.gpsStatus !== 'available' || !g.candidates.length) return gpsShort(g);
+  const nearest = g.candidates[0];
+  return `${V('GPS · Gần', 'GPS · Near')} ${L(loc(nearest.id).name)} · ${km(nearest.d)}`;
+}
 function locateHtml() {
   const g = G.gps, none = g.gpsStatus === 'available' && g.status === 'none';
   return `

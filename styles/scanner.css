@@ -3,11 +3,16 @@
 .tm video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tm:not([data-state="live"]) video, .tm:not([data-state="live"]) .tm-frame { opacity: 0; }
 .tm-frame { position: absolute; left: 50%; top: 44%; width: min(72vw, 320px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 32px; border: 3px solid color-mix(in srgb, white 90%, transparent); box-shadow: 0 0 0 100vmax color-mix(in srgb, black 42%, transparent); transition: opacity .3s ease-out; pointer-events: none; }
-.tm-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top) + 14px) 16px 0; }
+.tm-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 12px; padding: calc(env(safe-area-inset-top) + 14px) 16px 0; }
+.tm-info { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 6px; }
+.tm-location { min-height: 44px; max-width: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 14px; background: #171717; color: white; font-size: 13px; }
+.tm-location .ic { flex: none; }
+.tm-location button { min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tm-location button:disabled, .tm-location [id$="-status"]:empty { display: none; }
 .tm-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; color: white; background: color-mix(in srgb, black 45%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .tm-btn:focus-visible { outline-color: white; }
 .tm-label { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: 999px; font-size: 15px; text-align: center; background: color-mix(in srgb, black 50%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.tm-label:empty { visibility: hidden; }
+.tm-label:empty { display: none; }
 .tm-label b { font-weight: 700; }
 .tm-pct { font-variant-numeric: tabular-nums; opacity: .9; }
 .tm-panel { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 24px 20px calc(env(safe-area-inset-bottom) + 24px); color: var(--text); background: var(--bg4); border-radius: 28px 28px 0 0; box-shadow: 0 -14px 40px color-mix(in srgb, black 25%, transparent); }

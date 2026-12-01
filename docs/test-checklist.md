@@ -4,12 +4,9 @@ Cập nhật: 30/11/2026 (bản `echolac-v19`). Web: https://echolac.netlify.app
 
 ## Trước khi test
 
-- [x] Supabase → Edge Functions → Secrets có `GROQ_API_KEY` (đã đặt 30/11; mục 9, 11, 12, 27, 29). AI hội thoại dùng `openai/gpt-oss-20b`.
-- [ ] Nhắc học (mục 30) cần `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` và Cron theo README; thiếu thì hiện "Chưa mở".
-- [ ] Gmail SMTP đã cài (cần cho mục 19, 20):
-  1. Bật Xác minh 2 bước: https://myaccount.google.com/security
-  2. Tạo mật khẩu ứng dụng `EchoLac`: https://myaccount.google.com/apppasswords
-  3. Supabase → Authentication → Emails → SMTP Settings: Host `smtp.gmail.com`, Port `465`, Username = Gmail, Password = mật khẩu ứng dụng 16 ký tự, Sender email = Gmail đó, Sender name `EchoLạc`.
+- Các ô trong bảng dùng để ghi kết quả của lần thử này. Bàn giao ghi đã có Groq, Gmail SMTP và cấu hình Web Push. Bằng chứng đã có là một lượt hội thoại thật, còn OTP và giao thông báo đẩy vẫn cần thử. [Bàn giao](handoff-codex.md)
+- Dùng môi trường thử cho dữ liệu giả và người thử từ 18 tuổi được duyệt cho luồng gửi nội dung lên AI thật. Cổng kỹ thuật hiện đọc cờ tự gán, nên không dùng luồng đăng ký dưới 18 để thử gửi clip. [PRD §9](../EchoLac_PRD.md#privacy)
+- Chuẩn bị hai hồ sơ trình duyệt hoặc hai thiết bị cho #19–22. Dùng Android/Chrome hoặc iPhone đã thêm EchoLạc vào Màn hình chính cho #25 và #30. Xem [cấu hình email và Web Push](../README.md).
 
 ## Cách báo lỗi
 
@@ -39,7 +36,7 @@ Ghi **số mục**, mô tả ngắn, kèm ảnh chụp màn hình. Ghi thêm lo�
 | 18 | Đồng bộ đám mây ("Đã đồng bộ", ID) | Hồ sơ → Tài khoản | Chạy | [ ] | |
 | 19 | Gắn email, nhận mã OTP 8 số | Hồ sơ → Tài khoản → Gắn email | Cần Gmail SMTP | [ ] | |
 | 20 | Đăng nhập bằng email trên máy khác | Màn đăng nhập | Cần Gmail SMTP | [ ] | |
-| 21 | Đăng xuất: nút đổi ngay thành "Đang đăng xuất…", không màn trắng, xoá dữ liệu trên máy | Hồ sơ → Tài khoản | Chạy | [ ] | |
+| 21 | Đăng xuất rồi đổi tài khoản trên cùng trình duyệt | Hồ sơ → Tài khoản | Hiện “Đang đăng xuất…”, về màn đăng nhập. Tài khoản ẩn danh mất liên kết sau khi xác nhận. Tiến độ của tài khoản đã gắn email chỉ xuất hiện lại khi xác thực đúng email | [ ] | |
 | 22 | Bật/tắt đồng ý ghi âm giọng nói | Hồ sơ → Tài khoản | Chạy | [ ] | |
 | 23 | Kết nối (học viên) | Hồ sơ → Kết nối (không còn ở thanh dưới) | Hiện "Chưa mở" (đúng thiết kế) | [ ] | |
 | 24 | Vai du khách: chọn Học viên/Du khách ngay ở bước đăng ký; giao diện tiếng Anh, Khám phá | Đăng ký, hoặc Hồ sơ | Xem được; gửi yêu cầu "Chưa mở" | [ ] | |
@@ -49,4 +46,15 @@ Ghi **số mục**, mô tả ngắn, kèm ảnh chụp màn hình. Ghi thêm lo�
 | 28 | Ôn tập 5 phút: tối đa 5 từ lỗi đến hạn, nghe mẫu, tự đánh giá, lịch ôn lưu trên máy theo tài khoản | Trang chủ cạnh lịch học; chuông khi có từ đến hạn | Chạy; khi có tài khoản cloud, lịch ôn đồng bộ `srs_cards` (ôn ở máy A, đăng nhập máy B thấy cùng lịch; lần ôn mới hơn thắng) | [ ] | v21 |
 | 31 | Toàn app sau khi CSP bỏ `'unsafe-inline'` | Mọi màn hình | Nút, form, ô nhập, màu theme và icon hoạt động như trước; Console không có lỗi Content Security Policy | [ ] | v21 |
 | 29 | Hướng dẫn viên tập sự 30 giây: bài mẫu từ thông tin của chính địa danh, nghe bằng giọng máy, đọc lại và nhận độ khớp từ | Camera → kết quả / chọn địa điểm thủ công → nút Hướng dẫn viên tập sự | Chạy (cần micro) | [ ] | |
-| 30 | Nhắc học (Web Push): bật/tắt, chọn giờ | Hồ sơ → Cài đặt | "Chưa mở" tới khi chủ dự án đặt VAPID + Cron | [ ] | |
+| 30 | Nhắc học (Web Push): bật, chọn giờ, đổi giờ rồi tắt | Hồ sơ → Cài đặt | Có lý do khi “Chưa mở”. Khi server sẵn sàng, trình duyệt chỉ hỏi quyền sau khi bấm bật. Nhận ở giờ đã lưu trong một chu kỳ kiểm tra của cron, bấm mở Trang chủ, rồi không nhận tiếp sau khi tắt | [ ] | |
+
+## Ca kiểm tra bổ sung
+
+| Ca | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 9a · Tải nhận dạng giọng nói | Dùng hồ sơ trình duyệt mới, bấm micro, từ chối tải rồi thử lại. Sau khi tải xong, bấm micro lần nữa; đóng và mở lại app để thử với cache còn đủ tệp | Có thông báo khoảng 65 MB ở lần đầu. Có thể gõ khi từ chối. Sau khi thu, kiểm tra chữ trong ô nhập trước khi bấm Gửi. Không lặp tải toàn bộ nếu tệp vẫn còn |
+| 12a · Chấm đọc | Đọc đúng câu mẫu, bỏ một từ, rồi thử im lặng hoặc nói quá nhỏ | Xem độ khớp từ và chỉ báo thiếu/thừa. Khi hệ thống không nghe rõ thì yêu cầu thử lại. Ghi nhận điểm khớp từ riêng với nhận xét của giáo viên |
+| 15a · Luồng ôn lỗi | Làm sai câu `have`/`has` trong Directions Roleplay, mở Radar rồi Gia sư và sửa lại. Tạo một lỗi từ ở bài đọc và mở ôn tập | Có câu cần ôn rồi trạng thái đã sửa; ngữ pháp vẫn không có phần trăm. Từ đến hạn xuất hiện ở ôn tập. Radar chỉ hiện điểm khớp từ khi có kết quả và không hiện CEFR |
+| 20a · Khôi phục tiến độ | Gắn email ở máy A, xác nhận mã, đăng nhập ở máy B. Quay lại máy A và chuyển tài khoản | Máy B nhận hồ sơ và lỗi đã đồng bộ. XP, chuỗi ngày, tiến độ bài và lịch ôn không chuyển máy. Tài khoản khác không thấy tiến độ của A |
+| 22a · Quyền gửi bản ghi | Tắt quyền ở Hồ sơ rồi mở bài đọc. Với #27 và #29, thử nghe lại và đóng hộp xin phép gửi | Chưa có yêu cầu tải clip trước khi đồng ý. Nghe lại vẫn hoạt động trong hai bài nói. Mỗi bản ghi gửi từ hai bài này cần đồng ý riêng |
+| 30a · Cron và thiết bị | Chủ dự án xem lần dispatch theo lịch sau bản sửa. Trên PWA đặt giờ gần, đóng app và thử nhận. Đổi giờ rồi tắt. Thử thêm trạng thái từ chối quyền | Dispatch trả HTTP 200 với `claimed` và `sent`. Phải quan sát thông báo đến máy trước khi đánh dấu đạt. Khi từ chối quyền, trạng thái giải thích cách bật lại |

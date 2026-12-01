@@ -1,126 +1,91 @@
-# Phương án ước lượng CEFR cho "Kể chuyện quê hương 1 phút"
+# Đánh giá cách chấm nói và ước lượng CEFR trong EchoLạc
 
-Trạng thái: **đề xuất, chưa triển khai**. Tài liệu này không đổi phạm vi sản phẩm. Nguồn chuẩn vẫn là [PRD §7](../EchoLac_PRD.md#assessment) (E-04, §7.3–7.4).
-Ngày lập: 30/11/2026. Mọi khẳng định bên ngoài đều có URL. Chỗ nào chưa kiểm được bằng nguồn gốc thì ghi "chưa xác minh".
+**30/11/2026 · Đề xuất kỹ thuật và sư phạm.** Xem [PRD §7](../EchoLac_PRD.md#assessment) và [giáo án mẫu A1–C1](giao-an-noi-cefr-que-huong.md).
 
-## 0. Bối cảnh và ràng buộc
+## 0. Quyết định
 
-- Luồng hiện tại: ghi âm tối đa 60 giây, rồi `voice-practice` gửi lên Groq Whisper (`whisper-large-v3-turbo`, xem `supabase/functions/_shared/pronounce.ts`). Bản chép lời sau đó được LLM góp ý (Groq `openai/gpt-oss-20b`, dự phòng bằng Cloudflare, xem `_shared/ai.ts`). Hiện chưa hiện cấp CEFR (`docs/handoff-codex.md`).
-- Ràng buộc: chỉ dùng free tier; đây là sản phẩm thật nên không có điểm giả; **không lưu âm thanh**. Hệ quả: tín hiệu nào cần âm thanh thì phải tính ngay trong request, sau đó chỉ giữ số liệu tổng hợp.
-- Whisper trả về `segments` có `avg_logprob`, mã đã đọc trường này. Khoảng thời gian của từng đoạn cho phép suy ra tốc độ nói và các quãng ngừng ở mức thô. Tôi chưa xác minh trong phiên này xem request hiện có bật timestamp cấp từ hay không.
-- PRD §7.3 đã yêu cầu ghi rõ đây là ước lượng, không phải chứng chỉ. B2–C1 là vùng ít bằng chứng nhất.
+Giữ bài kể 60 giây ở chế độ **phản hồi để luyện tiếp**. Thử rubric dựa trên bản chép lời ở chế độ ẩn bằng chính lượt LLM hiện có, sau đó so với phương án kết hợp trên cùng tập kiểm định. Chỉ thêm đặc trưng đã chứng minh cải thiện kết quả. Chưa hiển thị cấp CEFR. Với bản hiện tại, học viên tự chọn độ khó và app có thể gợi ý bài thử tiếp theo dựa vào mục tiêu đã hoàn thành.
 
-### Rủi ro chung cho mọi phương án
+| Kết quả | Ý nghĩa | Cách dùng |
+| --- | --- | --- |
+| Nhãn bài A1–C1 | Độ khó đề, lượng hỗ trợ và hành động giao tiếp mà bài yêu cầu | Cho phép tự chọn, đổi bài hoặc luyện tiếp theo sở thích |
+| Mức hoàn thành một bài | Bằng chứng theo yêu cầu của đề này, ví dụ đưa ra lý do rõ ràng | Củng cố đúng kỹ năng còn thiếu. Sau hai đề khác nhau làm tốt ở cùng độ khó, gợi ý thử bài khó hơn và vẫn cho đổi lại |
+| Ước lượng năng lực nói | Khoảng tham khảo cho các nhiệm vụ nói đã được kiểm định | Chỉ xét sau nhiều nhiệm vụ độc thoại và tương tác, có cổng chất lượng và đủ bằng chứng cho mỗi cấp |
 
-1. **Lỗi ASR:** Whisper có thể "sửa" giúp lỗi phát âm hoặc ngữ pháp, khiến bản chép lời trông giỏi hơn thực tế. Nó cũng có thể chép sai từ hiếm như tên địa danh hay món ăn. PRD §7.2 đã ghi rủi ro "recognition may normalise a mispronunciation".
-2. **Mẫu 1 phút quá ngắn:** khoảng 60–150 từ (ước tính của tài liệu này, chưa đo trên dữ liệu thật). Các chỉ số đa dạng từ vựng kém ổn định khi văn bản ngắn. Một nghiên cứu (luận án) ghi nhận rằng với lời nói, các chỉ số này cần độ dài cố định lớn hơn so với bài viết ([MSU ETD 4540](https://d.lib.msu.edu/etd/4540/FULL_TEXT/view)).
-3. **Chủ đề quen thuộc:** "quê hương" là chủ đề đã tập trước. Người học có thể học thuộc một đoạn văn mẫu, làm điểm cao giả.
-4. **Bản chép lời khác lời nói thật:** văn bản làm mất ngữ điệu, trọng âm, quãng ngừng và cách tự sửa. Độ trôi chảy và phát âm, hai trong bốn tiêu chí ở PRD §7.1, gần như không đo được từ văn bản.
-5. **Lệch phạm vi CEFR:** CEFR mô tả năng lực qua nhiều nhiệm vụ. Một bài độc thoại chỉ ứng với một vài thang mô tả, nên tối đa chỉ cho được một "dấu hiệu" về cấp độ.
+## 1. Đường chấm trong mã hiện tại
 
-## 1. Phương án 1: Tra cứu cấp độ từ vựng (CEFR-J / EVP)
+- [Hộp bài nói](../components/voice-practice.js) kiểm tra khả dụng khi mở nếu đủ điều kiện. Sau khi đồng ý gửi riêng đoạn ghi, [client](../lib/voice-practice.js) giải mã, đổi mẫu về mono 16 kHz rồi đóng gói WAV 16-bit dưới dạng base64. Bài kể tối đa 60 giây, bài hướng dẫn tối đa 30 giây. Kiểm tra trước và gửi clip đều có kiểm tra phiên/quyền ở server. [Hàm voice-practice](../supabase/functions/_shared/voice-practice.ts)
+- Hàm giữ chỗ một đơn vị quota mỗi 15 giây, tối đa bốn lượt RPC tuần tự cho một bài kể. Một lần gọi Groq Whisper `whisper-large-v3-turbo` xin `verbose_json` với mốc từ và đoạn. Bài kể hiện đọc `text`, `avg_logprob` và `no_speech_prob`, có ngưỡng ít nhất 5 từ và ít nhất một đoạn đủ tin cậy. Mã gửi yêu cầu timestamp đã được xác nhận. Chưa đo mức đầy đủ hoặc độ chính xác của timestamp trả thật. [Mã gói request](../supabase/functions/_shared/pronounce.ts) · [Groq Speech to Text](https://console.groq.com/docs/speech-to-text)
+- Bài kể và hướng dẫn tự nói gửi transcript đã lọc sang một lượt phản hồi logic. Groq `openai/gpt-oss-20b` chạy trước, Cloudflare `@cf/google/gemma-4-26b-a4b-it` là dự phòng nếu có cấu hình. Một lượt logic có thể phát sinh hai request đến hai nhà cung cấp. Server kiểm tra JSON và các đoạn trích có trong transcript trước khi trả. Prompt hiện yêu cầu góp ý và cấm xếp cấp. Hướng dẫn đọc theo mẫu trả số từ khớp trên số từ mẫu, bỏ qua LLM. [Hàm phản hồi](../supabase/functions/_shared/voice-practice.ts) · [Các provider](../supabase/functions/_shared/ai.ts)
+- AI Talk chép trên máy rồi người học tự gửi chữ đã xem lại qua `converse`. Lượt đó không tự ghi điểm vào Radar. Bài đọc trong Gia sư dùng `pronounce` và có thể cập nhật trục độ khớp từ. Whisper có thể tự chuẩn hóa lỗi hoặc nhận sai tên riêng. Điểm khớp từ, tốc độ và độ tin cậy ASR không cho biết âm vị, trọng âm hoặc năng lực nói tổng thể. Radar hiện chưa hiển thị CEFR. [Gia sư](../lib/tutor.js) · [Radar](../pages/radar.js) · [PRD](../EchoLac_PRD.md#assessment)
 
-**Cách hoạt động.** Tách từ và lemmatize bản chép lời, gán mỗi lemma một cấp A1–C2 theo danh sách từ, rồi tính phân bố: tỷ lệ từ ở mỗi cấp và cấp cao nhất xuất hiện ổn định (ví dụ cấp mà ≥ N từ khác nhau đạt tới). Loại khỏi phép tính các danh từ riêng và từ mục tiêu của bài (cao lầu, Hội An…) để chúng không đẩy cấp lên.
+## 2. Bốn phương án
 
-**Dữ liệu và giấy phép.**
-- **CEFR-J Wordlist v1.6** (cập nhật 24/3/2020). Bản quyền thuộc Tono Laboratory, TUFS. Danh sách "can be used for both research and commercial purposes" với điều kiện ghi nguồn đúng: "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies." Được phép tạo danh sách phái sinh nếu trích dẫn bản gốc. Nếu dự án thương mại cần nhóm CEFR-J giám sát thì phải liên hệ trước ([cefr-j.org/download](https://www.cefr-j.org/download.html)). Có thể lưu offline trong `content/`.
-- **English Vocabulary Profile (EVP, Cambridge):** **chưa xác minh** được điều khoản hiện hành. Trang terms cũ `englishprofile.org/wordlists/terms-of-use` trả về 404 khi kiểm tra ngày 30/11/2026. Các nguồn thứ cấp cho biết EVP cần đăng ký và có lúc chỉ "free for a limited time" ([Merlot](https://www.merlot.org/merlot/viewMaterial.htm?id=1070739)). Thông tin của English Profile miễn phí cho mục đích phi thương mại ([Wikipedia](https://en.wikipedia.org/wiki/English_Profile)). Ngoài ra không được quảng bá sản phẩm thương mại là "English Profile informed" khi chưa có văn bản cho phép ([xeniglossa.gr](https://xeniglossa.gr/paidagogika-themata/1834/a1-c2-english-vocabulary-profile)). Nội dung của Cambridge nói chung cấm trích xuất hay phân phối khi chưa xin phép ([Cambridge terms](https://www.cambridge.org/ereviews/terms-use)). **Kết luận: không tải, không scrape, không nhúng EVP vào ứng dụng** cho tới khi có văn bản cho phép từ Cambridge (liên hệ englishprofile@cambridge.org; địa chỉ này lấy từ nguồn thứ cấp, chưa xác minh).
+| Phương án | Đo được | Sai lệch và cách từ chối chấm | Chi phí tăng thêm so với bài kể hiện tại | Cách kiểm |
+| --- | --- | --- | --- | --- |
+| 1. Tra CEFR-J hoặc EVP | Mức từ được tra thấy trong bản chép | Từ đa nghĩa, tên riêng, từ gợi ý và một vài từ hiếm có thể chi phối. Loại tên riêng và từ do đề cho khỏi đặc trưng, báo tỷ lệ từ tra được. Mẫu quá ít thì bỏ chỉ số | 0 API, cần bảng phiên bản và chuẩn hóa từ loại | Đo hiệu quả theo độ dài và chủ đề. So thêm với cùng chỉ số trên transcript do người chép |
+| 2. Chỉ số từ vựng, cú pháp, nhịp | Đa dạng từ và dấu hiệu nhịp ở mức thô | TTR lệ thuộc chiều dài. MATTR cần đủ từ cho cửa sổ cố định. Dấu câu ASR và ranh giới đoạn không đủ để chấm cú pháp hoặc đo các khoảng im lặng nhỏ. Bỏ tín hiệu nếu mẫu hoặc timestamp thiếu | 0 API cho đếm từ và chỉ số đơn giản. Parser riêng tăng công sức và cần chuẩn đối chứng | So theo độ dài cố định, nhiều đề cùng người. Với nhịp, kiểm tra mẫu thời gian thủ công trên dữ liệu được phép |
+| 3. LLM dùng rubric từ bản chép | Hoàn thành đề, cách tổ chức ý, từ vựng và ngữ pháp thể hiện trong transcript | Học thuộc, đề quen, lời quá ngắn hoặc ASR sửa hộ làm lệch. Yêu cầu dẫn chứng, đánh dấu tiêu chí thiếu dữ liệu và từ chối khi trích dẫn sai hoặc lệch đề | 0 request thêm khi gộp vào góp ý, thêm token và kiểm tra schema. Chạy chấm riêng tốn thêm 1 LLM request cho mỗi lần chấm | Cùng rubric, cùng bài và cùng nhãn giáo viên. Chạy lặp để đo ổn định theo phiên bản model, prompt và ASR |
+| 4. Kết hợp | Bằng chứng phương án 3 cộng các đặc trưng đã qua kiểm định | Dễ nâng sai khi dùng từ hiếm hoặc hạ sai người nói chậm. Mặc định tín hiệu phụ vắng mặt được ghi thiếu, không thay bằng 0. Xung đột mạnh thì yêu cầu bài mới | 0 request thêm nếu tính đặc trưng từ cùng transcript. Tốn thêm công dữ liệu, hiệu chỉnh và theo dõi | So rubric đơn giản với từng nhóm đặc trưng trên cùng mẫu. Chỉ giữ khi cải thiện trên tập giữ riêng và không làm xấu rõ rệt nhóm nào |
 
-**Rủi ro độ chính xác.** Danh sách từ đo **từ vựng mà người học dùng**, không đo năng lực nói. Mẫu ngắn khiến chỉ một hai từ hiếm cũng làm lệch kết quả. Một từ đa nghĩa sẽ bị gán cấp theo nghĩa dễ nhất. Lỗi ASR có thể tạo ra từ người học không hề nói. Phương án không cho thông tin về ngữ pháp, độ trôi chảy hay phát âm.
+Dùng *Overall oral production* và *Sustained monologue: describing experience* (tr. 62), *giving information* (tr. 63), cùng Phụ lục 3 (tr. 183–185) và *Phonological control* (tr. 134) làm khung tham chiếu. Dùng tiêu chí tự viết cho nhiệm vụ EchoLạc. PDF có thông báo hạn chế sao chép, nên cần kiểm tra quyền trước khi nhúng nguyên văn các thang vào mã hoặc prompt sản phẩm. [Council of Europe, CEFR Companion Volume 2020](https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4)
 
-**Chi phí free tier.** Bằng 0. Chạy thuần JS trên máy hoặc trong Edge Function, không gọi API.
-**Công sức.** Thấp đến trung bình: chuyển đổi CSV, viết lemmatizer đơn giản (bảng biến thể của chính CEFR-J), viết hàm thuần và test.
-**Kiểm định.** So phân bố cấp từ vựng với nhãn giáo viên (§6). Dự kiến dùng làm **đặc trưng** cho phương án 4, không đứng riêng.
-**UI được phép nói.** Không hiện cấp. Chỉ được mô tả, ví dụ:
-- vi: "Bài nói dùng 6 từ ở mức B1 trở lên (theo CEFR-J Wordlist)."
-- en: "You used 6 words at B1 level or above (CEFR-J Wordlist)."
+Nghiên cứu của Bannò và cộng sự thử chấm từ transcript trên Speak & Improve bằng Qwen 2.5 72B. Kết quả cung cấp một hướng thử nghiệm, còn model và tập người học của EchoLạc phải kiểm định riêng. Nghiên cứu của Kyle và cộng sự cung cấp cách xét độ tin cậy và giá trị của chỉ số đa dạng từ trong lời nói L2. Dùng các chỉ số như đặc trưng thử nghiệm, tránh lấy làm ngưỡng xếp cấp trực tiếp. [Bannò và cộng sự](https://arxiv.org/abs/2507.10200) · [Kyle và cộng sự](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/evaluating-evidence-for-the-reliability-and-validity-of-lexical-diversity-indices-in-l2-oral-task-responses/E51955F0291E21A916CD2C4787508B80)
 
-## 2. Phương án 2: Chỉ số độ phức tạp từ vựng và cú pháp
+## 3. Dữ liệu và quyền sử dụng
 
-**Cách hoạt động.** Tính trên bản chép lời:
-- Từ vựng: TTR (rất nhạy với độ dài, không nên dùng), MATTR, MTLD, HD-D.
-- Cú pháp: độ dài trung bình của T-unit hoặc AS-unit, số mệnh đề trên mỗi T-unit, độ dài mệnh đề, tỷ lệ mệnh đề phụ.
-- Độ trôi chảy thô lấy từ timestamp của segment Whisper (tính tại chỗ, không lưu âm thanh): số từ/phút và số quãng ngừng dài giữa các segment.
+| Nguồn | Quyết định |
+| --- | --- |
+| CEFR-J Wordlist 1.6 | Trang chính thức cho phép dùng nghiên cứu và thương mại có ghi nguồn. Có thể thử làm đặc trưng từ vựng cụ thể, ghi phiên bản, điều khoản và nguồn khi đóng gói. Chưa thêm dữ liệu ở lượt này. [Điều khoản CEFR-J](https://www.cefr-j.org/download.html) |
+| EVP | Quyền trích xuất và phân phối trong EchoLạc chưa được xác nhận. Tạm bỏ khỏi thử nghiệm. |
+| Speak & Improve Corpus 2025 | Dữ liệu nói L2 với nhãn CEFR tham khảo. Giấy phép giới hạn mục đích nghiên cứu và giáo dục phi thương mại. Chỉ xem xét nghiên cứu offline nếu mục đích và cách sử dụng phù hợp điều khoản, chưa tải hay nhúng. [Cambridge, Licence Agreement](https://researchdatasets.cambridge.org/datasets/speak-and-improve-corpus-2025) |
+| EFCamDat | Dữ liệu bài viết và có thỏa thuận cấp phép riêng. Không chọn để kiểm định nói. [EFCamDat User Agreement](https://ef-lab.mmll.cam.ac.uk/assets/pdf/EFCamDat-User-Agreement-2023.pdf) |
+| Mẫu EchoLạc | Lượt này dùng fixture tổng hợp. Đợt kiểm định thực chỉ bắt đầu sau khi có phê duyệt và cơ chế đồng ý phù hợp. Ưu tiên giáo viên chấm trực tiếp và đồng bộ nhãn với bài đang đánh giá, giữ dữ liệu tối thiểu theo PRD. [Quyền riêng tư](../EchoLac_PRD.md#privacy) |
 
-**Bằng chứng về quan hệ với năng lực.**
-- Với lời nói L2, Kyle và cộng sự đã kiểm tra độ tin cậy (độc lập độ dài, ổn định giữa các task) và độ giá trị (tương quan với điểm năng lực) của các chỉ số đa dạng từ vựng ([SSLA](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/evaluating-evidence-for-the-reliability-and-validity-of-lexical-diversity-indices-in-l2-oral-task-responses/E51955F0291E21A916CD2C4787508B80)). Tôi chưa đọc được bảng số liệu nên không trích con số nào.
-- Trên Trinity Lancaster Corpus (lời nói), MTLD ổn định nhất khi độ dài thay đổi, còn MATTR liên hệ mạnh nhất với năng lực ([CORE 74069122](https://core.ac.uk/works/74069122)).
-- Cú pháp: tổng hợp của Ortega (2003) về **bài viết** L2 cho thấy MLS, MLTU, MLC và C/TU tăng tuyến tính theo năng lực. Tuy vậy phải có khoảng một năm học trở lên thì khác biệt mới có ý nghĩa ([Ortega 2003](https://www.scribd.com/document/495828145/ortega2003)). Tôi chưa tìm được meta-analysis riêng cho **lời nói**, nên chưa xác minh được quan hệ tương ứng ở lời nói.
+## 4. Kiểm định trước khi hiện mức
 
-**Rủi ro.** Lời nói không có dấu câu. Cách Whisper tự chấm câu sẽ quyết định ranh giới câu và T-unit, nên các chỉ số cú pháp phụ thuộc mạnh vào ASR. Cần quy tắc tách AS-unit riêng. 60–150 từ là dưới ngưỡng ổn định của nhiều chỉ số (rủi ro chung #2). Bài học thuộc có thể có độ phức tạp cao. Các chỉ số chỉ phân biệt được các khoảng năng lực xa nhau; không có tài liệu nào xác nhận chúng tách nổi các cấp CEFR liền kề trên một mẫu 1 phút (chưa xác minh).
+1. **Soạn nhiệm vụ.** Mỗi người làm một đề quê hương và một đề mới tương đương có câu hỏi tương tác chưa thấy trước. Ghi rõ mức hỗ trợ, thời gian chuẩn bị, đề và thiết bị. Giữ ý nghĩa tương đương giữa các biến thể. Dùng cùng bộ bài hợp lệ cho hai phương án.
+2. **Tạo chuẩn giáo viên.** Hai giáo viên nghe bài và chấm độc lập, không biết kết quả máy. Dùng [rubric](giao-an-noi-cefr-que-huong.md#rubric) để ghi bằng chứng theo nhiệm vụ. Với nhãn mức nói, giáo viên đối chiếu riêng các thang CEFR phù hợp và bài neo đã thống nhất trong vòng hiệu chuẩn. Cho phép ghi “chưa đủ bằng chứng”. Chốt nhãn đồng thuận sau khi lưu nhãn độc lập. Bất đồng hơn một cấp nhờ người thứ ba phân xử. Nhãn mỗi nhiệm vụ và mức tổng hợp của nhiều nhiệm vụ được lưu riêng.
+3. **Chia dữ liệu theo người học.** Dùng tập phát triển để sửa rubric và ngưỡng. Giữ tập cuối đến khi khóa prompt và quy tắc. Gộp cả lần nói lại của một người vào cùng tập. Có đề chưa thấy ở tập cuối. Mốc 30–50 bài trong PRD phù hợp khảo sát ban đầu. Mốc 100 bài trong bản đề xuất trước là giả định, không bảo đảm đủ từng cấp. Lập cỡ mẫu theo số người độc lập từng cấp và độ rộng khoảng tin cậy. Thiếu B2 hoặc C1 thì giữ cấp đó ngoài phạm vi hiển thị.
+4. **Báo kết quả.** Exact agreement là tỷ lệ trùng mức, adjacent agreement là tỷ lệ lệch tối đa một mức, QWK giảm điểm mạnh hơn khi lệch xa và hiệu chỉnh theo mức đồng thuận ngẫu nhiên. Báo cả giáo viên–giáo viên và máy–nhãn chuẩn. Báo ma trận nhầm lẫn, thiên lệch lên/xuống, tỷ lệ được chấm và tỷ lệ từ chối theo cấp, đề, độ dài, thiết bị. Khoảng tin cậy bootstrap theo người. Với khoảng hai mức, báo tỷ lệ nhãn nằm trong khoảng cùng độ rộng khoảng và tỷ lệ từ chối.
+5. **Chốt cổng trước khi thấy tập cuối.** Có thể dùng adjacent ≥90% làm ngưỡng thử, kết hợp với độ đồng thuận giáo viên, dung sai QWK và độ bao phủ tối thiểu đã duyệt. Báo kết quả trên toàn bộ bài và trên tập máy chịu chấm để tránh kết quả đẹp nhờ từ chối quá nhiều. Không ép đủ 40 giây hay 50 từ cho mọi cấp. Bài A1 ngắn vẫn nhận được góp ý nếu có bằng chứng. Hiệu chỉnh cổng theo yêu cầu nhiệm vụ và báo độ bao phủ ở từng cấp.
+6. **Hiển thị và kiểm soát thay đổi.** Khi thiếu bằng chứng, hiển thị “Chưa đủ dữ liệu để ước lượng” hoặc chỉ hiện góp ý theo đề. Sau khi qua cổng, cân nhắc khoảng tham khảo hẹp trong phạm vi nhiệm vụ đã kiểm định và báo số nhiệm vụ dùng để ước lượng. Kiểm định riêng fallback, đổi ASR, model hoặc prompt. Trong khi chưa đạt, Cloudflare chỉ trả góp ý luyện tập.
 
-**Chi phí.** Bằng 0 nếu tự viết bằng JS. Công cụ chuẩn như L2SCA ([Wikipedia](https://en.wikipedia.org/wiki/L2_Syntactic_Complexity_Analyzer)) cần parser Java hoặc Python, không chạy được trong Edge Function (Deno).
-**Công sức.** Trung bình: các chỉ số từ vựng đơn giản. Chỉ số cú pháp cần parser hoặc LLM gán nhãn mệnh đề, và cách nào cũng phải tự kiểm định.
-**Kiểm định.** Như §6. Tính thêm tương quan của từng chỉ số với điểm giáo viên để chọn đặc trưng.
-**UI.** Chỉ dùng làm phản hồi tiến bộ cho chính người học, không quy ra cấp CEFR:
-- vi: "Bạn nói khoảng 95 từ/phút, dùng 4 câu ghép, nhiều hơn lần trước."
-- en: "About 95 words per minute and 4 complex sentences, more than last time."
+## 5. Hiệu năng và khả năng phục vụ
 
-## 3. Phương án 3: LLM chấm theo rubric CEFR Companion Volume (2020)
+```text
+Dừng thu → nghe lại hoặc chọn gửi → đồng ý → giải mã và đóng gói WAV
+        → upload → xác thực/quyền/quota → Whisper x1 → kiểm chất lượng
+        → rubric + góp ý trong một lượt LLM → kiểm schema → hiển thị
+```
 
-**Cách hoạt động.** Đưa cho LLM bản chép lời cùng thời lượng, tốc độ nói và các quãng ngừng (lấy từ segment). Kèm theo là các descriptor của **Spoken production → Sustained monologue: Describing experience**, thang chất lượng (range, accuracy, fluency, coherence) và tuyên bố ASR không đáng tin ở đoạn nào. Model trả JSON qua tool use: cấp cho từng tiêu chí, bằng chứng trích từ bản chép lời, mức tin cậy, và giá trị `insufficient` nếu mẫu quá ngắn. Validate bằng `zod` trước khi dùng.
+Đo từ lúc bấm **Gửi** sau đồng ý đến lúc hiện góp ý. Đo riêng thời gian xử lý bản ghi, vận chuyển, kiểm quyền/quota, ASR, LLM và render theo p50/p95. Ghi thời gian nhận byte đầu, thời gian xác thực phản hồi xong và tỷ lệ lỗi theo bước. Dùng timing tổng hợp, model, thời lượng và nhóm lỗi. Không ghi clip, transcript hay thông tin nhận dạng. Bảng dưới là **ngân sách thử**, chưa có số đo thực tế.
 
-**Nguồn descriptor.** CEFR Companion Volume (Council of Europe, 2020), bản PDF chính thức: [rm.coe.int/16809ea0d4](https://rm.coe.int/16809ea0d4). Bản này cập nhật CEFR 2001. Văn bản descriptor phải chép từ PDF chính thức. Các ví dụ thứ cấp tôi thấy (A1 "Can describe him/herself…", B1 "Can give detailed accounts of experiences, describing feelings and reactions") **chưa đối chiếu** với bản 2020. Về giấy phép: trích descriptor trong prompt để sử dụng giáo dục nhiều khả năng được chấp nhận, nhưng điều khoản tái sử dụng của CoE **chưa xác minh**. Cần kiểm tra trang bản quyền trong PDF.
+| Bước | Mục tiêu p95 ban đầu |
+| --- | ---: |
+| Giải mã và đóng gói trên điện thoại | 0,8 s |
+| Upload trên mạng thử 5 Mbps upstream | 5 s |
+| Edge xác thực phiên, đồng ý và giữ quota | 1,2 s |
+| Whisper | 4 s |
+| Góp ý và xác thực JSON | 3 s |
+| Render | 0,2 s |
 
-**Bằng chứng.** Bannò và cộng sự (Cambridge) chạy Qwen 2.5 72B zero-shot với can-do descriptors trên bản chép lời của S&I Corpus. Kết quả được mô tả là "competitive", vượt mô hình BERT huấn luyện riêng, nhưng thua speech LLM fine-tune ([arXiv 2507.10200](https://arxiv.org/abs/2507.10200)). Trang abstract không cho số liệu nên không trích. Lưu ý: nghiên cứu này dùng model 72B và dữ liệu khác với EchoLạc. Kết quả **không chuyển sang được** `gpt-oss-20b` cho người học Việt Nam nếu chưa tự kiểm định.
+Mục tiêu end-to-end để kiểm tra là p50 ≤8 s và p95 ≤15 s ở cấu hình mạng trên. Đo end-to-end trực tiếp vì tổng các p95 thành phần không đại diện p95 toàn luồng. WAV 60 giây dài khoảng 1,92 MB, base64 khoảng 2,56 MB trước vỏ JSON. Tách tải lần đầu của AI Talk khỏi bài kể vì model ASR cục bộ thuộc luồng khác. Đo cold/warm và dung lượng tải thật trên Android tầm trung và Safari iPhone, với đoạn 15/30/60 giây, Wi-Fi và cấu hình mạng hạn chế. Báo số lần lặp, máy, phiên bản trình duyệt và các ca timeout/429, kể cả ca dừng. Dùng clip tổng hợp hoặc mẫu được phép.
 
-**Rủi ro.** LLM có thể bám theo độ dài văn bản hoặc độ "trơn" của bản chép lời. Kết quả biến động giữa các lần chạy (cần temperature 0 và chấm lặp). Provider đổi hoặc ngừng model mà không báo trước: dự án đã gặp chuyện này với `llama-3.1-8b-instant` (`_shared/ai.ts`). Mỗi lần đổi model phải kiểm định lại. Fallback Cloudflare là model khác nên điểm không cùng thang. Rủi ro ASR, mẫu ngắn và chủ đề quen vẫn còn nguyên. Phát âm không đo được.
+### Hạn mức và lưu lượng
 
-**Chi phí.** Khoảng 1 lời gọi LLM mỗi bài, gộp vào lời gọi góp ý đã có. Nằm trong quota free tier của Groq hiện dùng; giới hạn cụ thể theo trang Groq, chưa xác minh trong phiên này. Không tốn thêm phí Whisper.
-**Công sức.** Trung bình: viết prompt, schema `zod`, chọn cách xử lý khi fallback (khuyến nghị: không hiện cấp khi chạy fallback chưa kiểm định), và bộ test hồi quy trên mẫu đã gán nhãn.
-**Kiểm định.** Bắt buộc theo §6, riêng cho từng cặp (provider, model, phiên bản prompt).
-**UI.** Chỉ hiện sau khi qua cổng §6, và luôn ở dạng khoảng:
-- vi: "Ước lượng tham khảo: A2–B1 (từ một bài nói 1 phút, không phải chứng nhận)."
-- en: "Rough estimate: A2–B1 (from one 1‑minute talk, not a certificate)."
+| Lớp | Hạn mức và ý nghĩa |
+| --- | --- |
+| Ứng dụng | Pronunciation 30 đơn vị/người và 150 đơn vị/dự án mỗi ngày UTC. Một bài kể đủ 60 giây dùng 4 đơn vị, tối đa 7 bài/người và 37 bài/dự án nếu không có lượt khác. Bài kể có gửi góp ý dùng thêm quota chat 40/người và 100/dự án. Hạn mức dùng chung với các luồng khác. Giữ hạn mức không đổi trong đề xuất. [Quota nói](../supabase/migrations/0010_pron_quota.sql) · [Quota chat](../supabase/migrations/0006_ai_privacy.sql) |
+| Groq Free | Bảng công khai liệt kê Whisper Turbo 20 yêu cầu/phút, 2.000/ngày, 7.200 giây audio/giờ, 28.800/ngày. GPT-OSS 20B có 30 yêu cầu/phút, 1.000/ngày, 8.000 token/phút, 200.000/ngày. Kiểm lại Limits của tổ chức trước thử tải. [Groq Free Plan Limits](https://console.groq.com/docs/rate-limits) |
+| Cloudflare | Dự phòng góp ý có hạn mức tính theo Neurons, cần đo mức dùng thật và kiểm giới hạn trên tài khoản. [Workers AI Pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) |
 
-## 4. Phương án 4: Kết hợp
+Ví dụ **giả định** 20 người gửi một bài 60 giây mỗi người dùng 80 đơn vị nói, tối đa 20 lượt chat logic và 1.200 giây audio. Dự trù thêm 20% cho thử lại thì thành 96 đơn vị, 24 lượt và 1.440 giây. Nếu dồn 24 lượt vào một phút thì vượt 20 RPM của Whisper. Với giả định 800 token/lượt trên Groq, 10 lượt/phút dùng hết 8.000 TPM trước khi tính hội thoại khác. Đo token thực, chừa khoảng dự phòng và hạ tốc độ nhận ở cao điểm. Lỗi 429 thì tôn trọng `Retry-After`, giữ bài tự luyện và tránh vòng lặp retry.
 
-**Cách hoạt động.** LLM rubric (PA3) làm tín hiệu chính, thêm các đặc trưng định lượng (PA1 phân bố cấp từ CEFR-J, PA2 MTLD/MATTR, từ/phút, quãng ngừng) để:
-1. **Kiểm tra chéo:** nếu LLM nói B2 mà gần như không có từ trên A2 và tốc độ nói rất chậm, đánh dấu "không chắc" và mở rộng khoảng hoặc không hiện cấp.
-2. **Hiệu chỉnh:** trên tập có nhãn giáo viên, fit một mô hình thứ tự đơn giản (ordinal logistic hoặc thậm chí bảng ngưỡng) từ điểm LLM và các đặc trưng ra cấp. Chọn ngưỡng sao cho đạt mục tiêu agreement ở §6. Đặt hằng số trong một module chung, có dẫn mã PRD.
-3. **Cổng chất lượng mẫu**, không ước lượng khi: dưới khoảng 40 giây hoặc dưới khoảng 50 từ (ngưỡng ban đầu, cần hiệu chỉnh), Whisper `avg_logprob` thấp (ngưỡng đã có trong `pronounce.ts`), hoặc bài có dấu hiệu đọc hay học thuộc (độ trùng cao với bài trước của chính người học).
+### Thứ tự tối ưu
 
-**Dữ liệu và giấy phép.** CEFR-J (thương mại được, ghi nguồn), CoE descriptors (giấy phép chưa xác minh như PA3), tập nhãn giáo viên do dự án tự thu (cần consent theo PRD §9; chỉ lưu bản chép lời và nhãn, không lưu âm thanh, hoặc lưu âm thanh pilot riêng với consent riêng nếu chủ dự án quyết định).
-**Rủi ro.** Mô hình hiệu chỉnh trên tập nhỏ dễ overfit; cần tách tập dev/test. Càng nhiều thành phần thì càng nhiều thứ phải kiểm định lại khi đổi model.
-**Chi phí.** Như PA3, thêm phần tính toán cục bộ bằng 0.
-**Công sức.** Cao nhất trong bốn phương án, nhưng phần lớn là thu nhãn chứ không phải viết mã.
-**UI.** Như PA3. Ngoài ra có thể hiện "Chưa đủ dữ liệu để ước lượng" khi cổng chất lượng mẫu từ chối.
-
-## 5. Bộ dữ liệu có nhãn sẵn (tham khảo)
-
-| Bộ dữ liệu | Nội dung | Giấy phép | Dùng cho EchoLạc |
-| --- | --- | --- | --- |
-| Speak & Improve Corpus 2025 (Cambridge) | Khoảng 340 giờ lời nói L2 tiếng Anh, có nhãn CEFR holistic A2–C1 ([arXiv 2412.11986](https://arxiv.org/abs/2412.11986), [arXiv 2412.11985](https://arxiv.org/html/2412.11985v2)) | Chỉ "non-commercial research and educational purposes"; cấm dùng trong sản phẩm hay dịch vụ bán hoặc cấp phép ([CUP&A](https://researchdatasets.cambridge.org/datasets/speak-and-improve-corpus-2025)) | Chỉ dùng cho thử nghiệm offline của nhóm nếu EchoLạc được xếp là phi thương mại; **cần đọc toàn văn licence trước khi tải**. Không đưa dữ liệu hay mô hình huấn luyện từ nó vào sản phẩm. |
-| EFCamDat (bài viết) | Bài viết của người học EF | Licence riêng, "non‑transferable, revocable" ([User Agreement](https://ef-lab.mmll.cam.ac.uk/assets/pdf/EFCamDat-User-Agreement-2023.pdf)) | Là bài viết, không phải lời nói; ít giá trị. Phạm vi thương mại chưa xác minh. |
-
-Kết luận: **không có bộ dữ liệu miễn phí đã xác minh nào** cho phép kiểm định trong sản phẩm thay cho dữ liệu giáo viên tự gán nhãn trên người học Việt Nam.
-
-## 6. Cách kiểm định (cổng trước khi hiện bất kỳ cấp nào)
-
-Đây là đề xuất của tài liệu này, mở rộng PRD §7.4. Các con số là **mục tiêu dự án**, không lấy từ nguồn ngoài, và chủ dự án cần duyệt.
-
-1. **Mẫu:** thu ít nhất 100 bài "Kể chuyện" 1 phút từ người học pilot (có consent), cố gắng mỗi cấp A1–B2 có ≥ 15 bài, kèm một số bài C1. Không đủ bài C1 thì không hiện C1. PRD §7.4 ghi 30–50 bài cho cả bốn tiêu chí; con số này quá ít để ước lượng agreement theo từng cấp.
-2. **Nhãn:** hai giáo viên chấm độc lập, mù với kết quả máy, dùng cùng descriptor CoE (§3). Nghe được âm thanh gốc trong phiên chấm thì tốt nhất; nếu không lưu âm thanh, giáo viên chấm trực tiếp lúc ghi. Bất đồng lớn hơn một cấp thì có người thứ ba phân xử.
-3. **Thống kê:**
-   - Giữa hai người chấm: exact agreement, adjacent agreement (lệch ≤ 1 cấp) và quadratic weighted kappa (QWK). Nếu giữa hai giáo viên mà agreement còn thấp thì máy không có chuẩn để so; phải sửa rubric trước.
-   - Giữa máy và trung bình giáo viên: cùng các chỉ số trên, có khoảng tin cậy (bootstrap), báo riêng từng cấp và ma trận nhầm lẫn.
-4. **Cổng đề xuất:** QWK máy–giáo viên không thấp hơn QWK giữa hai giáo viên quá một mức nhỏ do chủ dự án chọn trước khi xem dữ liệu. Adjacent agreement ≥ 90% trên tập test giữ riêng. Không có cấp nào bị máy nâng có hệ thống quá một cấp. Chưa đạt thì **không hiện cấp**.
-5. **Kiểm định lại** mỗi khi đổi model, prompt, provider hoặc cấu hình ASR, và ghi kết quả vào tài liệu (không đánh dấu đạt khi chưa chạy).
-
-## 7. Khuyến nghị
-
-- **Làm trước:** Phương án 4 ở dạng tối thiểu. Ghép rubric LLM (PA3) vào lời gọi góp ý sẵn có, thêm hai đặc trưng rẻ là phân bố cấp từ **CEFR-J** và từ/phút lấy từ segment Whisper, cộng cổng chất lượng mẫu. **Không dùng EVP** cho tới khi Cambridge cho phép bằng văn bản.
-- **Cổng tối thiểu:** đạt §6, tức ≥ 100 bài có nhãn của hai giáo viên, QWK và adjacent agreement trên tập test giữ riêng, báo từng cấp. Chỉ hiện **khoảng hai cấp liền kề** (ví dụ A2–B1), và chỉ cho các cấp đã có đủ mẫu.
-- **Cho tới lúc đó:** giữ trạng thái hiện tại, tức không hiện cấp. Có thể hiện các chỉ số mô tả không quy ra CEFR (số từ, từ/phút, từ CEFR-J ≥ B1), với ghi chú:
-  - vi: "Chưa đủ dữ liệu kiểm định để ước lượng cấp CEFR. Các con số dưới đây chỉ để bạn tự so sánh với lần trước."
-  - en: "Not enough validated data to estimate a CEFR level yet. These numbers are only for comparing with your earlier attempts."
-- Không bao giờ dùng các từ "chứng nhận", "certificate", "official level" hay "trình độ chính thức".
-
-## 8. Việc tiếp theo
-
-1. Chủ dự án duyệt mục tiêu ở §6 (số mẫu, ngưỡng QWK/adjacent) và cập nhật PRD §7.3–7.4 nếu đồng ý. Tài liệu này không sửa PRD.
-2. Gửi email xin phép Cambridge về EVP, hoặc chính thức bỏ EVP và chỉ dùng CEFR-J.
-3. Chép đúng các descriptor "Describing experience" và các thang chất lượng nói từ PDF chính thức CoE 2020, ghi số trang, và kiểm tra điều khoản tái sử dụng.
-4. Kiểm tra request Whisper trong `voice-practice` có trả timestamp segment hoặc từ hay không (chưa xác minh).
-5. Lập quy trình thu mẫu pilot có consent cùng biểu mẫu chấm cho giáo viên; chạy chấm máy ở chế độ ẩn (không hiện cho người học) để thu số liệu.
-6. Sau khi có số liệu: báo cáo trung thực theo PRD §7.4, kể cả cấp nào chưa đạt.
+1. **Đo đường hiện tại và giữ một lần ASR.** So rubric gộp với hai lượt LLM trên cùng đầu vào. Hai lượt tăng thêm một request và ngân sách token, kể cả khi chạy song song sau ASR. Chỉ giữ hai lượt nếu cải thiện đáng kể chất lượng mà vẫn đạt ngân sách. Khi server trả góp ý thiếu trường rubric, giữ góp ý dùng được và để mức đánh giá trống.
+2. **Thử giữ quota theo lô nguyên tử.** Từ tối đa bốn RPC còn một RPC cho cùng số đơn vị. Kiểm tra tranh chấp đồng thời, từ chối thiếu quota mà không trừ một phần, và giữ trần cũ. Ưu tiên nếu trace cho thấy RPC ảnh hưởng p95 hoặc lượt bị trừ một phần làm mất khả năng luyện tiếp.
+3. **Thử gửi WAV nhị phân.** Giảm lý thuyết khoảng 25% kích thước phần audio so với base64. Giữ nguyên kiểm quyền, cổng consent và giới hạn body. Chỉ thay đổi giao thức nếu benchmark trên mạng chậm cho thấy lợi ích và các trình duyệt mục tiêu vẫn hoạt động.
+4. **Thử chỉ yêu cầu timestamp đoạn khi đủ cho mục tiêu chấm.** So transcript, cổng chất lượng và độ trễ với bản hiện tại. Đo thời gian mong đợi bằng đề mới và tiêu chí giao tiếp. Tránh cắt clip cho nhanh nếu làm mất đoạn kết.
+5. **Giữ phản hồi hữu ích khi lỗi.** Cho biết đang xử lý, cho phép hủy và quay về timer/nghe lại/tự kiểm. Chỉ hiện nội dung xong bước kiểm schema. Thử fixture im lặng, clip ngắn, tên riêng, đọc thuộc, transcript sai và quota cạn trước khi mở rộng.

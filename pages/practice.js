@@ -2,7 +2,7 @@
 // practice screen. Shared pieces live in components/.
 VIEWS.practice = {
     render(id) {
-      if (id === 'danang') return danangPracticeHtml();
+      if (id === 'danang') return danangPracticeHtml() + grammarCardHtml();
       if (id === 'directions') return directionsPracticeHtml();
       const list = sortedErrors(), e = S.errors.find(x => x.id === id) || list[0];
       if (!e) { location.hash = '#tutor'; return ''; }
@@ -58,7 +58,7 @@ VIEWS.practice = {
       </div>`;
     },
     mount(id) {
-      if (id === 'danang') mountDanangQuiz();
+      if (id === 'danang') { mountDanangQuiz(); mountGrammarPractice(); }
       if (id === 'directions') mountDirectionsPractice();
     },
   };

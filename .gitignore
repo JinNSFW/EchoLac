@@ -19,6 +19,8 @@ __pycache__/
 
 # Lesson authoring tool: uploaded sources, drafts and review records stay on this machine
 authoring-data/
+# Raw downloaded datasets (Tatoeba, NGSL, CEFR-J): only filtered JSON under assets/data/learning/ ships
+.content-cache/
 
 # Playwright output
 test-results/

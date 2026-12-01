@@ -60,7 +60,7 @@ function siteFiles() {
   for (const f of ['manifest.webmanifest', 'sw.js']) if (fs.existsSync(path.join(root, f))) files.add(f); // PWA files, when present
   for (const m of read('styles.css').matchAll(/@import url\("([^"]+)"\)/g)) files.add(m[1]);
   for (const dir of ['assets', 'model']) walk(dir).filter(f => Object.hasOwn(MIME, path.extname(f))).forEach(f => files.add(f));
-  walk('content/pronunciation').filter(f => f.endsWith('.json')).forEach(f => files.add(f));
+  for (const dir of ['content/pronunciation', 'content/grammar']) walk(dir).filter(f => f.endsWith('.json')).forEach(f => files.add(f));
   return files;
 }
 

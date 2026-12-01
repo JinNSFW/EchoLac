@@ -55,7 +55,7 @@ test('directions grammar goes from Roleplay to Tutor, Radar and a corrected retr
   await page.locator('#nav a[href="#roleplay"]').click();
   await page.getByRole('link', { name: 'Nhập vai chỉ đường' }).click();
   const input = page.locator('#directions-grammar-answer');
-  const check = page.locator('#directions-grammar button');
+  const check = page.locator('#directions-grammar .talk-check-row button'); // the have/has check, not "Kiểm tra câu"
   await input.fill('A different answer');
   await check.click();
   await expect(page.locator('#directions-grammar-result')).toContainText('Điền');

@@ -10,7 +10,7 @@ VIEWS.cam = {
         <div class="scan" aria-hidden="true"></div>
         <div class="cam-top">
           <a class="cam-btn" href="#explore" aria-label="${V('Đóng camera', 'Close camera')}">${icon('x')}</a>
-          <div class="gps-chip" role="status" data-s="${gpsTone(G.gps)}">${icon('pin', 'sm')}<span>${gpsShort(G.gps)}</span></div>
+          <div class="gps-chip" role="status" data-s="${gpsTone(G.gps)}">${icon('pin', 'sm')}<span>${esc(cameraGpsLabel(G.gps))}</span></div>
           <button class="cam-btn" id="torch" hidden aria-pressed="false" data-click="toggleTorchBtn" aria-label="${V('Đèn flash', 'Flash')}">${icon('bolt')}</button>
         </div>
         <div class="cam-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>

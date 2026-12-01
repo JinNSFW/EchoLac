@@ -35,6 +35,7 @@ function llAnswerHtml() {
   return `<div class="ll-mic-zone"><p class="tiny" role="note">${V('Bài này chưa ghi âm. Hãy nói thành tiếng rồi bấm Xong, hoặc gõ câu trả lời.', 'This lesson does not record audio. Say your answer aloud and press Done, or type it.')}</p></div>
     <label class="ll-label" for="ll-answer">${V('Câu trả lời của bạn (tùy chọn gõ)', 'Your answer (typing optional)')}</label>
     <textarea id="ll-answer" lang="en" rows="3" data-input="llSpeakInput">${esc(SP.draft)}</textarea>
+    ${gcBoxHtml('ll', '#ll-answer', llScenarioId())}
     <div class="row mt-8 ll-row"><button id="ll-sample-${SP.turn}" class="btn white sm" aria-haspopup="dialog" data-click="llSampleOpen">${V('Câu mẫu', 'Sample answer')}</button><button class="btn sm" data-click="llTurnDone">${V('Xong', 'Done')}</button></div>`;
 }
 function llTurnFeedbackHtml(t, ans) {
@@ -90,4 +91,12 @@ function llSpeakMounted() {
   if (d) d.addEventListener('close', () => { stopAudio(); document.getElementById(SP.opener)?.focus(); });
   const fb = document.querySelector('.ll-fb'); if (fb) fb.tabIndex = -1;
   const pr = $('#ll-prompt'); if (pr) pr.tabIndex = -1;
+}
+
+// Roleplay scenario that grammar errors are filed under (Tutor shows "from <scenario>"; converse only accepts known ids).
+// Explicit landmark -> scenario map (spec §2); '' when none, so errors are not mislabelled as another scenario.
+const LL_SCENARIOS = { 'marble-mountains': 'marble' };
+function llScenarioId() {
+  const id = LL.lesson?.roleplay?.scenarioId || LL_SCENARIOS[LL.id];
+  return SCEN.some(s => s.id === id) ? id : '';
 }

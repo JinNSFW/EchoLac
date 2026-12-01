@@ -41,11 +41,12 @@ VIEWS.profile = {
         <div class="set-row"><span class="ic">${icon('cc')}</span><span class="grow">${V('Phụ đề', 'Subtitles')}</span><button class="toggle ${S.settings.subs ? 'on' : ''}" data-click="setSetting" data-args='["subs",${!S.settings.subs}]' aria-label="${V('Phụ đề', 'Subtitles')}" aria-pressed="${S.settings.subs}"></button></div>`}
         ${tourist ? '' : reminderSettingsHtml()}
         ${installRowHtml()}
+        ${sourcesHtml()}
         <div class="set-row"><span class="ic">${icon('refresh')}</span><span class="grow">${V('Đặt lại tiến độ trên máy này', 'Reset progress on this device')}</span><button class="btn white sm" data-click="resetDemo">${V('Đặt lại', 'Reset')}</button></div>
       </section>
       <div class="section-title reveal"><span>${V('Tài khoản', 'Account')}</span></div>
       ${accountCard()}`;
     },
-    mount: () => { refreshAccount(); connectMount(); mountPracticeReminder(); },
+    mount: () => { refreshAccount(); connectMount(); mountPracticeReminder(); sourcesMount(); },
   };
 function scrollToSettings(ev) { ev.preventDefault(); $('#settings').scrollIntoView({ behavior: 'smooth' }); }

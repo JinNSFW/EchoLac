@@ -1,5 +1,7 @@
 # Local Guide Connect: kế hoạch triển khai và brief cho agent
 
+> **30/11/2026:** tài liệu dưới đây ghi lại kế hoạch và trạng thái ban đầu. Trên v19, học viên vào Kết nối từ Hồ sơ, du khách có tab Kết nối và luồng gửi yêu cầu vẫn đóng. Xem [hiện trạng trong PRD](../EchoLac_PRD.md#current-prototype-status).
+
 > **27/11/2026:** trường, mã mời, giáo viên, school_admin và trạng thái `supervised-only` đã bỏ. Admin toàn cục làm từ trang cục bộ `admin/` (migration 0008, PRD §5.9 R-14). Các đoạn nói về trường/giáo viên bên dưới là lịch sử; nguồn chuẩn là PRD và `docs/supabase-setup.md`.
 
 Nguồn yêu cầu: spec "EchoLạc – Local Guide Connect & Learning Experience" do chủ dự án đưa ngày 26/11/2026.

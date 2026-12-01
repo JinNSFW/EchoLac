@@ -1,0 +1,41 @@
+/* Grammar check underline + sheet, sources list. Owner: UI agent A. */
+.tutor-card-h { font-size: 17px; font-weight: 600; }
+.gc { display: grid; gap: 8px; margin-top: 8px; justify-items: start; }
+.gc-out:empty { display: none; }
+.gc-state { font-size: 14px; color: var(--navy); }
+.gc-state.gc-loading { color: var(--muted); }
+.gc-state.gc-clean { display: flex; align-items: center; gap: 6px; color: var(--success); font-weight: 600; }
+.gc-state.gc-error { color: var(--danger); }
+.gc-state.gc-closed { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--navy) 6%, var(--surface)); }
+.gc-sentence { font-size: 18px; line-height: 2.2; color: var(--navy); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Inline target: vertical padding grows the tap area to ~44px without moving the line box. */
+.gc-err {
+  font: inherit; color: inherit; background: color-mix(in srgb, var(--danger) 10%, transparent); border: 0; border-radius: 4px;
+  padding: 10px 2px; margin: -10px -2px; cursor: pointer;
+  text-decoration: underline wavy var(--danger); text-decoration-thickness: 2px; text-underline-offset: 5px;
+}
+.gc-err:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.gc-fix { font-size: 20px; }
+.gc-was { color: var(--danger); text-decoration-color: var(--danger); }
+.gc-now { color: var(--success); }
+.gc-text { width: 100%; min-height: 88px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--navy); background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; resize: vertical; outline: 0; }
+.gc-text:focus-visible { border-color: var(--navy); }
+.gc-text::placeholder { color: var(--faint); }
+
+/* Profile > Settings: sources & licences */
+.set-row.src { display: block; }
+.src summary { display: flex; align-items: center; gap: 14px; min-height: 44px; cursor: pointer; list-style: none; }
+.src summary::-webkit-details-marker { display: none; }
+.src summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; border-radius: 12px; }
+.src-chev { display: grid; color: var(--muted); transition: transform .2s; }
+.src[open] .src-chev { transform: rotate(90deg); }
+.src-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.src-item { padding: 12px 0; display: grid; gap: 4px; font-weight: 400; }
+.src-item + .src-item { border-top: 1px solid var(--line); }
+.src-item .src-name { font-size: 15px; font-weight: 600; color: var(--navy); }
+.src-list .link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-line); }
+.src-note { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--navy); }
+@media (prefers-reduced-motion: reduce) { .src-chev { transition: none; } }
+/* Tap targets >= 44 px even for short underlined words (spec: vùng chạm tối thiểu 44 px). */
+.gc-err { position: relative; }
+.gc-err::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } /* hit area only; text does not move */

@@ -1,0 +1,90 @@
+[
+ {
+  "id": "cefrj",
+  "name": "CEFR-J Grammar Profile",
+  "author": "Tono Laboratory, Tokyo University of Foreign Studies (Open Language Profiles)",
+  "license": "Free for research and commercial use with proper citation",
+  "licenseUrl": "https://github.com/openlanguageprofiles/olp-en-cefrj",
+  "url": "https://github.com/openlanguageprofiles/olp-en-cefrj",
+  "usedFor": {
+   "vi": "Chọn 23 chủ điểm ngữ pháp A1-B2 (mã mục cefrjRef); lời giải thích do EchoLạc tự viết.",
+   "en": "Selects 23 A1-B2 grammar topics (cefrjRef item IDs); rule wording is our own."
+  },
+  "status": "used",
+  "checkedOn": "2026-12-01"
+ },
+ {
+  "id": "tatoeba",
+  "name": "Tatoeba sentences",
+  "author": "Tatoeba contributors (per-sentence author shown with each example)",
+  "license": "CC BY 2.0 FR (some sentences CC0)",
+  "licenseUrl": "https://tatoeba.org/en/terms_of_use",
+  "url": "https://tatoeba.org",
+  "usedFor": {
+   "vi": "Câu ví dụ và bài tập ngữ pháp Anh-Việt, ví dụ cho từ NGSL; ghi mã câu, tác giả và liên kết gốc.",
+   "en": "English-Vietnamese grammar examples and exercises, plus word examples; each shows sentence id, author and a link back."
+  },
+  "status": "used",
+  "checkedOn": "2026-12-01"
+ },
+ {
+  "id": "ngsl",
+  "name": "New General Service List 1.2",
+  "author": "Browne, C., Culligan, B., and Phillips, J.",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "url": "https://www.newgeneralservicelist.com/new-general-service-list",
+  "usedFor": {
+   "vi": "2809 từ thông dụng chia theo nhóm 500 từ.",
+   "en": "2,809 high-frequency words in bands of 500."
+  },
+  "status": "used",
+  "checkedOn": "2026-12-01"
+ },
+ {
+  "id": "wiktionary-dictionaryapi",
+  "name": "Free Dictionary API (data from Wiktionary)",
+  "author": "Wiktionary contributors",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "url": "https://dictionaryapi.dev",
+  "usedFor": {
+   "vi": "Tra từ và phát âm trong ứng dụng (đã có sẵn).",
+   "en": "Dictionary lookup and recorded pronunciations (already in the app)."
+  },
+  "status": "used",
+  "checkedOn": "2026-12-01"
+ },
+ {
+  "id": "languagetool",
+  "name": "LanguageTool public HTTP API",
+  "author": "LanguageTooler GmbH",
+  "license": "LGPL 2.1 (software); public API has its own terms",
+  "licenseUrl": "https://languagetool.org/legal/terms",
+  "url": "https://api.languagetool.org",
+  "usedFor": {
+   "vi": "Kiểm tra ngữ pháp câu người học gõ (Chỉ lỗi ở đâu); chỉ gửi chữ.",
+   "en": "Grammar checking of learner-typed sentences (error pinpointing); text only."
+  },
+  "status": "used",
+  "note": {
+   "vi": "Điều khoản API công khai ghi chỉ dùng phi thương mại — chủ dự án quyết định dùng ngày 01/12, cần xác nhận trước khi ra mắt thương mại",
+   "en": "The public API terms state non-commercial use only. The project owner decided on 01/12 to use it; confirm before a commercial launch."
+  },
+  "checkedOn": "2026-12-01"
+ },
+ {
+  "id": "cmudict",
+  "name": "CMU Pronouncing Dictionary",
+  "author": "Carnegie Mellon University",
+  "license": "BSD-style (see tools/pronunciation/cmu_license.txt)",
+  "licenseUrl": "https://www.speech.cs.cmu.edu/cgi-bin/cmudict",
+  "url": "https://www.speech.cs.cmu.edu/cgi-bin/cmudict",
+  "usedFor": {
+   "vi": "Đã dùng trong bài phát âm.",
+   "en": "Already used in the pronunciation lessons."
+  },
+  "status": "used",
+  "checkedOn": "2026-12-01"
+ }
+]

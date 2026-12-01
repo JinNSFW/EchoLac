@@ -34,7 +34,15 @@ function pronReviewSummary(day = studyDate()) {
   const saved = store.get(PRON_REVIEW_KEY, null);
   const cards = saved?.version === 1 && saved.cards && typeof saved.cards === 'object' ? saved.cards : {};
   const words = pronReviewWords(Array.isArray(errors) ? errors : []);
-  const completed = Object.values(cards).filter(card => card?.lastDay === day).length;
+  // Learner-added words (feature 3) live in the same cards, with a `user` payload; deleted ones are tombstones.
+  for (const [key, card] of Object.entries(cards)) {
+    const u = card?.user;
+    if (!u || u.deleted) continue;
+    const known = words.find(w => w.key === key);
+    if (known) known.user = u;
+    else words.push({ key, word: u.term, tip: null, at: u.addedAt || 0, user: u });
+  }
+  const completed = Object.values(cards).filter(card => card?.lastDay === day && !card.fresh).length;
   const dueDay = word => cards[word.key]?.dueDay || day;
   const due = words.filter(word => dueDay(word) <= day)
     .sort((a, b) => dueDay(a).localeCompare(dueDay(b)) || a.at - b.at)
@@ -48,7 +56,8 @@ async function savePronReview(session, key, grade) {
     if (!learningSessionCurrent() || learningId !== session.id || learningOwner !== session.owner || studyDate() !== session.day) return 'stale';
     const current = pronReviewSummary(session.day);
     if (!current.due.some(word => word.key === key)) return 'stale';
-    const card = { ...schedulePronReview(current.cards[key], grade, session.day), reviewedAt: new Date().toISOString() };
+    const { fresh, ...prev } = current.cards[key] || {};
+    const card = { ...prev, ...schedulePronReview(current.cards[key], grade, session.day), reviewedAt: new Date().toISOString() };
     if (!store.set(PRON_REVIEW_KEY, { version: 1, cards: { ...current.cards, [key]: card } })) return 'failed';
     queuePronReviewCards({ [key]: card });
     return 'saved';
@@ -78,8 +87,34 @@ function pronCardFromRemote(row) {
   const at = Date.parse(reviewedAt);
   // A far-future stamp would otherwise win every later conflict.
   if (!Number.isFinite(at) || at > Date.now() + 864e5) return null;
-  return { repetitions: r, ease, interval, lastDay, dueDay, reviewedAt: new Date(at).toISOString() };
+  const card = { repetitions: r, ease, interval, lastDay, dueDay, reviewedAt: new Date(at).toISOString() };
+  if (s.user !== undefined) {
+    const user = pronUserFromRemote(s.user, row.item_id);
+    if (!user) return null;
+    card.user = user;
+    if (s.fresh === true) card.fresh = true;
+  }
+  return card;
 }
+
+// fsrs_state.user = learner-added word (feature 3); fsrs_state.source = 'user' marks it until the srs_cards.source column exists.
+const pronStr = (v, max, empty = false) => typeof v === 'string' && v.length <= max && (empty || v.trim() !== '');
+function pronUserFromRemote(u, key) {
+  if (!u || typeof u !== 'object' || !pronStr(u.term, 100) || 'word:' + u.term.normalize('NFKC').toLowerCase() !== key
+    || !pronStr(u.meaning, 300, true) || !pronStr(u.ipa, 80, true) || !Number.isFinite(u.addedAt)) return null;
+  if (u.updatedAt != null && !(Number.isFinite(u.updatedAt) && u.updatedAt <= Date.now() + 864e5)) return null;
+  const ex = u.ex;
+  if (ex != null && !(Number.isInteger(ex.id) && ex.id > 0 && pronStr(ex.en, 300) && pronStr(ex.vi, 300, true) && pronStr(ex.author, 60)
+    && (ex.viId == null || (Number.isInteger(ex.viId) && ex.viId > 0)) && (ex.viAuthor == null || pronStr(ex.viAuthor, 60, true)))) return null;
+  if (u.ngsl != null && !/^NGSL \d{1,5}–\d{1,5}$/.test(u.ngsl)) return null;
+  return { term: u.term, meaning: u.meaning, ipa: u.ipa,
+    ex: ex ? { id: ex.id, en: ex.en, vi: ex.vi, author: ex.author, ...(ex.viId && { viId: ex.viId }), ...(ex.viAuthor && { viAuthor: ex.viAuthor }) } : null,
+    ngsl: u.ngsl || null, addedAt: u.addedAt, ...(Number.isFinite(u.updatedAt) && { updatedAt: u.updatedAt }), ...(u.deleted === true && { deleted: true }) };
+}
+
+// Learner word payload has its own clock (user.updatedAt): a meaning edit or delete never moves the review schedule,
+// and a newer review on another device never rolls back the payload.
+const pronUserMs = c => (c?.user ? (Number.isFinite(c.user.updatedAt) ? c.user.updatedAt : c.user.addedAt || 0) : -1);
 
 function mergePronReviewCards(local, remoteRows) {
   const cards = { ...local }, push = new Set(Object.keys(local || {}));
@@ -87,9 +122,16 @@ function mergePronReviewCards(local, remoteRows) {
   for (const row of Array.isArray(remoteRows) ? remoteRows : []) {
     const remote = pronCardFromRemote(row);
     if (!remote) continue;
-    const key = row.item_id;
-    if (!cards[key] || pronReviewedMs(remote) > pronReviewedMs(cards[key])) { cards[key] = remote; changed = true; push.delete(key); }
-    else if (pronReviewedMs(remote) === pronReviewedMs(cards[key])) push.delete(key);
+    const key = row.item_id, mine = cards[key];
+    if (!mine) { cards[key] = remote; changed = true; push.delete(key); continue; }
+    const rSched = pronReviewedMs(remote) - pronReviewedMs(mine), rUser = pronUserMs(remote) - pronUserMs(mine);
+    if (rSched > 0 || rUser > 0) {
+      const merged = { ...(rSched > 0 ? remote : mine) };
+      const user = rUser > 0 ? remote.user : mine.user;
+      if (user) merged.user = user; else delete merged.user;
+      cards[key] = merged; changed = true;
+    }
+    if (rSched >= 0 && rUser >= 0) push.delete(key); // local is not newer on either clock
   }
   return { cards, changed, push: [...push] };
 }
@@ -98,7 +140,7 @@ function queuePronReviewCards(cards) {
   if (typeof queueUpsert !== 'function') return;
   let queuedAny = false;
   for (const [key, c] of Object.entries(cards)) {
-    queuedAny = queueUpsert('srs_cards', { item_id: key, fsrs_state: { ...c, reviewedAt: c.reviewedAt || new Date(pronReviewedMs(c)).toISOString() },
+    queuedAny = queueUpsert('srs_cards', { item_id: key, fsrs_state: { ...c, ...(c.user && { source: 'user' }), reviewedAt: c.reviewedAt || new Date(pronReviewedMs(c)).toISOString() },
       due: new Date(pronDayMs(c.dueDay)).toISOString() }) || queuedAny;
   }
   if (queuedAny) flushSync();

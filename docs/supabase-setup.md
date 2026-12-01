@@ -2,6 +2,8 @@
 
 Áp dụng cho PRD X-01 (tài khoản ẩn danh), §8.2 và §9. App vẫn chạy được không cần Supabase; khi đó mọi dữ liệu chỉ nằm trên máy.
 
+Tài liệu này dùng khi dựng môi trường Supabase. Đọc [bàn giao](handoff-codex.md) để biết các migration và Edge Function đã có trên production. Cấu hình [Email OTP](../README.md#email-và-mã-một-lần-otp) và [Web Push](../README.md#hoạt-động-nói-và-nhắc-học) nằm trong README.
+
 ## 1. Tạo bảng và RLS
 1. Supabase Dashboard → **SQL Editor** → dán toàn bộ `supabase/migrations/0001_init.sql` → Run. Chỉ chạy một lần trên project mới.
 2. Dán toàn bộ `supabase/migrations/0002_table_privileges.sql` → Run. Migration này thu hồi quyền bảng thừa ở project cũ (như TRUNCATE, không chịu RLS), rồi chỉ cấp SELECT/INSERT/UPDATE/DELETE cho `authenticated`; không sửa dữ liệu.
@@ -73,7 +75,7 @@ Claude không thay thế việc kiểm tra lại sau 0002.
 ## 2. Bật đăng nhập ẩn danh
 - **Authentication → Sign In / Providers → Anonymous Sign-Ins**: bật.
 - Giữ giới hạn tạo tài khoản trong Dashboard và theo dõi thử nghiệm nhỏ. Frontend gửi `captchaToken` Turnstile khi đặt `TURNSTILE_SITE_KEY`; chỉ bật bắt buộc CAPTCHA sau khi bản có site key đã deploy, theo danh sách việc trong README (mục Đồng bộ đám mây). Xem [đăng nhập ẩn danh](https://supabase.com/docs/guides/auth/auth-anonymous) và [CAPTCHA](https://supabase.com/docs/guides/auth/auth-captcha).
-- Không cần bật Email hay Google.
+- Bật Email khi dùng gắn email, khôi phục bằng OTP hoặc đăng nhập admin. Đăng nhập ẩn danh không yêu cầu nhà cung cấp Google.
 
 ## 3. Khoá cho trình duyệt
 - **Project Settings → API Keys**: chỉ dùng khoá **publishable** (`sb_publishable_…`). Khoá này công khai theo thiết kế, được RLS bảo vệ.

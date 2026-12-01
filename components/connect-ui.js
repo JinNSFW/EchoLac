@@ -36,6 +36,10 @@ const eligTag = me => { const s = accountEligibility(serverAccount(me)).status; 
 const locPhoto = id => { const l = loc(id); return l?.referenceImages?.[0]?.url
   ? `<img src="${esc(l.referenceImages[0].url)}" alt="" loading="lazy">`
   : l ? `<span class="c-ph" data-style="background:linear-gradient(145deg,${esc(l.bg[0])},${esc(l.bg[1])})">${img(l.icon)}</span>` : '<span class="c-ph"></span>'; };
+// Commons photos carry author + licence; link only where nesting an <a> is valid (not inside a card link).
+const locCredit = (id, link) => { const r = loc(id)?.referenceImages?.[0]; if (!r?.commonsUrl) return '';
+  const t = V('Ảnh: ', 'Photo: ') + esc(r.author) + ' · ' + esc(r.license);
+  return `<span class="c-credit tiny muted">${link ? `<a href="${esc(r.commonsUrl)}" target="_blank" rel="noopener noreferrer">${t}</a>` : t}</span>`; };
 const personName = id => {
   const person = S.connect.people[id];
   return person?.role === 'tourist' ? V('Du khách', 'Guest') : esc(person?.display_name || V('Người dùng', 'User'));

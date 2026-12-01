@@ -104,3 +104,46 @@ test('srs_cards merge: latest review wins, bad remote rows are rejected', () => 
   assert.deepEqual(out.push, ['word:old', 'word:only']);
   assert.equal(out.changed, true);
 });
+
+test('srs_cards merge: learner-added word keeps its payload (feature 3), bad payload is rejected', () => {
+  const app = runtime();
+  const out = JSON.parse(app.run(`JSON.stringify((() => {
+    const at = '2026-01-01T01:00:00.000Z', base = { repetitions: 0, ease: 2.5, interval: 1, lastDay: '2026-01-01', dueDay: '2026-01-01', reviewedAt: at };
+    const user = { term: 'Lantern', meaning: 'noun: a lamp', ipa: '/x/', addedAt: 1, ngsl: 'NGSL 1–500', ex: { id: 5, en: 'A lantern.', vi: 'Đèn.', author: 'CK' } };
+    const m = mergePronReviewCards({}, [
+      { item_id: 'word:lantern', fsrs_state: { ...base, fresh: true, source: 'user', user } },
+      { item_id: 'word:other', fsrs_state: { ...base, user } },
+      { item_id: 'word:bad', fsrs_state: { ...base, user: { ...user, term: 'bad', ngsl: 'A1' } } }]);
+    return { keys: Object.keys(m.cards).sort(), card: m.cards['word:lantern'] };
+  })())`));
+  assert.deepEqual(out.keys, ['word:lantern']);
+  assert.equal(out.card.user.term, 'Lantern');
+  assert.equal(out.card.user.ex.author, 'CK');
+  assert.equal(out.card.fresh, true);
+  assert.equal(out.card.source, undefined);
+});
+
+test('srs_cards merge: word payload and review schedule merge on separate clocks, both directions', () => {
+  const app = runtime();
+  const out = JSON.parse(app.run(`JSON.stringify((() => {
+    const t1 = '2026-01-01T01:00:00.000Z', t2 = '2026-01-01T02:00:00.000Z';
+    const sched = (at, reps) => ({ repetitions: reps, ease: 2.5, interval: 1, lastDay: '2026-01-01', dueDay: '2026-01-02', reviewedAt: at });
+    const user = (meaning, updatedAt, extra = {}) => ({ term: 'lamp', meaning, ipa: '', addedAt: 1, updatedAt, ngsl: null,
+      ex: { id: 5, en: 'A lamp.', vi: 'Đèn.', author: 'CK', viId: 9, viAuthor: 'Lan' }, ...extra });
+    // A: local edited the meaning later (payload newer), remote reviewed later (schedule newer).
+    const a = mergePronReviewCards({ 'word:lamp': { ...sched(t1, 1), user: user('edited', 200) } },
+      [{ item_id: 'word:lamp', fsrs_state: { ...sched(t2, 2), user: user('old', 100) } }]);
+    // B: remote deleted the word later, local reviewed later; the delete must survive and the newer review must stay.
+    const b = mergePronReviewCards({ 'word:lamp': { ...sched(t2, 3), user: user('x', 100) } },
+      [{ item_id: 'word:lamp', fsrs_state: { ...sched(t1, 1), user: user('x', 300, { deleted: true }) } }]);
+    return { a: a.cards['word:lamp'], aPush: a.push, b: b.cards['word:lamp'], bPush: b.push };
+  })())`));
+  assert.equal(out.a.user.meaning, 'edited');           // payload edit not lost to a newer remote review
+  assert.equal(out.a.repetitions, 2);                   // newer remote review not rolled back
+  assert.deepEqual(out.aPush, ['word:lamp']);           // local payload is newer, so it is pushed back
+  assert.equal(out.b.user.deleted, true);               // remote delete wins over an older payload
+  assert.equal(out.b.repetitions, 3);                   // local newer review kept
+  assert.deepEqual(out.bPush, ['word:lamp']);
+  assert.equal(out.a.user.ex.viId, 9);                  // Vietnamese sentence attribution survives sync
+  assert.equal(out.a.user.ex.viAuthor, 'Lan');
+});

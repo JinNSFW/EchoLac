@@ -167,7 +167,7 @@ test('camera result with the public catalog: information shows, the steps say "C
   await expect(sheet.locator('#pr-why')).toContainText('Chưa mở · Bài đang chờ duyệt nội dung');
   await expect(sheet).not.toContainText('Ma Nhai');
   await expect(sheet.locator('.ll-draft')).toHaveCount(0);
-  await sheet.locator('.pr-off').first().click({ force: true }); // aria-disabled: Playwright would wait forever without force
+  await sheet.locator('.pr-off').first().dispatchEvent('click'); // aria-disabled and inside the sliding sheet: a real click can land outside the viewport
   await expect(page).toHaveURL(/#explore$/);
   await expect(sheet.locator('button[data-click="openVoicePractice"]')).toBeVisible();
   expect(errors).toEqual([]);

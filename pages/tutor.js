@@ -23,8 +23,30 @@ VIEWS.tutor = {
       </div>
       <div class="mt-8" id="tq">${tutorList()}</div>
       ${pronCardHtml()}
+      <section class="card reveal mt-24" id="gc-tutor-card" aria-labelledby="gc-tutor-h">
+        <h2 id="gc-tutor-h" class="tutor-card-h">${V('Kiểm tra câu', 'Check a sentence')}</h2>
+        <p class="small muted mt-8">${V('Gõ một câu tiếng Anh. Chỗ sai sẽ được gạch chân.', 'Type an English sentence. Mistakes get underlined.')}</p>
+        <textarea class="gc-text mt-8" id="gc-tutor-text" lang="en" rows="2" maxlength="300" aria-labelledby="gc-tutor-h" placeholder="She go to school yesterday."></textarea>
+        ${gcBoxHtml('tutor', '#gc-tutor-text')}
+      </section>
+      <section class="card reveal mt-24" aria-labelledby="uw-h">
+        <h2 id="uw-h" class="tutor-card-h">${V('Thêm từ của bạn', 'Add your own word')}</h2>
+        <form class="row mt-8" data-style="gap:8px" data-submit="tutorAddWord">
+          <span class="input-wrap grow" data-style="height:48px"><input id="uw-q" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" lang="en" placeholder="${V('Một từ tiếng Anh', 'An English word')}" aria-label="${V('Từ muốn thêm', 'Word to add')}"></span>
+          <button class="btn white sm" id="uw-go" type="submit">${icon('search', 'sm')} ${V('Tra từ', 'Look up')}</button>
+        </form>
+      </section>
       ${dictCardHtml()}
       ${open.length ? '' : `<a class="btn mt-24 reveal" href="#roleplay">${icon('chat')} ${V('Đi trò chuyện', 'Start a conversation')}</a>`}`;
     },
     mount() { return pronCardMount(); },
   };
+// 'Thêm từ của bạn' reuses the dictionary card: its result carries the '+ Thêm vào ôn tập' button (components/dict-lookup.js).
+function tutorAddWord(ev) {
+  ev.preventDefault();
+  const q = $('#dict-q');
+  if (!q) return;
+  q.value = $('#uw-q').value;
+  dictSearch(ev);
+  $('#dict-out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+}
