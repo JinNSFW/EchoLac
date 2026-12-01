@@ -1,6 +1,6 @@
 'use strict';
 // Offline shell. Bump VERSION when shipping so old caches are dropped.
-const VERSION = 'echolac-v25';
+const VERSION = 'echolac-v26';
 const CACHE_PREFIX = 'echolac-';
 // Only public app files may enter this cache. Runtime config and API routes never do.
 const STATIC = /^\/(?:app\.js|styles\.css|manifest\.webmanifest|da-nang-question-bank\.json|(?:assets|model|content|pages|components|lib|data|styles)\/.+\.(?:js|css|json|svg|png|webp|bin|txt|mp3|m4a))$/;
@@ -14,7 +14,8 @@ async function precacheShell() {
   const cache = await caches.open(VERSION);
   await Promise.all(files.map(async file => {
     const url = new URL('/' + file, location.origin).href;
-    const res = await fetch(url, { cache: 'reload' });
+    // Cloudflare assets redirect /index.html to /, so fetch the page at / and keep it under the /index.html key
+    const res = await fetch(file === 'index.html' ? new URL('/', location.origin).href : url, { cache: 'reload' });
     if (!res.ok || res.type !== 'basic' || res.redirected) throw new Error('Offline shell file unavailable');
     await cache.put(url, res);
   }));
