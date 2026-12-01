@@ -1,5 +1,30 @@
 # Bàn giao cho Codex — tích hợp giáo án phát âm vào app EchoLạc
 
+> **01/12 (Claude) — CODEX TEST BẢN NÀY: `main` `b92b0b5`, `echolac-v26`, web https://echolac.dlgamer6585.workers.dev/.**
+> - **Hosting:** Netlify hết credit ngày 01/12, đã khoá deploy production tới 26/12. echolac.netlify.app vẫn sống nhưng đứng ở v24, không deploy lại được.
+>   - Từ giờ web là Cloudflare Workers static assets. Cấu hình ở `wrangler.jsonc`, build bằng `node scripts/build-site.cjs`.
+>   - Cloudflare tự build khi push `main`. Có 3 build variables lấy từ Netlify.
+>   - Đã kiểm `config.js`, CSP `_headers` và service worker v26 active.
+> - **Đã lên ở v24–v26** (spec [feature-prompt-sources.md](feature-prompt-sources.md); PRD §5.7):
+>   - Kiểm tra câu: edge fn `grammar-check` (LanguageTool public API, chủ dự án chấp nhận điều khoản phi thương mại). Migration 0014 đã áp; trên prod là 0014a+0014b, nội dung như file.
+>   - Ngữ pháp theo chủ đề (CEFR-J + Tatoeba).
+>   - Tự thêm từ vào Ôn tập (đồng bộ `srs_cards`).
+>   - Nguồn & giấy phép: Hồ sơ → Cài đặt.
+>   - Camera: case F không còn từ chối, người học tự xác nhận.
+>   - Ảnh Discover: Commons, kèm 4 ảnh chủ dự án cung cấp và chấp nhận rủi ro.
+>   - Bài Ngũ Hành Sơn · Ma Nhai: vẫn là fixture, chờ chủ dự án duyệt.
+> - **Sửa ở v25–v26:**
+>   - Nút "Bật nhắc học" không làm gì. `dom-actions` uỷ quyền từ `document` nên `event.currentTarget` là `document`; nay handler nhận phần tử ở tham số cuối. Test `tests/dom-actions-target.test.cjs` chặn lỗi này quay lại.
+>   - PWA không cài được trên Cloudflare: `/index.html` bị 307 sang `/`, precache từ chối response redirect. Nay precache `/`.
+> - **Cần test** (checklist [test-checklist.md](test-checklist.md); ưu tiên trên điện thoại thật):
+>   - Nhắc học #30: bật → cho phép → chờ cron 5 phút → nhận thông báo → tắt. Kiểm `learning_reminders` có dòng mới.
+>   - Kiểm tra câu với tài khoản người lớn đã xác minh: "She go to school yesterday." → gạch "go", gợi ý "went".
+>   - Ngữ pháp A2 → so sánh hơn.
+>   - Thêm từ ở máy A, thấy ở máy B.
+>   - Camera ngoài vùng GPS.
+>   - Toàn app sau CSP (#31).
+> - **Không áp `0011_reviewed_adult.sql`.** Không deploy lên Netlify. Commit chỉ khi chủ dự án giao; quét key trước khi commit.
+
 > **30/11 tối (Claude điều phối) — bản `echolac-v21`.** (A) Ôn tập 5 phút đồng bộ `srs_cards` khi có phiên cloud: ghi qua hàng đợi `queueUpsert`, kéo về trong `pullOnSignIn`; mỗi thẻ bản có `reviewedAt` mới hơn thắng, hoà giữ bản trên máy; dòng từ server được kiểm tra trước khi gộp (`data/pron-review.js`). `item_id` = `word:<từ>`, `fsrs_state` = `{repetitions, ease, interval, lastDay, dueDay, reviewedAt}`, `due` = 00:00 giờ VN của `dueDay`. Không cần migration. Chưa thử với Supabase thật. (B1) Đã xoá bộ chấm phát âm trên máy: `lib/pron/engine.js`, `lib/pron/ctc.js`, `lib/pron-worker.js`, hằng số model wav2vec2; `pronAudible` chuyển sang `lib/pron/score.js`; whisper-tiny vẫn giữ. (B2) `.gitattributes` đặt `content/pronunciation/**` về LF, test đọc bỏ CR; đạt trên bản clone sạch. (B3) CSP không còn `'unsafe-inline'` (bỏ `script-src-attr` và ở `style-src`): markup dùng `data-click`/`data-input`/`data-change`/`data-submit`/`data-keydown`/`data-error` + `data-arg(s)` và `data-style`, xử lý trong `lib/dom-actions.js` (chỉ gọi hàm `function` của app, từ chối hàm native); CSS sinh ra (theme, mặt nạ icon) dùng `domSheet()` (adoptedStyleSheets; Safari < 16.4 giữ theme mặc định, không có mặt nạ icon). `tests/build.test.cjs` chặn `on*=`/`style=` và tên hàm không khai báo bằng `function`; Playwright đánh trượt khi Console có lỗi CSP. (C) Lời nhắc tải 65 MB trong AI Talk: **chủ dự án huỷ ngày 30/11**, thay đổi đã hoàn tác, không commit. (D) Đề xuất ước lượng CEFR: [cefr-estimate-options.md](cefr-estimate-options.md), chưa làm. **Còn lại:** thử trên điện thoại thật mọi nút/form sau đợt đổi CSP (đặc biệt Kết nối, mã OTP, ô ngày sinh, cài đặt giọng), đồng bộ `srs_cards` với hai thiết bị cùng tài khoản.
 
 **Điểm tiếp tục sau khi cập nhật tài liệu ngày 30/11/2026.** Dùng [PRD §8.3](../EchoLac_PRD.md#current-prototype-status) để xem hiện trạng, [README](../README.md) để dựng môi trường và [checklist](test-checklist.md) để ghi kết quả. Mốc bàn giao buổi chiều bên dưới thay thế các mục chờ cấu hình Gmail, VAPID và xóa `env-check` trong các ghi chú trước đó. Việc tiếp theo là xác nhận nhận OTP, cron trả HTTP 200 sau `1ee09d9` và push đến PWA thật. Kiểm tra mã tại `1ee09d9` đạt 191/191 test tự động.
