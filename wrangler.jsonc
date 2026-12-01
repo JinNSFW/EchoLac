@@ -1,0 +1,7 @@
+// Cloudflare Workers static assets (Netlify credits ran out 01/12/2026). Build: node scripts/build-site.cjs → dist/
+// dist/_headers (CSP and security headers) is read by Workers assets; config.js is generated from build variables.
+{
+  "name": "echolac",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" }
+}
