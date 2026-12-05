@@ -28,6 +28,7 @@ async function captcha(form) {
 }
 
 function boot() {
+  if (CFG.judgeDemo === true) return gate();
   if (!/^https:\/\//.test(CFG.supabaseUrl || '') || !CFG.supabaseKey || !window.supabase?.createClient) {
     return show(`<p class="msg">Thiếu cấu hình Supabase (.env.local) hoặc thư viện supabase-js chưa tải.</p>`);
   }
@@ -40,6 +41,12 @@ function boot() {
 // Nothing is read from the database until the session is aal2. The database enforces the same rule.
 async function gate(msg) {
   data = null;
+  if (CFG.judgeDemo === true) {
+    const session = await demoAdmin('session');
+    signOut.hidden = !session.data;
+    whoEl.textContent = session.data || 'Bản chấm thử · dữ liệu mẫu';
+    return session.data ? main(msg) : show(loginView(msg || session.error?.message));
+  }
   const { data: { session } } = await sb.auth.getSession();
   signOut.hidden = !session;
   whoEl.textContent = session?.user?.email || '';
@@ -63,6 +70,11 @@ async function gate(msg) {
 }
 
 async function load() {
+  if (CFG.judgeDemo === true) {
+    const result = await demoAdmin('data');
+    if (result.error) throw result.error;
+    return result.data;
+  }
   const [profiles, sessions, places, requests, reports, blocks, audit] = await Promise.all([
     sb.from('profiles').select('id,display_name,role,age_group,verification_status,level,created_at').order('created_at', { ascending: false }).limit(1000),
     sb.from('group_sessions').select('id,location_id,starts_at,ends_at,capacity,status').order('starts_at', { ascending: false }).limit(200),
@@ -88,7 +100,7 @@ async function main(msg) {
 
 // One RPC, then a fresh read; the RPC checks admin + aal2 again and writes the audit row.
 async function act(name, args, okMsg) {
-  const { error } = await sb.rpc(name, args);
+  const { error } = CFG.judgeDemo === true ? await demoAdmin('action', { name, args }) : await sb.rpc(name, args);
   await main(error ? fail(error) : okMsg);
 }
 
@@ -97,6 +109,10 @@ app.addEventListener('submit', async e => {
   const f = e.target, v = n => f.elements[n]?.value.trim();
   f.querySelector('button').disabled = true;
   if (f.id === 'login') {
+    if (CFG.judgeDemo === true) {
+      const result = await demoAdmin('login', { email: v('email'), password: f.elements.password.value });
+      return gate(result.error?.message);
+    }
     let captchaToken;
     try { captchaToken = await captcha(f); } catch { return gate('Chưa qua bước kiểm tra Turnstile. Thử lại.'); }
     const { error } = await sb.auth.signInWithPassword({ email: v('email'), password: f.elements.password.value, options: { captchaToken } });
@@ -107,7 +123,8 @@ app.addEventListener('submit', async e => {
     return gate(error ? fail(error) : '');
   }
   if (f.id === 'new-session') {
-    const at = n => new Date(v(n)).toISOString();
+    const at = n => parseDmy(v(n));
+    if (!at('start') || !at('end')) return main('Nhập ngày giờ dạng dd/mm/yyyy hh:mm (giờ Việt Nam), ví dụ 15/12/2026 09:00.');
     return act('admin_create_session', { p_location: v('place'), p_starts: at('start'), p_ends: at('end'), p_capacity: Number(v('cap')) }, 'Đã tạo buổi nhóm.');
   }
 });
@@ -134,5 +151,21 @@ app.addEventListener('click', e => {
   } else b.disabled = false;
 });
 
-signOut.addEventListener('click', async () => { await sb.auth.signOut(); tab = 'learners'; gate(); });
+async function demoAdmin(endpoint, body) {
+  try {
+    const response = await fetch('/judge-admin/' + endpoint, body === undefined ? {} : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    return await response.json();
+  } catch {
+    return { error: { message: 'Mất kết nối với máy chủ chấm thử. Kiểm tra cửa sổ khởi động.' } };
+  }
+}
+
+signOut.addEventListener('click', async () => {
+  if (CFG.judgeDemo === true) await demoAdmin('logout', {});
+  else await sb.auth.signOut();
+  tab = 'learners';
+  gate();
+});
 boot();

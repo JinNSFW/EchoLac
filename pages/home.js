@@ -24,6 +24,7 @@ VIEWS.home = {
         ${quick.map(([h, ic, t]) => `<a href="${h}"${h === '#roleplay' ? ' aria-haspopup="dialog" data-click="openPlayMenu"' : ''}><span class="q-ic">${icon(ic)}</span>${t}</a>`).join('')}
       </nav>
       ${resumeHtml()}
+      ${judgeLearningUnlocked() ? `<a class="card set-row reveal mt-16" href="#profile/judge"><span class="grow">${V('Bài làm mẫu dành cho giám khảo', 'Worked examples for judges')}</span>${icon('right', 'sm')}</a>` : ''}
       <section class="card reveal mt-24">
         <div class="row between">
           <div class="row" data-style="gap:10px">${img('fire', '', '').replace('class=""', 'data-style="width:26px;height:26px"')}<h2 data-style="font-size:17px;font-weight:600">${V('Chuỗi ngày học', 'Daily Streak')}</h2></div>

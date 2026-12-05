@@ -22,6 +22,7 @@ const ACT_FAIL = { 'signed-out': CONNECT_GATE['signed-out'], offline: CONNECT_GA
 
 const cLabel = (map, k) => (Object.hasOwn(map, k) && Array.isArray(map[k]) ? V(...map[k]) : esc(String(k ?? '')));
 const interestName = k => esc(L(CONNECT_INTEREST_NAMES[k]) || k);
+const judgeConnectNote = () => judgeConnectRole() ? `<p class="small muted">${V('Bản chấm thử · đặt lịch và báo cáo với dữ liệu mẫu trên máy này.', 'Judging demo · bookings and reports use sample data on this device.')}</p>` : '';
 const slotName = k => esc(L(CONNECT_SLOT_NAMES[k]) || k);
 const placeName = id => { const p = approvedPlace(id); return esc(p ? V(p.name_vi, p.name_en) : L(loc(id)?.name) || id); };
 const reasonsHtml = reasons => `<ul class="c-why" role="alert">${(reasons?.length ? reasons : ['unverifiable']).map(r => `<li>${cLabel(REASON_TEXT, r)}</li>`).join('')}</ul>`;
@@ -57,7 +58,7 @@ const requestRow = (r, otherId, actions) => `
   <article class="c-req" data-req="${esc(r.id)}">
     <div class="c-ticket">${dateTile(r.starts_at || r.created_at)}<div class="c-ticket-body">
       <div class="c-ticket-head"><b>${r.starts_at && r.display_name ? esc(r.display_name) : requestWho(r, otherId)}</b>${statusTag(r)}</div>
-      <p class="small">${r.starts_at ? `${connectTime(r.starts_at)} ${V('(giờ Việt Nam)', '(Vietnam time)')}` : esc(String(r.created_at || '').slice(0, 10))}</p>
+      <p class="small">${r.starts_at ? `${connectTime(r.starts_at)} ${V('(giờ Việt Nam)', '(Vietnam time)')}` : (r.created_at ? esc(dmy(r.created_at)) : '')}</p>
       <p class="small muted">${icon('pin', 'sm')} ${placeName(r.location_id)}, ${r.mode === 'one-to-one' ? V('gặp 1-1', 'one-to-one') : V('nhóm có giám sát', 'supervised group')}</p></div></div>
     ${r.message ? `<p class="small c-message">${esc(r.message)}</p>` : ''}
     <div class="c-why-slot"></div>
@@ -79,7 +80,7 @@ const safetyNote = () => `<aside class="c-note small" aria-label="${V('Quy tắc
   <li>${icon('shield', 'sm')} ${V('Không chia sẻ vị trí chính xác, số điện thoại hay email.', 'Never share your exact location, phone number or email.')}</li></ul></aside>`;
 
 function connectTime(at) {
-  return esc(new Intl.DateTimeFormat(V('vi-VN', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(at)));
+  return esc(dmy(at, true));
 }
 
 function pilotGate(gate) {

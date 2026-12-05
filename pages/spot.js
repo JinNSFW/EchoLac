@@ -11,7 +11,7 @@ VIEWS.spot = {
     <section class="c-hero"><span class="c-photo">${locPhoto(id)}</span>${locCredit(id, true)}
       <p>${esc(L(loc(id)?.description) || '')}</p>
       <p class="tiny muted">${V('Thông tin công khai, ai cũng xem được.', 'Public information anyone can view.')}</p></section>
-    ${S.connect.pilot ? spotPilot(id) : notOpen(V('Kết nối với du khách', 'Connecting with tourists'), V('Cần xác minh danh tính du khách (sắp có). Hiện chỉ có buổi nhóm do quản trị viên EchoLạc giám sát.', 'Tourist identity verification is needed (coming soon). For now only admin-supervised group sessions exist.'))}
+    ${judgeConnectNote()}${S.connect.pilot ? spotPilot(id) : notOpen(V('Kết nối với du khách', 'Connecting with tourists'), V('Cần xác minh danh tính du khách (sắp có). Hiện chỉ có buổi nhóm do quản trị viên EchoLạc giám sát.', 'Tourist identity verification is needed (coming soon). For now only admin-supervised group sessions exist.'))}
     ${S.connect.pilot?.gate === 'ready' ? '' : safetyNote()}`;
   },
   mount: () => connectMount(),

@@ -10,12 +10,17 @@ VIEWS.radar = {
         <div class="grow"><h1>${V('Bản đồ lỗi', 'Error Radar')}</h1></div>
       </div>
       ${latestVoiceCefrCard()}
-      ${any ? `<section class="card reveal"><div class="radar-wrap">${radarSvg()}</div></section>` : ''}
+      ${any ? `<section class="card reveal">${radarChart()}</section>` : ''}
+      ${judgeLearningUnlocked() ? `<section class="card reveal mt-16">
+        <h2>${V('Biểu đồ mẫu · 4 kỹ năng', 'Sample chart · 4 skills')}</h2>
+        <p class="small muted">${V('Điểm minh họa. Bài luyện được chấm sẽ hiện trong phần điểm của bạn.', 'Illustration scores. Scored practice appears in your own results.')}</p>
+        ${radarChart({ fluency: 64, vocab: 72, grammar: 59, pron: 50 })}
+      </section>` : ''}
       <section class="card reveal">${CRIT.map(c => `
         <div class="crit">
           <span class="ic">${img(c.icon)}</span>
           <div class="grow">
-            <div class="row between"><span class="nm">${c.k === 'pron' ? V('Độ khớp từ khi đọc', 'Read-aloud word match') : L(c.name)}</span><b>${skillScoreText(c.k)}</b></div>
+            <div class="row between"><span class="nm">${radarSkillName(c)}</span><b>${skillScoreText(c.k)}</b></div>
             ${c.k === 'grammar' && grammarReview ? `<p class="small muted">${grammarReview.reviewed
               ? V('Đã sửa đúng 1 câu trong bài chỉ đường.', '1 sentence corrected in the directions exercise.')
               : V('Có 1 câu cần luyện theo quy tắc.', '1 sentence to review from rule-based feedback.')}</p>` : ''}

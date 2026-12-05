@@ -33,6 +33,22 @@ function migrateLearningProgress(owner) {
   }
 }
 
+const judgeLearner = globalThis.ECHOLAC_CONFIG?.judgeDemo === true
+  && ['127.0.0.1', 'localhost'].includes(globalThis.location?.hostname);
+const judgeEntry = judgeLearner ? new URLSearchParams(location.search).get('judge') : null;
+if (judgeEntry === 'start' || judgeEntry === 'tourist') {
+  const tourist = judgeEntry === 'tourist';
+  const demoId = tourist ? 'judge-tourist' : 'judge-learner';
+  const current = rawStore.get('user', null);
+  if (current?.learningId !== demoId) {
+    rawStore.remove('cloud-owner');
+    openLearningSession({ name: tourist ? 'Demo tourist' : 'Giám khảo EchoLạc', learningId: demoId,
+      consent: { terms: true }, placeId: 'danang', placeType: 'hometown', themeId: 'danang' });
+    rawStore.set('place', 'danang');
+  }
+  rawStore.set('connect-role', tourist ? 'tourist' : 'student');
+  history.replaceState(null, '', '/' + (location.hash || (tourist ? '#discover' : '#home')));
+}
 const initialUser = rawStore.get('user', null);
 if (initialUser) {
   const owner = rawStore.get('cloud-owner', null);
@@ -195,5 +211,10 @@ const skillScoreText = key => hasSkillScore(key) ? S.scores[key] + '%' : '—';
 const avgScore = () => CRIT.every(c => hasSkillScore(c.k)) ? Math.round(CRIT.reduce((sum, c) => sum + S.scores[c.k], 0) / CRIT.length) : null;
 const cefr = v => CEFR.find(([min]) => v >= min);
 const nextScen = () => scen(JOURNEY.find(id => !S.done.includes(id)) || 'hoian');
-const stopState = i => (S.done.includes(JOURNEY[i]) ? 'done' : i <= S.done.length + 1 ? 'open' : 'locked');
+const stopState = i => {
+  if (S.done.includes(JOURNEY[i])) return 'done';
+  const judge = (judgeLearner && S.user?.learningId === 'judge-learner')
+    || (typeof judgeLearningUnlocked === 'function' && judgeLearningUnlocked());
+  return judge || i <= S.done.length + 1 ? 'open' : 'locked';
+};
 const isLocked = id => stopState(JOURNEY.indexOf(id)) === 'locked';

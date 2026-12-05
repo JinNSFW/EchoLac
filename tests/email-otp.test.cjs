@@ -2,6 +2,57 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { app, ON, J } = require('./helpers/cloud.cjs');
 
+test('judge login signs into a learner profile and opens the learning journey', async () => {
+  const a = app(ON);
+  a.run(`S.user = null; rawStore.remove('user'); rawStore.remove('cloud-owner');
+    window.__supabaseForTest.auth.signInWithPassword = async () => {
+      const user = { id: 'judge1', email: 'judge@echolac.test', app_metadata: { echolac_judge: true } };
+      window.__session = { user };
+      return { data: { user }, error: null };
+    };`);
+  await a.run("signInJudge('judge@echolac.test', 'fixture-password')");
+  assert.equal(a.run('cloudOwner()'), 'judge1');
+  assert.equal(a.run('judgeLearningUnlocked()'), true);
+  assert.equal(a.run('isLocked(JOURNEY.at(-1))'), false);
+  assert.equal(a.run('cloudVerifiedAdult'), false);
+});
+
+test('Admin and unprovisioned identities cannot use the judge learner entry point', async () => {
+  for (const meta of [{ role: 'admin', echolac_judge: true }, {}]) {
+    const a = app(ON);
+    a.run(`S.user = null; rawStore.remove('user'); rawStore.remove('cloud-owner');
+      window.__supabaseForTest.auth.signInWithPassword = async () => {
+        const user = { id: 'different', app_metadata: ${JSON.stringify(meta)} };
+        window.__session = { user };
+        return { data: { user }, error: null };
+      };`);
+    assert.equal(await a.run("signInJudge('judge@echolac.test', 'fixture-password').then(() => 'ok', error => error.code)"), 'invalid_credentials');
+    assert.equal(a.run('S.user'), null);
+    assert.equal(a.run('window.__session'), null);
+  }
+});
+
+test('a one-time judge link verifies its token rather than accepting an email alone', async () => {
+  const a = app(ON);
+  a.run(`S.user = null; rawStore.remove('user'); rawStore.remove('cloud-owner');
+    let judgeLockHeld = false;
+    navigator.locks = { request: async (_name, task) => {
+      if (judgeLockHeld) throw new Error('Browser lock was requested before release');
+      judgeLockHeld = true;
+      try { return await task(); } finally { judgeLockHeld = false; }
+    } };
+    window.__supabaseForTest.auth.verifyOtp = async args => {
+      window.__judgeVerify = args;
+      const user = { id: 'judge1', email: 'judge@echolac.test', app_metadata: { echolac_judge: true } };
+      window.__session = { user };
+      return { data: { user }, error: null };
+    };`);
+  assert.throws(() => a.run("signInJudgeLink('judge@echolac.test')"));
+  await a.run("signInJudgeLink('a'.repeat(56))");
+  assert.deepEqual(J(a, 'window.__judgeVerify'), { token_hash: 'a'.repeat(56), type: 'email' });
+  assert.equal(a.run('judgeLearningUnlocked()'), true);
+});
+
 // Adds the Supabase email OTP calls to the fake client; records calls without the code value.
 function otpApp(verify = '{ data: { user: { id: "u1", email: "a@b.co" } }, error: null }') {
   const a = app(ON);

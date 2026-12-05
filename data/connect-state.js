@@ -13,7 +13,21 @@ let connectLoading = null;
 const cxRows = r => { if (r?.error) throw r.error; return r?.data ?? null; };
 const currentView = () => (location.hash.slice(1) || '').split('/')[0];
 
+function judgeConnectRole() {
+  if (typeof judgeLearner === 'undefined' || !judgeLearner) return null;
+  if (S.user?.learningId === 'judge-learner') return 'student';
+  return S.user?.learningId === 'judge-tourist' ? 'tourist' : null;
+}
+
+async function judgeConnectRpc(role, name, args) {
+  const response = await fetch('/judge/connect', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, name, args }) });
+  return response.json();
+}
+
 async function connectClient() {
+  const role = judgeConnectRole();
+  if (role) return { c: { rpc: (name, args) => judgeConnectRpc(role, name, args) } };
   if (!canUseCloud()) return { why: 'signed-out' };
   if (navigator.onLine === false) return { why: 'offline' };
   const user = await ensureSession(), c = user ? await cloudClient() : null;
@@ -22,6 +36,8 @@ async function connectClient() {
 }
 
 async function fetchConnect() {
+  const role = judgeConnectRole();
+  if (role) return cxRows(await judgeConnectRpc(role, 'state'));
   const { c, uid, why } = await connectClient();
   if (!c) return connectBlank(why);
   const next = connectBlank('ready');
@@ -67,7 +83,16 @@ function loadConnect(force = false) {
   }).finally(() => { if (connectLoading === run) connectLoading = null; });
   return (connectLoading = run);
 }
-const connectMount = () => { if (!connectLoading) loadConnect(); };
+let judgeConnectRefresh = null;
+const connectMount = () => {
+  if (!connectLoading) loadConnect();
+  if (judgeConnectRefresh || typeof judgeLearningUnlocked !== 'function' || !judgeLearningUnlocked()) return;
+  if (!['connect', 'connections', 'profile'].includes(currentView())) return;
+  judgeConnectRefresh = setTimeout(() => {
+    judgeConnectRefresh = null;
+    if (!document.hidden && ['connect', 'connections', 'profile'].includes(currentView()) && judgeLearningUnlocked()) connectMount();
+  }, 8000);
+};
 
 // One server write, then a fresh read. Never touches local state directly.
 async function connectAct(task) {
@@ -132,11 +157,16 @@ async function connectSafety(action, requestId, reason = null) {
   return r.ok && r.data?.ok === true;
 }
 
-const blockPerson = id => connectAct(c => c.from('blocks').insert({ blocked_id: id }).then(cxRows));
-const reportPerson = (id, requestId, reason) => connectAct(c => c.from('reports')
+async function judgeGuideSafety(action, guideId, requestId, reason) {
+  const response = await connectAct(c => c.rpc('judge_guide_safety', { action, guideId, requestId, reason }).then(cxRows));
+  return { ok: response.ok && response.data?.ok === true };
+}
+const blockPerson = id => judgeConnectRole() ? judgeGuideSafety('block', id) : connectAct(c => c.from('blocks').insert({ blocked_id: id }).then(cxRows));
+const reportPerson = (id, requestId, reason) => judgeConnectRole() ? judgeGuideSafety('report', id, requestId, reason) : connectAct(c => c.from('reports')
   .insert({ reported_id: id || null, request_id: requestId || null, reason: String(reason).slice(0, 500) }).then(cxRows));
 
 document.addEventListener('DOMContentLoaded', () => loadConnect());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && CONNECT_VIEWS.includes(currentView())) connectMount();
 });
+

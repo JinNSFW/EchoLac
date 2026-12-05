@@ -10,7 +10,7 @@ async function toggleSlot(ev, btn) { btn.disabled = true; const r = await toggle
 VIEWS.connect = {
   render() {
     const me = S.connect.me, head = `<header class="c-head"><a class="link c-back" href="#profile">${icon('left', 'sm')} ${V('Về Hồ sơ', 'Back to Profile')}</a><h1>${V('Kết nối với du khách', 'Connect with tourists')}</h1>
-      <p class="muted">${V('Hướng dẫn du khách tại địa điểm công khai và luyện tiếng Anh thật.', 'Guide tourists at public places and practise real English.')}</p></header>`;
+      <p class="muted">${V('Hướng dẫn du khách tại địa điểm công khai và luyện tiếng Anh thật.', 'Guide tourists at public places and practise real English.')}</p>${judgeConnectNote()}</header>`;
     if (!me) return head + connectGate() + safetyNote();
     if (S.connect.pilot) return head + studentPilot(me) + safetyNote();
     const status = accountEligibility(serverAccount(me)).status;
@@ -57,7 +57,7 @@ function studentPilot(me) {
     <details class="card c-availability"><summary>${V('Đặt lịch rảnh', 'Set availability')}</summary>
     <form class="c-form" data-submit="submitConnectSlot">
       <label>${V('Địa danh', 'Place')}<select name="place" required><option value="">${V('Chọn địa danh', 'Choose a place')}</option>${S.connect.locations.map(l => `<option value="${esc(l.id)}">${placeName(l.id)}</option>`).join('')}</select></label>
-      <label>${V('Ngày giờ bắt đầu (giờ Việt Nam)', 'Start time (Vietnam time)')}<input type="datetime-local" name="starts" required></label>
+      <label>${V('Ngày giờ bắt đầu (giờ Việt Nam)', 'Start time (Vietnam time)')}<input type="text" name="starts" required inputmode="numeric" maxlength="16" placeholder="dd/mm/yyyy hh:mm" autocomplete="off" data-input="maskDateTime"></label>
       <p class="small muted">${V('Cuộc hẹn kéo dài 1 giờ, trong khung 07:00–19:00.', 'Meetings last one hour, between 07:00 and 19:00.')}</p>
       <button class="btn">${V('Thêm khung giờ', 'Add time')}</button>
     </form>${slots.map(s => `<div class="c-slot-line"><span>${placeName(s.location_id)} · ${connectTime(s.starts_at)}</span><button class="btn white sm" data-click="removeConnectSlot" data-arg="${esc(s.id)}">${V('Bỏ giờ này', 'Remove')}</button></div>`).join('')}</details>
@@ -68,9 +68,10 @@ function studentPilot(me) {
 
 async function submitConnectSlot(ev, form) {
   ev.preventDefault();
-  const btn = form.querySelector('button');
+  const btn = form.querySelector('button'), starts = parseDmy(form.elements.starts.value);
+  if (!starts) return toast(V('Nhập ngày giờ dạng dd/mm/yyyy hh:mm, ví dụ 15/12/2026 09:00.', 'Enter the time as dd/mm/yyyy hh:mm, e.g. 15/12/2026 09:00.'));
   btn.disabled = true;
-  const r = await writeConnect('slot-add', { location_id: form.elements.place.value, starts_at: `${form.elements.starts.value}:00+07:00` });
+  const r = await writeConnect('slot-add', { location_id: form.elements.place.value, starts_at: starts });
   if (!r.ok) { btn.disabled = false; toast(connectError(r.reasons[0])); }
   else document.querySelector('.c-availability')?.setAttribute('open', '');
 }

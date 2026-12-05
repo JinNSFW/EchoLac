@@ -1,0 +1,7 @@
+body { background: #f5f0e6; color: #27384a; font: 17px/1.55 system-ui, sans-serif; margin: 0; }
+main { padding: 1.5rem; margin: 1.5rem auto; max-width: 42rem; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+h2 { font-size: 1.2rem; margin-top: 0; }
+section { background: #fffdf8; padding: 1rem 1.25rem; margin: 1rem 0; border: 1px solid #d9d3c7; border-radius: 12px; }
+p:last-child { margin-bottom: 0; }
+a { color: #244f76; text-underline-offset: .2em; }

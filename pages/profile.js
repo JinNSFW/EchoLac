@@ -1,7 +1,7 @@
 'use strict';
 // profile screen. Shared pieces live in components/.
 VIEWS.profile = {
-    render() {
+    render(section) {
       const lv = level(), toNext = lv * 250 - S.xp, pct = Math.round(((S.xp % 250) / 250) * 100), mastered = S.errors.filter(e => e.status === 'mastered').length;
       const ach = [
         ['speech', V('Cuộc trò chuyện đầu tiên', 'First conversation'), V('Hoàn thành tình huống đầu tiên', 'Finished your first scenario'), S.sessions > 0],
@@ -23,6 +23,7 @@ VIEWS.profile = {
         <div class="track mt-8"><i data-w="${pct}%"></i></div>`}
       </div>
       ${tourist ? '' : latestVoiceCefrCard()}
+      ${!tourist && judgeLearningUnlocked() ? judgePracticeSamples(section === 'judge') : ''}
       ${tourist ? '' : `<div class="section-title reveal"><span>${V('Thống kê', 'Your Stats')}</span></div>
       <div class="grid2 stat-panel reveal">
         ${[['g-gold', 'bolt', fmt(S.xp), V('Tổng XP', 'Total XP')], ['g-orange', 'cal', `${streakNow()} ${V('ngày', 'days')}`, V('Chuỗi hiện tại', 'Current streak')], ['g-blue', 'book', S.sessions, V('Phiên đã luyện', 'Sessions done')], ['g-green', 'trend', mastered, V('Từ thành thạo', 'Words mastered')]]
@@ -48,6 +49,44 @@ VIEWS.profile = {
       <div class="section-title reveal"><span>${V('Tài khoản', 'Account')}</span></div>
       ${accountCard()}`;
     },
-    mount: () => { refreshAccount(); connectMount(); mountPracticeReminder(); sourcesMount(); },
+    mount(section) {
+      refreshAccount(); connectMount(); mountPracticeReminder(); sourcesMount();
+      if (section === 'judge') $('#judge-samples')?.scrollIntoView();
+    },
   };
 function scrollToSettings(ev) { ev.preventDefault(); $('#settings').scrollIntoView({ behavior: 'smooth' }); }
+
+function judgePracticeSamples(expanded) {
+  const examples = [
+    ['A1', V('Từ vựng · Chọn từ thích hợp', 'Vocabulary · Choose the right word'),
+      'People hang a ___ outside their house during the festival. (bridge / lantern / entrance)',
+      V('Đáp án: lantern (đèn lồng). Đọc cả câu và tìm từ này trong Ôn tập 5 phút.', 'Answer: lantern. Read the full sentence, then find the word in 5-minute review.')],
+    ['A1–A2', V('Đọc thành tiếng', 'Read aloud'),
+      'Turn left at the bridge. The entrance is next to the market.',
+      V('Đọc trọn hai câu, tập nghe âm cuối của “left”, “bridge” và “market”.', 'Read both sentences and listen for the final sounds in “left”, “bridge” and “market”.')],
+    ['A2', V('Sửa câu chỉ đường', 'Correct the directions'),
+      'There is two entrances. Go straight and turn left in the bridge.',
+      V('Bài sửa mẫu: “There are two entrances. Go straight and turn left at the bridge.”', 'Sample correction: “There are two entrances. Go straight and turn left at the bridge.”')],
+    ['A2–B1', V('Nhập vai · Hướng dẫn khách', 'Roleplay · Guide a visitor'),
+      'Visitor: Is the old town far from here? What can I see there?',
+      'Guide: It’s about ten minutes on foot. You can see the Japanese Covered Bridge and visit the lantern shops nearby.'],
+    ['B1', V('Kể chuyện quê hương', 'Tell a hometown story'),
+      V('Hãy kể một lần bạn dẫn bạn bè đi thăm một địa danh. Nêu địa điểm, việc đã làm và lý do bạn nhớ chuyến đi.', 'Tell a story about taking friends to a local landmark. Include the place, what you did and why you remember it.'),
+      'Last summer, I took my cousin to Hội An. We walked along the river just before sunset. When the lanterns came on, we stopped on the bridge to take a photo. I remember that evening because it was my cousin’s first time in the old town.'],
+    ['B2–C1', V('Viết và tranh luận · Bảo tồn di sản', 'Writing and discussion · Preserving heritage'),
+      'Should historic towns limit the number of visitors during peak season? State your position, address a counterargument and propose a practical measure.',
+      'Historic towns could use timed tickets at the busiest sites. Some shops might lose customers at peak hours, so the town could promote quieter streets and spread visits across the day.'],
+  ];
+  return `<section class="card reveal mt-16" id="judge-samples">
+    <h2>${V('Bài làm mẫu dành cho giám khảo', 'Worked examples for judges')}</h2>
+    <p class="small muted">${V('Bài mẫu để đọc và làm thử. Tiến độ chỉ ghi nhận các bài bạn thực hiện trong ứng dụng.', 'Read and try the sample tasks. Your progress reflects the activities you complete in the app.')}</p>
+    ${examples.map(([difficulty, title, question, answer], i) => `<details class="mt-8"${expanded && i === 0 ? ' open' : ''}>
+      <summary>${difficulty} · ${title}</summary>
+      <p lang="${i === 4 ? (S.lang === 'vi' ? 'vi' : 'en') : 'en'}">${esc(question)}</p>
+      <p>${esc(answer)}</p>
+    </details>`).join('')}
+    <div class="mt-16"><a class="btn sm lantern" href="#practice/danang">${V('Làm quiz Đà Nẵng', 'Take the Da Nang quiz')}</a>
+    <a class="btn sm white" href="#roleplay">${V('Thử nhập vai', 'Try roleplay')}</a>
+    <a class="btn sm white" href="#radar">${V('Xem Radar mẫu', 'View sample radar')}</a></div>
+  </section>`;
+}
