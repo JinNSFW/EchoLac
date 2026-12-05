@@ -61,7 +61,7 @@ Mỗi RPC admin là SECURITY DEFINER, `search_path = ''`, gọi `private.is_admi
 
 Luồng 1–1 dùng connect_read, connect_write và connect_safety. Admin dùng connect_admin từ console cục bộ, với MFA. Các Edge Function connect-request và connect-respond thuộc luồng buổi nhóm cũ, đã đóng với yêu cầu mới và thao tác chấp nhận.
 
-Khi được chủ dự án cho phép, đối chiếu lịch sử migration thật, giữ nguyên 0011 chưa áp và áp 0015–0018 theo thứ tự. Migration mặc định đóng pilot. Cập nhật Edge Function reminders với Verify JWT bật để cron sẵn có gửi thông báo Kết nối và xóa lời nhắn hết hạn. Không cần nhà cung cấp hoặc quyền trình duyệt mới. Kiểm thử với hai tài khoản đã được phép, kiểm tra MFA của admin và kiểm tra service worker trên thiết bị mục tiêu trước khi đề nghị mở pilot. Xem [kế hoạch Kết nối](connect-plan.md).
+Khi được chủ dự án cho phép, đối chiếu lịch sử migration thật, áp 0015–0018 theo thứ tự. Migration mặc định đóng pilot. Cập nhật Edge Function reminders với Verify JWT bật để cron sẵn có gửi thông báo Kết nối và xóa lời nhắn hết hạn. Không cần nhà cung cấp hoặc quyền trình duyệt mới. Kiểm thử với hai tài khoản đã được phép, kiểm tra MFA của admin và kiểm tra service worker trên thiết bị mục tiêu trước khi đề nghị mở pilot. Xem [kế hoạch Kết nối](connect-plan.md).
 
 Trong lượt Codex 22/11/2026, 0002 và bản kiểm tra mở rộng chỉ được chạy trên PostgreSQL
 nhúng trong bộ nhớ, chưa áp dụng trên project thật. Kết quả thật của 0001 trong bàn giao

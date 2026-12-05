@@ -17,7 +17,7 @@ async function main() {
     create table auth.users (id uuid primary key, raw_app_meta_data jsonb, is_anonymous boolean default false, email text, email_confirmed_at timestamptz);
     create table auth.sessions (id uuid primary key, user_id uuid, aal text, created_at timestamptz, not_after timestamptz);
   `);
-  const names = fs.readdirSync('supabase/migrations').filter(x => !x.startsWith('0011'));
+  const names = fs.readdirSync('supabase/migrations');
   for (const name of names) {
     try { await db.exec(fs.readFileSync('supabase/migrations/' + name,'utf8')); }
     catch (e) { throw new Error(name + ': ' + e.message, { cause: e }); }

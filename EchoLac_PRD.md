@@ -454,7 +454,7 @@ These are the services and libraries the v26 code uses. How to configure them is
 | Local-only tools | Connect admin page (`npm run admin`, `admin/`) and lesson authoring tool (`npm run authoring`). Neither is built or deployed. |
 | Tests | `npm run check` (syntax, asset paths, 300-line limit), `npm test` (Node test runner, `tests/`), `npm run test:e2e` (Playwright at 360 px). |
 
-Applied Supabase migrations are 0001–0010, 0012, 0013 (reminder cron, applied in production without a file) and 0014. `0011_reviewed_adult.sql` is in the repository and is **not** applied.
+Applied Supabase migrations are 0001–0010, 0012, 0013 (reminder cron, applied in production without a file) and 0014. 0021 (landmark authoring) was applied directly and is not in the migration history. The unapplied draft `0011_reviewed_adult.sql` was deleted on 06/12/2026; it would have removed the adult flag the AI functions still read.
 
 <a id="current-prototype-status"></a>
 
@@ -565,7 +565,7 @@ Most primary users are under 18, and the product records their voices, so privac
 
 > **Testing policy (26 November 2026): adults only.** Signup uses a self-reported birth date and shows an agreement checkbox for under-18 accounts. Migration `0007` automatically sets `app_metadata.echolac_verified_adult` without checking the date. Live dialogue, the AI tutor, cloud pronunciation, cloud speaking feedback and the sentence check (`grammar-check`) check this flag. Age verification and verifiable guardian approval still require a server-enforced flow before extending testing to minors. R-17 governs the adult-only 1:1 Connect pilot separately.
 
-**Eligibility decision (30 November 2026).** The `0007` flag stays. Draft migration `0011_reviewed_adult.sql` is in the repository and must not be applied. A future server approval flow requires a separate owner decision.
+**Eligibility decision (30 November 2026).** The `0007` flag stays. The draft migration `0011_reviewed_adult.sql` was never applied and was deleted on 06/12/2026. A future server approval flow requires a separate owner decision.
 
 **Vietnam pilot review.** Personal Data Protection Law 91/2025/QH15 and Decree 356/2025/NĐ-CP took effect on 1 January 2026. Before using real learner data, have the school and project owner confirm controller and processor responsibilities, age and representative approval, withdrawal and retention procedures, and the applicability of processing and cross-border transfer impact assessments. Review Articles 20, 21 and 24 of the Law and Articles 18 and 19 of the Decree for the intended data flow. Record the pilot approval and the teacher assessment protocol before collecting recordings. [Law 91/2025/QH15](https://vanban.chinhphu.vn/?docid=214590&pageid=27160) · [Decree 356/2025/NĐ-CP](https://vanban.chinhphu.vn/?classid=1&docid=216387&pageid=27160)
 
