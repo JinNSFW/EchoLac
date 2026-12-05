@@ -114,6 +114,7 @@ Ma trận chọn nhanh:
 - Với i18n đích, chuỗi giao diện đặt trong `messages/vi.json` và `messages/en.json`; dùng `next-intl` theo stack đích. Khi chưa chuyển stack, bảo toàn cách chuyển ngôn ngữ hiện có và ghi rõ giới hạn.
 - Điều chỉnh tốc độ/giọng đọc bằng thiết lập TTS; không đổi prompt nhân vật để mô phỏng các thiết lập đó.
 - Để đạt mục tiêu độ trễ của PRD, stream văn bản, hiện phụ đề ngay khi nhận và phát TTS theo từng câu.
+- **Định dạng ngày giờ (quyết định 02/12/2026):** Mọi ngày/giờ hiển thị và nhập liệu trên toàn bộ ứng dụng (cả tiếng Việt, tiếng Anh và trang Admin/Giáo viên) bắt buộc dùng `dd/mm/yyyy` (và `dd/mm/yyyy hh:mm` theo hệ 24 giờ), tính theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh` / `+07:00`). Cấm tuyệt đối hiển thị `YYYY-MM-DD`, `MM/DD/YYYY`, giờ 12 tiếng AM/PM hoặc gọi trực tiếp `toLocaleDateString()` / `toLocaleTimeString()` ngoài helper chuẩn. Dùng `dmy`, `parseDmy` và `maskDateTime` trong `lib/helpers.js` (và bản tương đương trong `admin/views.js`, hoặc `lib/` ở stack đích); chỉ dùng `iso()` / ISO-8601 cho khóa lưu trữ và API/DB.
 
 ### Theme và tài nguyên giao diện
 

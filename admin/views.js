@@ -10,7 +10,18 @@ const STATUS = { pending: 'Đang chờ', accepted: 'Đã chấp nhận', decline
 const TABS = [['learners', 'Học viên'], ['sessions', 'Buổi nhóm'], ['requests', 'Yêu cầu & báo cáo'], ['audit', 'Nhật ký']];
 
 const label = (map, k) => esc(Object.hasOwn(map, k) ? map[k] : k);
-const when = t => (t ? esc(new Date(t).toLocaleString('vi-VN')) : '—');
+// dd/mm/yyyy hh:mm, Vietnam time (same format as the app, lib/helpers.js dmy)
+function dmy(at) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit',
+    year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(at)).map(x => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
+}
+function parseDmy(value) { // "dd/mm/yyyy hh:mm" Vietnam time → ISO, '' when invalid
+  const v = String(value).trim(), m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(v);
+  const s = m && `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+07:00`;
+  return s && !Number.isNaN(Date.parse(s)) && dmy(s) === v ? new Date(s).toISOString() : '';
+}
+const when = t => (t ? esc(dmy(t)) : '—');
 const short = id => `<code>${esc(String(id || '').slice(0, 8))}</code>`;
 const who = (people, id) => (id ? `${esc(people[id]?.display_name || 'Người dùng')} ${short(id)}` : '—');
 const opts = (map, cur, blank) => (blank ? '<option value="">—</option>' : '')
@@ -25,7 +36,9 @@ function loginView(msg) {
     <label>Email <input name="email" type="email" autocomplete="username" required></label>
     <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" minlength="12" required></label>
     <button>Đăng nhập</button>${note(msg)}
-    <p class="muted">Tài khoản admin do chủ dự án tạo trong Supabase Dashboard. Không có đăng ký ở đây.</p></form>`;
+    <p class="muted">${window.ECHOLAC_CONFIG?.judgeDemo === true
+      ? 'Tài khoản chấm thử ghi trên cửa sổ khởi động. Các thao tác dùng dữ liệu mẫu trên máy này.'
+      : 'Tài khoản admin do chủ dự án tạo trong Supabase Dashboard. Không có đăng ký ở đây.'}</p></form>`;
 }
 
 // qr is the SVG data URL from supabase.auth.mfa.enroll; the caller checks its prefix.
@@ -71,15 +84,15 @@ function sessionsView({ sessions, places }) {
     <td>${g.status === 'scheduled' ? '<button type="button" data-act="close-session">Đóng buổi</button>' : ''}</td></tr>`;
   return `<form id="new-session" class="card"><h2>Tạo buổi nhóm có giám sát</h2>
     <label>Địa điểm đã duyệt <select name="place" required>${places.map(p => `<option value="${esc(p.id)}">${esc(p.name_vi)}</option>`).join('')}</select></label>
-    <label>Bắt đầu <input name="start" type="datetime-local" required></label>
-    <label>Kết thúc <input name="end" type="datetime-local" required></label>
+    <label>Bắt đầu <input name="start" type="text" required placeholder="dd/mm/yyyy hh:mm" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2}" maxlength="16"></label>
+    <label>Kết thúc <input name="end" type="text" required placeholder="dd/mm/yyyy hh:mm" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2}" maxlength="16"></label>
     <label>Sức chứa <input name="cap" type="number" min="1" max="50" value="10" required></label>
     <button>Tạo buổi</button><p class="muted">Bạn là người giám sát buổi này. Đóng buổi sẽ huỷ các yêu cầu đang mở.</p></form>
     <h2>Các buổi (${sessions.length})</h2>${table(['Địa điểm', 'Bắt đầu', 'Kết thúc', 'Sức chứa', 'Trạng thái', ''], sessions.map(row), 'Chưa có buổi nào.')}`;
 }
 
 function requestsView({ requests, reports, blocks, people, bookingDetails = {} }) {
-  const bookedAt = id => bookingDetails[id]?.starts_at ? esc(new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(bookingDetails[id].starts_at))) : '—';
+  const bookedAt = id => bookingDetails[id]?.starts_at ? esc(dmy(bookingDetails[id].starts_at)) : '—';
   const reportNote = id => bookingDetails[id]?.reported_message ? `<details><summary>Lời nhắn được báo cáo</summary><p class="wrap">${esc(bookingDetails[id].reported_message)}</p></details>` : '';
   const req = r => `<tr><td>${when(r.created_at)}</td><td>${bookedAt(r.id)}</td><td>${who(people, r.tourist_id)}</td><td>${who(people, r.student_id)}</td>
     <td>${esc(r.location_id)}</td><td>${esc(r.mode)}</td><td>${label(STATUS, r.status)}</td></tr>`;

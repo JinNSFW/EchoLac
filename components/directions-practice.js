@@ -104,9 +104,7 @@ function directionsFollowupHtml(run) {
 }
 
 function directionsSummaryHtml(run, phase) {
-  const date = new Intl.DateTimeFormat(S.lang === 'vi' ? 'vi-VN' : 'en', {
-    timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short',
-  }).format(run.readyAt);
+  const date = dmy(run.readyAt, true);
   const waiting = phase === 'wait';
   return `
     <h2 tabindex="-1">${waiting ? V('Kết quả hôm nay', 'Today’s results') : V('Kết quả chỉ đường', 'Your directions results')}</h2>

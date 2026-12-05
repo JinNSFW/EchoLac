@@ -10,7 +10,7 @@
     "authoring": "node scripts/authoring-serve.cjs",
     "check": "node scripts/check.cjs",
     "test:e2e": "playwright test",
-    "test": "node --test tests/app.test.cjs tests/dictionary.test.cjs tests/directions-practice.test.cjs tests/connect.test.cjs tests/connect-server.test.cjs tests/pronunciation-content.test.cjs tests/cloud.test.cjs tests/cloud-safety.test.cjs tests/captcha.test.cjs tests/auth.test.cjs tests/build.test.cjs tests/pwa.test.cjs tests/server.test.cjs tests/ai-converse.test.cjs tests/asr.test.cjs tests/pron.test.cjs tests/line-audio.test.cjs tests/admin.test.cjs tests/email-otp.test.cjs tests/pronounce.test.cjs tests/pron-review.test.cjs tests/voice-practice.test.cjs tests/reminders.test.cjs tests/landmark-data.test.cjs tests/landmark-authoring.test.cjs tests/discover-photos.test.cjs tests/learning-content.test.cjs tests/grammar-check.test.cjs"
+    "test": "node --test tests/app.test.cjs tests/dictionary.test.cjs tests/directions-practice.test.cjs tests/connect.test.cjs tests/connect-server.test.cjs tests/pronunciation-content.test.cjs tests/cloud.test.cjs tests/cloud-safety.test.cjs tests/captcha.test.cjs tests/auth.test.cjs tests/build.test.cjs tests/pwa.test.cjs tests/server.test.cjs tests/ai-converse.test.cjs tests/asr.test.cjs tests/pron.test.cjs tests/line-audio.test.cjs tests/admin.test.cjs tests/email-otp.test.cjs tests/pronounce.test.cjs tests/pron-review.test.cjs tests/voice-practice.test.cjs tests/reminders.test.cjs tests/landmark-data.test.cjs tests/landmark-authoring.test.cjs tests/discover-photos.test.cjs tests/learning-content.test.cjs tests/grammar-check.test.cjs tests/dmy.test.cjs"
   },
   "engines": {
     "node": ">=20"
