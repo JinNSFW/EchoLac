@@ -3,7 +3,7 @@
 
 const IMG_ST = { matched: ['Khớp', 'Matched'], uncertain: ['Chưa chắc chắn', 'Uncertain'], no_match: ['Không khớp', 'No match'] };
 const XV_ST = { confirmed: ['Đã xác nhận', 'Confirmed'], needs_confirmation: ['Cần bạn xác nhận', 'Needs your confirmation'], rejected: ['Bị từ chối', 'Rejected'] };
-const AGREE = { agree: ['Đồng thuận', 'Agree'], conflict: ['Mâu thuẫn', 'Conflict'], image_only: ['Chỉ có ảnh (không GPS)', 'Image only (no GPS)'], image_failed: ['Ảnh thất bại, chỉ có GPS', 'Image failed, GPS only'], none: ['Không có địa danh hỗ trợ', 'No supported place'] };
+const AGREE = { agree: ['Đồng thuận', 'Agree'], conflict: ['Mâu thuẫn', 'Conflict'], image_only: ['Chỉ có ảnh (không GPS)', 'Image only (no GPS)'], image_failed: ['Ảnh thất bại, chỉ có GPS', 'Image failed, GPS only'], none: GPS_MT.none };
 const toneOf = v => (v.status === 'confirmed' ? 'ok' : v.status === 'rejected' || v.agreement === 'conflict' ? 'bad' : 'warn');
 // Screen 3: what the image matcher saw, next to the reference it was compared with
 function imageHtml(im) {
@@ -24,7 +24,8 @@ function imageHtml(im) {
 // Screen 4: both results side by side, then the verdict
 function crossHtml(v) {
   const g = v.gps, im = v.image;
-  const gpsCell = g.gpsStatus === 'unavailable' ? V('Không khả dụng', 'Unavailable') : g.status === 'none' ? V('Không có địa danh hỗ trợ', 'No supported place') : `${names(g.candidates.map(c => c.id))}${g.gpsStatus === 'inaccurate' ? V(' (chưa chính xác)', ' (inaccurate)') : ''}`;
+  const gpsCell = cameraDemo() ? V('Bỏ qua trong chế độ demo', 'Skipped in demo mode')
+    : g.gpsStatus === 'unavailable' ? V('Không khả dụng', 'Unavailable') : g.status === 'none' ? V(...GPS_MT.none) : `${names(g.candidates.map(c => c.id))}${g.gpsStatus === 'inaccurate' ? V(' (chưa chính xác)', ' (inaccurate)') : ''}`;
   const imgCell = im.status === 'matched' ? names([im.bestId]) : im.status === 'uncertain' ? `${V('Chưa chắc', 'Unsure')}: ${names([im.bestId])}?` : im.service ? V('Không nhận diện được', 'Not recognised') : V('Chưa kết nối dịch vụ', 'No service connected');
   return `<section class="vsec"><h3>${V('Đối chiếu chéo', 'Cross-validation')}</h3>
     <table class="xv"><tbody>
@@ -36,9 +37,9 @@ function crossHtml(v) {
     <div class="verdict ${toneOf(v)}">${icon(toneOf(v) === 'ok' ? 'check' : toneOf(v) === 'bad' ? 'x' : 'bulb')}<div><b>${V(...XV_ST[v.status])}</b><p>${esc(L(v.reason))}</p></div></div>
   </section>`;
 }
-const retakeBtn = () => `<button class="btn white sm grow" data-click="route">${icon('refresh', 'sm')} ${V('Chụp lại', 'Retake')}</button>`;
+const retakeBtn = () => `<button class="btn white sm grow" data-click="${cameraDemo() ? 'openCameraDemo' : 'route'}">${icon('refresh', 'sm')} ${V('Chụp lại', 'Retake')}</button>`;
 function actionsHtml(v) {
-  const dist = id => G.gps.candidates.find(c => c.id === id)?.d;
+  const dist = id => v.gps.candidates.find(c => c.id === id)?.d;
   if (v.status === 'confirmed') return `<button class="btn mt-16" data-click="placeResult" data-args="${esc(JSON.stringify([v.finalId, 'auto']))}">${V('Bắt đầu học', 'Start learning')}: ${names([v.finalId])} ${icon('right')}</button>
     <div class="row mt-16" data-style="gap:10px">${retakeBtn()}<button class="btn white sm grow" data-click="choosePlace" data-arg="manual">${V('Không phải nơi này', 'Not this place')}</button></div>`;
   if (v.status === 'rejected') return `<a class="btn mt-16" href="#roleplay">${icon('chat')} ${V('Luyện tiếng Anh chung', 'Practise general English')}</a>
