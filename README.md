@@ -13,8 +13,14 @@ Cài Node.js 20 trở lên, rồi chạy tại thư mục dự án:
 npm start
 ```
 
-Mở `http://127.0.0.1:4173`. Không còn chế độ `?demo`: tạo tài khoản ở màn đăng ký. Thêm `?test`
-để chạy chẩn đoán độ tương phản và nhận diện trong console. Không cần `npm install`.
+Mở `http://127.0.0.1:4173` để dùng ứng dụng. Thêm `?test` để chạy chẩn đoán độ tương phản
+và nhận diện trong console. Không cần `npm install`.
+
+Bản trình diễn camera mở tại [`http://127.0.0.1:4173/?demo=1`](http://127.0.0.1:4173/?demo=1)
+trên máy đang chạy máy chủ. Trên điện thoại, dùng địa chỉ HTTPS của bản xem trước và thêm
+`/?demo=1`. Bấm **Mở camera demo**, cho phép camera rồi hướng vào địa danh hoặc ảnh của
+địa danh được hỗ trợ và bấm chụp. **Kiểm tra GPS** là tuỳ chọn. Kết quả demo lấy từ ảnh
+và yêu cầu người xem xác nhận địa danh.
 Máy chủ phát triển chỉ phục vụ tệp ứng dụng, tài nguyên và model.
 Trong **Trang chủ → Luyện tập: Đà Nẵng**, bộ câu hỏi tải khi mở mục này và lưu lượt
 đang làm trong trình duyệt. Khi đổi nội dung ngân hàng, tăng `pack.version` trong JSON
@@ -299,7 +305,7 @@ Giữ thứ tự import CSS để tránh thay đổi cascade. Mỗi tệp ứng 
 ## Giới hạn hiện tại
 
 - Tutor ghi điểm khớp từ từ Groq Whisper khi kết quả đủ tin cậy. Radar hiện điểm đã có. Ba kỹ năng còn lại và ước lượng CEFR đang chờ thang chấm phù hợp. Xem [hiện trạng trong PRD](EchoLac_PRD.md#current-prototype-status).
-- Camera tải model v4 và TensorFlow.js khi cần. Nếu không có địa danh hỗ trợ ở gần, dùng chọn địa điểm thủ công. Nội dung địa danh chờ giáo viên xác minh. Thí điểm Kết nối còn đóng.
+- Camera tải model v4 và TensorFlow.js khi cần. Khi màn xác định vị trí báo “Không khớp GPS”, bấm **Tiếp: mở camera** để chụp ảnh và tự xác nhận địa danh. Nội dung địa danh chờ giáo viên xác minh. Thí điểm Kết nối còn đóng.
 - Bản build công khai chỉ gồm app tĩnh. Next.js, Claude và Azure Speech thuộc phần kiến trúc đích trong PRD. Khoá bí mật của dịch vụ nằm phía server.
 - Xem các bước thử trên web và điện thoại trong [checklist](docs/test-checklist.md) và kết quả các lần kiểm tra trong [bàn giao](docs/handoff-codex.md).
 

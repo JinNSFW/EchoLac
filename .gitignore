@@ -10,6 +10,7 @@ secrets/
 dist/
 app/
 .claude/
+.agents/
 node_modules/
 .impeccable/
 
@@ -25,3 +26,25 @@ authoring-data/
 # Playwright output
 test-results/
 playwright-report/
+
+# Generated handoffs, zips and env copies (some hold judge login credentials).
+/outputs/
+
+# Model training: keep scripts and CSV results; weights, photos and archives stay local.
+/model v3/**/*.keras
+/model v3/**/*.zip
+/model v3/**/*.jpg
+/model v3/**/*.png
+/model v3/**/*.webp
+/model v3/**/*.avif
+/model v4/**/*.keras
+/model v4/**/*.jpg
+/model v4/**/*.png
+/model v4/**/*.webp
+/model v4/**/*.avif
+
+# Local tool output
+graphify-out/
+.playwright-mcp/
+supabase/.temp/
+debug.log

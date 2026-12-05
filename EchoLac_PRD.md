@@ -229,7 +229,9 @@ Each table lists only Shipped and Chưa mở requirements. Roadmap parts of a re
 
 Learners photograph a landmark, or scan it live, and get a likely landmark name and its result card. The model is **single-label image classification** over five classes, run in the browser with TensorFlow.js: Cá chép rồng, Cầu Rồng, Cầu Sông Hàn, Công viên APEC and Tượng Quan Âm – Chùa Linh Ứng (`model/metadata.json`, model v4, MobileNetV3Large). It does not detect objects, recognise other places or prove the learner's location. There is no trained “other” (`khac`) class.
 
-Entry: Home → Camera. The app checks GPS first (`components/location-status.js`). If GPS works and finds no supported place nearby, the camera button is replaced by “Xem địa danh được hỗ trợ” and general practice. If GPS is denied or unavailable, the camera still opens and the result is image-only. Manual place selection is always available.
+Entry: Home → Camera. The app checks GPS first (`components/location-status.js`). If GPS finds no nearby match, the screen shows “Không khớp GPS” and “Tiếp: mở camera” still opens the viewfinder. If GPS is denied or unavailable, the camera still opens. In both cases the learner can take a photo and confirm the landmark. Manual place selection is always available.
+
+Judging demo: open `/?demo=1` to reach the location screen without signing in. “Mở camera demo” opens the real viewfinder from a tap, with or without a GPS fix. GPS can be checked separately. The photo result is image-only and requires manual confirmation, even if GPS finds a nearby place. Camera permission is still required for the live viewfinder.
 
 ### 5.5.2 Acceptance
 
@@ -289,6 +291,7 @@ The first curriculum module is Đà Nẵng. Its draft lesson plan is `Giáo án 
   3. Below the facts, the card offers the ways to learn that place: Read & listen, Speak, Quiz and Trainee guide. Each one opens its step of the landmark lesson at `#learn/<id>`.
   4. A place with no published lesson still shows its facts. Its learning buttons show "Chưa mở" with the reason.
   - Lessons come from the local authoring tool (`npm run authoring`) and are published only after the owner approves them. The first lesson is Ngũ Hành Sơn (`marble-mountains`), on the Ma Nhai cliff inscriptions, at A2 and B1. Layout is mobile only (360–430 px). Spec: [docs/landmark-learning-spec.md](docs/landmark-learning-spec.md).
+  - In Supabase mode, the authoring tool keeps sources, drafts and review records in the Admin workspace. An approved publication updates the public catalog in the same transaction. The learner web reads the catalog and listens for publication changes via Realtime. The project owner's judge accounts have learner access and can open existing learning stops without completing earlier stops. The Admin role, MFA and service eligibility checks follow their existing rules.
   - **Chưa mở:** the published catalog (`assets/data/landmark-learning.v1.json`) lists nine landmarks and no lesson, so every learning way on the result card shows “Chưa mở” with the reason. Reason: the Ma Nhai lesson is still a draft fixture awaiting owner approval. The app loads a fixture catalog only on localhost (`data/landmark-catalog.js`). Trainee guide opens wherever the place has a guide script (Section 5.6).
 
 ## **5.8 Da Nang Directions and Speaking Transfer**
@@ -709,7 +712,7 @@ These IDs are retired. Do not reuse them.
 | :---- | :---- | :---- |
 | R-12 | Learner avatar in scenarios | Never built; no plan |
 | X-05 | Teacher dashboard (already “Won't”) | Schools, classes and teacher accounts were removed in migration 0008; the exclusion now sits in Section 3 |
-| C-09 | Camera Demo Mode with simulated output | The build has no demo data and no `?demo` mode |
+| C-09 | Camera Demo Mode with simulated output | Removed. The judging demo in §5.5 processes real images with the same model. |
 
 Also removed, without IDs: the unbuilt target stack (Next.js, Tailwind, Recharts, Claude API, Azure AI Speech, `ts-fsrs`, `next-intl`); the on-device wav2vec2 scorer (removed in v21); Hugging Face ZeroGPU scoring; streak rewards that unlock characters; the owner-reported two-class camera trial and model v3 history (kept in `docs/camera-v3-diagnosis.md`).
 
@@ -883,3 +886,4 @@ The references have no screens for **Tutor** or **Radar**. Build them in the sam
 - Completed journey stops have a static, theme-coloured halo and soft shadow around the icon. The completion check and text remain visible, and open and locked stops do not receive this halo.
 - Touch targets are at least 44px. Text contrast meets WCAG AA. Every icon-only button has an `aria-label` in both languages.
 - Illustrations: the owner-drawn line icons in Appendix C.4, showing local subjects (lantern, Dragon Bridge, bowl of mì Quảng, Japanese Covered Bridge). Landmark photos must be licensed, with attribution stored next to the image (`referenceImages` in `assets/data/locations*.js`) and listed on Sources & licences where it is a shared source.
+- **Date & time format (02/12/2026):** Every date and time shown or typed anywhere in the product — across both Vietnamese and English UIs and all roles including Admin/Teacher — must use `dd/mm/yyyy` (and 24-hour `dd/mm/yyyy hh:mm`) in Vietnam time (`Asia/Ho_Chi_Minh`). Other display formats such as `YYYY-MM-DD`, `MM/DD/YYYY`, or 12-hour AM/PM are strictly forbidden on screen; ISO-8601 is reserved for internal storage and API/database payloads.

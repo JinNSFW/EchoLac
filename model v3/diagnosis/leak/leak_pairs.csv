@@ -1,0 +1,4 @@
+test_file,split,class,dataset_file,dhash_dist,ahash_dist
+test/574a21a6-45ff-4ae3-aaaa-123f3aafc506.jpg,train,Cầu Sông Hàn,anh-cau-song-han-quay-trong-dem-8-1680612558708334214920.jpg,0,0
+test/congvien_3_EGVI.webp,train,Công viên APEC,images (10).jpg,0,1
+test/images (6).jpg,train,Cầu Sông Hàn,thoi-gian-cau-quay-song-han-xoay.jpg,2,2

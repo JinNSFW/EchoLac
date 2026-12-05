@@ -7,6 +7,11 @@
   width: min(100%, var(--col)); z-index: -1; overflow: hidden; pointer-events: none;
   background: linear-gradient(180deg, var(--bg1) 0, var(--bg2) 380px, var(--bg3) 900px, var(--bg4) 100%);
 }
+/* Tourist screens place plain text over the scene, so a soft white gradient keeps text legible from the top bar down. */
+body.tourist-ui .bg::after {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .32) 0, rgba(255, 255, 255, .48) 260px, rgba(255, 255, 255, .72) 460px, rgba(255, 255, 255, .64) 100%);
+}
 .fx-layer { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, var(--col)); z-index: -1; overflow: hidden; pointer-events: none; }
 .layer { position: absolute; inset: 0; animation: layer-in .5s ease both; }
 .layer.slow { animation-duration: 1.2s; }

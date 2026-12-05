@@ -1,0 +1,7 @@
+outputs/
+model v3/diagnosis/test/
+model v3/diagnosis/gradcam/
+assets/3d/
+graphify-out/
+.venv-tf/
+assets/logo*
