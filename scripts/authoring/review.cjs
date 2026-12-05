@@ -81,6 +81,12 @@ function exportCatalog(db, outFile, body, baseFile = outFile) {
   try { current = JSON.parse(fs.readFileSync(fs.existsSync(outFile) ? outFile : baseFile, 'utf8')); } catch (error) {
     if (error.code !== 'ENOENT') fail('INVALID_DRAFT', 'The current catalog is unreadable; nothing was exported.', 422);
   }
+  const catalog = buildCatalog(db, current);
+  atomicWrite(outFile, JSON.stringify(catalog, null, 2) + '\n');
+  return catalogSummary(catalog);
+}
+
+function buildCatalog(db, current) {
   const lessons = [], problems = [];
   for (const [id, l] of Object.entries(db.lessons)) {
     const rec = Object.values(l.revisions).find(r => r.status === 'published');
@@ -97,8 +103,9 @@ function exportCatalog(db, outFile, body, baseFile = outFile) {
   if (!problems.length) problems.push(...validateCatalog(catalog));
   if (/"fixture"\s*:/.test(JSON.stringify(catalog))) problems.push({ code: 'INVALID_DRAFT', path: '', message: 'fixture marker in catalog' });
   if (problems.length) fail(problems.some(p => p.code === 'REVIEW_REQUIRED') ? 'REVIEW_REQUIRED' : 'INVALID_DRAFT', 'Export refused; the previous catalog is untouched.', 422, problems);
-  atomicWrite(outFile, JSON.stringify(catalog, null, 2) + '\n');
-  return { catalogVersion: catalog.catalogVersion, lessonIds: lessons.map(l => l.id) };
+  return catalog;
 }
 
-module.exports = { reviewTransition, exportCatalog };
+const catalogSummary = catalog => ({ catalogVersion: catalog.catalogVersion, lessonIds: catalog.lessons.map(l => l.id) });
+
+module.exports = { reviewTransition, exportCatalog, buildCatalog, catalogSummary };

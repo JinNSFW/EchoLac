@@ -47,6 +47,18 @@ async function llMount(id) {
 }
 function llRetry() { llMount(LL.id || location.hash.split('/')[1]); }
 
+window.addEventListener('echolac-landmark-catalog', () => {
+  const library = $('#ll-lib');
+  if (library) library.innerHTML = llLibCards();
+  if (!$('#ll') || !LL.id) return;
+  if (!LL.lesson) { llMount(LL.id); return; }
+  const levels = publishedLevels(LL.id);
+  if (levels.ok) {
+    LL.levels = levels.data;
+    llPaint();
+  }
+});
+
 function llLoadLesson(keep) {
   const r = LL.level ? lessonFor(LL.id, LL.level) : null;
   LL.lesson = r && r.ok ? r.data : null;

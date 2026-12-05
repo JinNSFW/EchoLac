@@ -11,7 +11,9 @@ function el(tag, props = {}, ...kids) {
   return n;
 }
 async function api(method, url, body) {
-  const res = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const auth = await window.authoringAuth?.headers();
+  const res = await fetch(url, { method, headers: { ...auth, ...(body && { 'Content-Type': 'application/json' }) },
+    body: body ? JSON.stringify(body) : undefined });
   let out;
   try { out = await res.json(); } catch { out = { ok: false, code: 'INTERNAL', message: 'Bad server response (' + res.status + ')' }; }
   return out;
@@ -158,6 +160,16 @@ function paintPreview(draft) {
     el('details', {}, el('summary', { textContent: 'Toàn bộ nội dung và kết quả kiểm tra' }),
       el('pre', { className: 'a-text', textContent: JSON.stringify({ lesson, issues: draft.issues }, null, 2) }))));
 }
+function reviewTime(value) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(value.trim());
+  if (!match) return '';
+  const [, day, month, year, hour, minute] = match;
+  const at = Date.parse(`${year}-${month}-${day}T${hour}:${minute}:00+07:00`);
+  if (!Number.isFinite(at)) return '';
+  const vietnamDate = new Date(at + 7 * 3600000).toISOString();
+  return vietnamDate.slice(0, 10) === `${year}-${month}-${day}` ? new Date(at).toISOString() : '';
+}
+
 async function review(transition) {
   const err = $('#a-review-err');
   err.textContent = '';
@@ -166,7 +178,8 @@ async function review(transition) {
   const body = { lessonId: selected.lessonId, expectedRevision: selected.revision, expectedDraftId: selected.draftId, transition };
   if (transition === 'approve' || transition === 'publish') {
     if (!$('#a-confirm').checked) { err.textContent = 'Cần đánh dấu ô xác nhận đã có người duyệt thật.'; return; }
-    const when = $('#a-date').value ? new Date($('#a-date').value).toISOString() : '';
+    const when = reviewTime($('#a-date').value);
+    if (transition === 'approve' && !when) { err.textContent = 'Nhập ngày giờ dạng dd/mm/yyyy hh:mm theo giờ Việt Nam.'; return; }
     body.reviewEvidence = { reviewedBy: $('#a-reviewer').value.trim(), reviewedAt: when, confirmed: true,
       sourceRevisions: (selected.draft.sources || []).map(s => ({ sourceId: s.sourceId, sourceRevision: s.sourceRevision })) };
   }
@@ -175,7 +188,7 @@ async function review(transition) {
   if (!r.ok) { err.textContent = errText(r); return; }
   A.sel.status = r.data.status;
   $('#a-sel').textContent = `${r.data.lessonId} r${r.data.revision} (${r.data.status})`;
-  status(`${r.data.lessonId} r${r.data.revision} → ${r.data.status}`);
+  status(`${r.data.lessonId} r${r.data.revision} → ${r.data.status}${r.data.synced ? ' · Đã đồng bộ Supabase.' : ''}`);
   loadLessons();
 }
 async function exportCatalog() {
@@ -195,5 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#a-import').addEventListener('click', importJson);
   $('#a-export').addEventListener('click', exportCatalog);
   document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => review(b.dataset.t)));
-  loadLandmarks(); loadSources(); loadLessons();
+  const load = () => { loadLandmarks(); loadSources(); loadLessons(); };
+  if (window.authoringAuth) window.authoringAuth.start(load);
+  else load();
 });

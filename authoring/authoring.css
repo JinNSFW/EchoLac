@@ -33,3 +33,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .a-review legend { font-size: 13px; font-weight: 700; }
 .a-row { display: flex; flex-wrap: wrap; }
 code { font-size: 12px; }
+.a-desk[hidden] { display: none; }
+#a-cloud-auth { max-width: 440px; margin: 24px auto; padding: 16px; }
+#a-cloud-auth [role=alert] { color: #9b2820; }

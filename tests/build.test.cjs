@@ -34,6 +34,7 @@ test('config is {} when unset, accepts aliases, refuses secrets', () => {
 test('CSP allows the configured cloud, without unused phase-1 hosts or eval', () => {
   const csp = headers({ supabaseUrl: 'https://a.supabase.co' })['Content-Security-Policy'];
   assert.match(csp, /connect-src 'self' https:\/\/a\.supabase\.co https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(csp, /connect-src [^;]*wss:\/\/a\.supabase\.co/);
   assert.match(csp, /connect-src [^;]*https:\/\/huggingface\.co https:\/\/\*\.huggingface\.co https:\/\/\*\.hf\.co/);
   assert.doesNotMatch(csp, /hf\.space|'unsafe-eval'/);
   const script = csp.split('; ').find(s => s.startsWith('script-src '));
